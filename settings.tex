@@ -1,8 +1,28 @@
 \PassOptionsToPackage{table,svgnames,dvipsnames}{xcolor}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[sc]{mathpazo}
+% pdfLaTeX cannot typeset Hangul. XeLaTeX/LuaLaTeX + a Korean font can.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[sc]{mathpazo}
+\else
+  \usepackage[sc]{mathpazo} % Palatino math; text fonts are set below
+  \usepackage{fontspec}
+  \setmainfont{Palatino}
+  \ifXeTeX
+    \usepackage{xeCJK}
+    % xeCJK defaults to Chinese: spaces between CJK chars are discarded.
+    % Korean needs those spaces (단어 띄어쓰기).
+    \xeCJKsetup{CJKspace=true}
+    \setCJKmainfont{Nanum Myeongjo}[AutoFakeSlant=0.2,AutoFakeBold=2]
+    \setCJKsansfont{Apple SD Gothic Neo}
+    \setCJKmonofont{Apple SD Gothic Neo}
+  \else
+    \usepackage{luatexko}
+    \setmainhangulfont{Nanum Myeongjo}
+  \fi
+\fi
 \usepackage[ngerman,english]{babel} % english is the same as american or USenglish
 \usepackage[autostyle]{csquotes}
 \usepackage[%
@@ -56,6 +76,21 @@
 
 \setkomafont{disposition}{\normalfont\bfseries} % use serif font for headings
 \linespread{1.05} % adjust line spread for mathpazo font
+
+% \paragraph / \subparagraph: display headings (own line), not run-in
+\RedeclareSectionCommand[
+  runin=false,
+  afterindent=false,
+  beforeskip=1.0\baselineskip plus .2\baselineskip minus .2\baselineskip,
+  afterskip=.5\baselineskip plus .1\baselineskip minus .1\baselineskip
+]{paragraph}
+\RedeclareSectionCommand[
+  runin=false,
+  afterindent=false,
+  beforeskip=.75\baselineskip plus .1\baselineskip minus .1\baselineskip,
+  afterskip=.5\baselineskip plus .1\baselineskip minus .1\baselineskip
+]{subparagraph}
+\setkomafont{subparagraph}{\normalfont\itshape}
 
 % Add table of contents to PDF bookmarks
 \BeforeTOCHead[toc]{{\cleardoublepage\pdfbookmark[0]{\contentsname}{toc}}}

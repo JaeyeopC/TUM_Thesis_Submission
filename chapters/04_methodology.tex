@@ -1,0 +1,94 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Methodology}\label{chapter:Methodology}
+
+
+% =========================================================
+% 4.1. Dataset
+% =========================================================
+\section{Dataset}
+\subsection{MathDial}
+Test set was held out for SFT training due to the lack of data points. 
+\subsection{StepVerify}
+\subsection{Eedi}
+\subsection{MathtutorMR}
+% Citation test (with Biber)~\parencite{latex}.
+
+
+% =========================================================
+% 4.2. MathDial and StepVerify Label Transfer
+% =========================================================
+\section{MathDial and StepVerify Label Transfer - Aligned Data}
+데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 ㅎ 
+\subsection{Data Processing Algorithm}
+\subsection{Data Structure}
+
+
+% =========================================================
+% 4.3. Pipeline Overview
+% =========================================================
+\section{Pipeline Overvew}
+\paragraph{Task-Specific Dataset Usage and Data Separation}
+Although several stages of the proposed pipeline rely on MathDial and related tutoring datasets, they use different subsets of the data and require different types of supervision. To avoid ambiguity, the data are organized into four task-specific streams according to their role in the pipeline. 
+
+
+
+% =========================================================
+% 4.5. Tutor Turn Pedagogy Classification for Preference Scoring
+% =========================================================
+\section{Tutor Turn Pedagogy Classification for Preference Scoring}
+
+%%% continued pretraining
+\subsection{Continued Pretraining}
+\paragraph{Data Preprocessing}
+
+%%% fine-tuning text classifiers 
+\subsection{Fine-Tuning Text Classifiers} 
+\paragraph{Data Preprocessing}
+\paragraph{Loss Function} % Data Imbalance 언급 
+
+%%% Evaluation Metrics
+\subsection{Evaluation Metrics}
+
+
+% ==================== =====================================
+% 4.6. Preference Dataset Construction
+% =========================================================
+\section{Preference Dataset Construction}
+
+\subsection{Preference Data Generation}
+\paragraph{Prompt Design} 
+
+\subsection{Student Error-Conditioned Pedagogical Preference Scoring}
+\paragraph{Pairwise Mutual Information}
+\paragraph{Weighted Expected Utility} 
+
+% =========================================================
+% 4.7. Pedagogical Alignment of LLM Tutors
+% =========================================================
+\section{Pedagogical Alignment of LLM Tutors}
+\subsection{Supervised Fine-Tuning to Follow Pedagogy}
+
+
+
+
+
+
+
+
+
+% \noindent\textbf{RQ 1.} What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization?
+
+% \noindent\textbf{RQ 2.} Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves? 
+
+
+% \noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the greatest influence on this steering?
+
+
+
+% \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
+
+\todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
+
+% \done{Nevertheless, celebrate it when it is done!}
