@@ -2,25 +2,25 @@
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
 \chapter{Research Gap and Research Questions}\label{chapter:research_gap__rq}
-Use with pdfLaTeX and Biber.
-
+In this Chapter, we present the identified research gaps in the previous chapter and research questions this thesis intends to answer.
 % =========================================================
 % 3.1. Research Gap
 % =========================================================
 \section{Research Gap}
 % Citation test (with Biber)~\parencite{latex}.
-
+Existing studies have largely addressed student-error modeling, tutor-move classification, and LLM alignment as separate problems. Consequently, limited attention has been given to converting empirical relationships between fine-grained student errors and pedagogical tutor moves into response-level preference signals for optimizing LLM-based tutors. This thesis bridges these research strands by aligning tutor-move annotations from MathDial with student-error categories from StepVerify, training a context-aware tutor-move classifier, constructing synthetic error-conditioned preference pairs from classifier predictions and error-move associations, and applying supervised fine-tuning followed by Direct Preference Optimization.
 
 % =========================================================
 % 3.2. Research Questions
 % =========================================================
 \section{Research Questions}
-\noindent\textbf{RQ 1.} What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization?
+\noindent\textbf{RQ 1.} What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization? % DATASET CONTINGENCY TABLE, SCORING FUNCTION 
 
 \noindent\textbf{RQ 2.} Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves? 
 
+\noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the greatest influence on this steering? 
 
-\noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the greatest influence on this steering?
+\noindent\textbf{RQ 4.} How can the pedagogical quality of tutor responses be evaluated?
 
 
 

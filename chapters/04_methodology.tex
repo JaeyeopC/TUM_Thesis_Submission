@@ -6,80 +6,113 @@
 This chapter describes the methodology used in this study. 
 
 % =========================================================
-% 4.1. Dataset
+% 4.1. Pipeline Overview
 % =========================================================
-\section{Dataset}
-\subsection{MathDial}
-Test set was held out for SFT training due to the lack of data points. 
-\subsection{StepVerify}
-\subsection{Eedi}
-\subsection{MathtutorMR}
-% Citation test (with Biber)~\parencite{latex}.
+\vspace{2ex}
+\section{Pipeline Overview}
+% Fix typo: "Overvew" → "Overview"
+In this section, a pipeline overview of the thesis work is introduced to get an idea of the overall flow as shown in [TODO]Figure. 
+체 연구 흐름을 설명합니다.
+라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가를 하나의 그림으로 보여주면 좋습니다. 각 단계의 입력과 출력, 다음 단계에서의 역할을 설명합니다.
 
 
 % =========================================================
 % 4.2. MathDial and StepVerify Label Transfer
 % =========================================================
-\section{MathDial and StepVerify Label Transfer - Aligned Data}
+\vspace{2ex}
+\section{Dataset Construction}
 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 ㅎ 
-\subsection{Data Processing Algorithm}
-\subsection{Data Structure}
+\subsection{Source Dataset for Annotation Transfer}
+    \paragraph{MathDial}
+    \paragraph{StepVerify} 
+\subsection{Annotation Transfer Pipeline}
+    \paragraph{Preprocessing MathDIal and StepVerify}
+    \paragraph{Annotation Transfer and Filtering Criteria} 
+    % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
+\subsection{Description and Limitations of the Constructed Dataset}
+    \paragraph{Descriptive Statistics}
+    \paragraph{Limitations}
+
+    
+% =========================================================
+% 4.3. Domain Corpus for Adaptive Pretraining
+% =========================================================
+\section{Domain Corpus for Adaptive Pretraining}
+\subsection{Eedi}
+\subsection{MathtutorMR}
 
 
 % =========================================================
-% 4.3. Pipeline Overview
+% 4.4. Tutor Turn Pedagogy Classification for Preference Scoring
 % =========================================================
-\section{Pipeline Overvew}
-\paragraph{Task-Specific Dataset Usage and Data Separation}
-Although several stages of the proposed pipeline rely on MathDial and related tutoring datasets, they use different subsets of the data and require different types of supervision. To avoid ambiguity, the data are organized into four task-specific streams according to their role in the pipeline. 
-
-
-
-% =========================================================
-% 4.5. Tutor Turn Pedagogy Classification for Preference Scoring
-% =========================================================
+\vspace{2ex}
 \section{Tutor Turn Pedagogy Classification for Preference Scoring}
 
-%%% continued pretraining
-\subsection{Continued Pretraining}
-\paragraph{Data Preprocessing}
-
-%%% fine-tuning text classifiers 
-\subsection{Fine-Tuning Text Classifiers} 
-\paragraph{Data Preprocessing}
-\paragraph{Loss Function} % Data Imbalance 언급 
-
-%%% Evaluation Metrics
-\subsection{Evaluation Metrics}
-
-
-
-\subsection{change test}
+\subsection{Preprocessing Data and Input Representation}
+    % 튜터턴, preceding 1 turn, predceding 2 turn
+\subsection{Base Model and Domain-Adaptive Pretraining} 
+    \paragraph{Classification Architecture}
+    \paragraph{Domain-Adaptive Pretraining} 
+\subsection{Classifier Training Procedure} 
+    \paragraph{Loss Functions for Class Imbalance} % WCE, Class-Weighted Focal Loss, One-vsRest AUC Maximization Loss 
+    \paragraph{Training Configurations} % data parititions, optimization and hyper parameters, training configurations(parameters)
+\subsection{Evaluation and Model Selection}
+    \paragraph{Model Selection Criteria} % F1, One-vs-Rest AUC ROC-AUC, Interface to Preference dataset construction
+    \paragraph{Interface to Preference Construction} % How this classifier is used in our experiment 
 
 
-% ==================== =====================================
-% 4.6. Preference Dataset Construction
-% =========================================================
-\section{Preference Dataset Construction}
 
-\subsection{Preference Data Generation}
-\paragraph{Prompt Design} 
-
-\subsection{Student Error-Conditioned Pedagogical Preference Scoring}
-\paragraph{Pairwise Mutual Information}
-\paragraph{Weighted Expected Utility} 
 
 % =========================================================
-% 4.7. Pedagogical Alignment of LLM Tutors
+% 4.5. Preference Dataset Construction
 % =========================================================
-\section{Pedagogical Alignment of LLM Tutors}
-\subsection{Supervised Fine-Tuning to Follow Pedagogy}
+\vspace{2ex}
+\section{Tutor Response Generation and Preference Dataset Construction} % RESEARCH QUESTION 1 
+\subsection{Candidate Tutor Response Generation}
+후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
+    \paragraph{Generation Model Selection} % model, configuration, objective 
+    \paragraph{Input Context} % Contexts used to generate data
+    \paragraph{Generation Prompt Strategy} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning), 
+\subsection{Preference Pair Selection}
+ Chosen\/rejected 선정, 점수 차이, 정규화, 동일 응답 제거 등 실제 pair 구성 규칙을 설명합니다.
+    \paragraph{Pedagogical Scoring of Candidate Responses} %
+        \boldmath{Pointwise Mutual Information}
+        \boldmath{Weighted Expected Utility}
+    \paragraph{Preference Pair Construction} % Fix typo: "Preferenca" → "Preference"
+    \paragraph{Descriptive Statistics of the Preference Dataset }
+    \paragraph{Limitation}
+    % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
+    % Synthetic Data의 한계 언급    
+
+% 정규화 목적: 오류 범주별 PPMI 가중치 크기가 달라 원점수 차이의 척도가 달라지는 문제를 조정.
 
 
 
-
-
-
+% =========================================================
+% 4.6. Pedagogical Alignment of LLM Tutors
+% =========================================================
+\vspace{2ex}
+\section{Pedagogical Alignment and Evaluation of LLM Tutors}
+\subsection{Task Formulation and Experiment Design}
+    \paragraph{Base Model and Two-Stage Fine-Tuning}
+    \paragraph{Input Context and Output} % Input Prompt 같음 
+\subsection{Supervised-Fine-Tuning}
+    \paragraph{Data Preparation} % Dataset that was not used,  
+    \paragraph{SFT Training Object} % SFT function and what it does to our data
+    \paragraph{LoRA Configuration and Model Selection} 
+\subsection{Direct Preference Optimization}
+    \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명 
+    \paragraph{DPO Training Object} % policy / reference model 
+    \paragraph{Training Configuration} % parameter 어떤걸 썼고 등등.
+\subsection{Automated Pedagogical Evaluation}
+    \paragraph{Evaluation Setup} % test data 
+    \paragraph{LLM-as-a-Judge-Based Evaluation}
+    \paragraph{Pedagogical Evaluation Taxonomy}
+    \paragraph{Evaluation Metric: Desired Annotation Match Rate}
+\subsection{Human Evaluation} 
+    \paragraph{Survey Design and Procedure} % Evaluation Survey 
+    \paragraph{Interclass Correlation Coefficietn} % Evaluation Metric 
+ 
 
 
 
@@ -87,13 +120,12 @@ Although several stages of the proposed pipeline rely on MathDial and related tu
 
 % \noindent\textbf{RQ 2.} Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves? 
 
-
 % \noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the greatest influence on this steering?
 
 
 
 % \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
 
-\todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
+% \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
 
 % \done{Nevertheless, celebrate it when it is done!}

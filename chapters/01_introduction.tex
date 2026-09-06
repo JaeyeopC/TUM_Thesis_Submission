@@ -25,25 +25,25 @@
 %   \end{tabular}
 % \end{table}
 
-% \begin{figure}[htpb]
-%   \centering
-%   % This should probably go into a file in figures/
-%   \begin{tikzpicture}[node distance=3cm]
-%     \node (R0) {$R_1$};
-%     \node (R1) [right of=R0] {$R_2$};
-%     \node (R2) [below of=R1] {$R_4$};
-%     \node (R3) [below of=R0] {$R_3$};
-%     \node (R4) [right of=R1] {$R_5$};
+\begin{figure}[htpb]
+  \centering
+  % This should probably go into a file in figures/
+  \begin{tikzpicture}[node distance=3cm]
+    \node (R0) {$R_1$};
+    \node (R1) [right of=R0] {$R_2$};
+    \node (R2) [below of=R1] {$R_4$};
+    \node (R3) [below of=R0] {$R_3$};
+    \node (R4) [right of=R1] {$R_5$};
 
-%     \path[every node]
-%       (R0) edge (R1)
-%       (R0) edge (R3)
-%       (R3) edge (R2)
-%       (R2) edge (R1)
-%       (R1) edge (R4);
-%   \end{tikzpicture}
-%   \caption[Example drawing]{An example for a simple drawing.}\label{fig:sample-drawing}
-% \end{figure}
+    \path[every node]
+      (R0) edge (R1)
+      (R0) edge (R3)
+      (R3) edge (R2)
+      (R2) edge (R1)
+      (R1) edge (R4);
+  \end{tikzpicture}
+  \caption[Example drawing]{An example for a simple drawing.}\label{fig:sample-drawing}
+\end{figure}
 
 % \begin{figure}[htpb]
 %   \centering

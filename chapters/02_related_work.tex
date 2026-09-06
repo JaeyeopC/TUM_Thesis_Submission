@@ -1,19 +1,21 @@
 % !TeX root = ../main.tex
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
-\chapter{Related Work}\label{chapter:related_work}
-% Use with pdfLaTeX and Biber.
+\chapter{Background and Related Work}\label{chapter:related_work}
+% 여기서 우리는 논문에서 사용된 methodology에 대한 theoretical background 및 methodology 선택에 대한 기반 근거 및 일반적인 방법론들을 Education 관점에서 설명한다.  
 
 % =========================================================
-% 2.1. Large Lanuage Model-based Intelligent Tutoring Systems
+% 2.1. Large Lanuage Model-based Intelligent Tutoring Systems % 이론 근거
 % =========================================================
-\section{Large Lanuage Model-based Intelligent Tutoring Systems} 
-
-% Citation test (with Biber)~\parencite{latex}.
+\section{From Intelligent Tutoring Systems to LLM-based Tutors} % Pedagogy 
+% 여기서 우리의 아이디어 대한 theoretical Background를 설명한다.
 \subsection{Learning Sciences and Intelligent Tutoring Systems}
-좋은 튜터링이란?
-\subsection{Emergence of Generative AI Tutors} 
-좋은 튜터링은 기술로 어떻게 되나?  
+% 좋은 튜터링이란? 그리고 Scaffolding 등 교육 용어 정의, Rule-based 
+% https://journals.sagepub.com/doi/10.3102/003465430298487 power of Feedback 
+% Formative
+
+\subsection{Conversational Tutoring and the Generative AI Tutors} 
+% Rule-based 시스템에서 conversation 시스템으로 발전한거쓰고, 왜 Gen AI가 교육에 적합하고 어떻게 발전하고, 어떤 예제들이 있는지 밝힌다.
 
 
 % =========================================================
@@ -21,27 +23,61 @@
 % =========================================================
 \vspace{2ex}
 \section{Educational Dialogue Analysis}
+\subsection{Classroom Discourse vs Tuorting Dialogues}  % 논문의 scope를 tutoring으로 정한 이유
+% Classroom -> Accountable Talk Move 
+\subsection{Related Tutoring Dialogue Datasets} 
+% 어떤 데이터들이 있고 데이터들의 한계점 및 왜 이러한 데이터를 썼는지. 전체 데이터셋이 아니라 내가 확인해보았던 데이터셋듯
+    \paragraph{Dataset...1,2,3,4, }
+    \paragraph{Summary } 
+        % 이런 이런 데이터셋들이 있는데, 이러이러한 이유로 수학데이터에서 mathdial & stepverify를 사용했다...
 
-\subsection{Classroom Discourse vs One-to-One Tuorting Dialogues} 
-\subsection{Tutoring Dialogue Datasets and Annotation Schemes}
-\paragraph{Tutor Move Taxonomies}
-\paragraph{Student Errors and Learner-State Signals}
-Outcome level signal, error-location signal, dialogue history level  
-동일한 incorrect answer이라도 tutor가 선택해야할 response가 다르다.
+\subsection{Educational Dialogue Act Classification}  % https://student-journals.ucl.ac.uk/rdl/article/id/1699/ 
+% Dialogue Act 개념을 이야기하고, 왜 필요한지 그리고 이거를 왜하는지 설명. 학생의 outcome이나 튜터의 move등을
+    % Traditional Approach ( Machine Learning Algorithm - RNN & LSTM )
+    % LLM-Based Approach ( Prompting, Fine-Tuning 등  - Transformer Based  )
+        
+    \paragraph{Learner-State Signals and Tutor Strategies}  % 왜 분류기를 해야하는지 이유 1 - Student Error 기준으로
+        % StepVerify, Bridge, 
+        % 동일한 incorrect answer이라도 tutor가 선택해야할 response가 다르다.
+    \paragraph{Tutor-Strategies and Learner Outcomes} % 왜 분류기를 해야하는지 이유 2 - 
+        % Exploring LLMs for Predicting Tutor Strategy and Student Outcomes in Dialogues
+        % TRAINING LLM-BASED TUTORS TO IMPROVE STUDENT LEARNING OUTCOMES IN DIALOGUES
 
-\subsection{Dialogue Act Classification} 
-Dialogue 데이터는 단순히 문장만 보는 것이 아니라 문장 맥락까지 포함해서 보아야한다.  
+    \paragraph{Adaptive Tutor Move Selection and Tutor Policy} % Tutor Move Classification 과 Tutor Policy를 구분해야한다. 
+        % 선생님의 strategy는 학생의 영향을 받으면서도 학생의 learning outcome에 영향을 준다....  우리의 연구에서   
+        % Tutoripolicy ( Dialogue Act Policty ) -> Turn Level, Context
+  
 
-Dialogue Act란 대화속에서 사람이 말한 발화가 가지는 의도나 목적을 의미한다. 발화데이터에서는 (사람 혹은 컴퓨터)가 라벨링한 데이터를 사용한다.  이 세션에서는 dialogue 의 각 발화의 Dialogue Act를 분류를 하는 방법들을 소개한다. 
-Traditional NLP - ...  왜 더이상 안쓰는 한계가 뭐지? 
-LLM Based --- ... 왜 한계가 뭐지?   
+\section{Towards Pedagogically Aligned LLMs}
+\subsection{Prompting}
+% Instructors as Innovators: A future-focused approach to new AI learning opportunities, with prompts
+% Assigning AI: Seven Approaches for Students, with Prompts
+\subsection{Fine-Tuning}
+    \paragraph{Pretraining} % ( LearnLM )
+    \paragraph{Supervised Fine-Tuning}  % -> 한계 
+    \paragraph{Preference Optimization} 
+    \paragraph{limitations} % Catasrophic Forgetting 
 
 
-% =========================================================
-% 
-% =========================================================
-\vspace{2ex}
-\section{}
+\section{Pedagogical Evaluation of LLMs}
+    \subsection{Human-Centric Evaluation}
+    \subsection{Automatic Evaluation}
+    \subsection{Rubric-Based LLM-as-a-Judge}
+    \subsection{Benchmark-Based Evaluation}
+
+  
+
+
+
+
+% % =========================================================
+% % 
+% % =========================================================
+% \vspace{2ex}
+% \section{Towards pedagogically Aligned LLMs}
+% \subsection{Prompt Based}
+% \subsection{Fine-Tuning and Policy-Based Approaches}
+% \subsection{}
 
 
 
@@ -63,7 +99,7 @@ LLM Based --- ... 왜 한계가 뭐지?
 % \noindent\textbf{RQ 2.} Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves? 
 
 
-\noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the greatest influence on this steering?
+
 
 
 
@@ -73,6 +109,6 @@ LLM Based --- ... 왜 한계가 뭐지?
 
 % \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
 
-\todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
+% \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
 
 % \done{Nevertheless, celebrate it when it is done!}
