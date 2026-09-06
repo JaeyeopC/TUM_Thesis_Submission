@@ -4,4 +4,33 @@
 \chapter{Results}\label{Results}
 % Use with pdfLaTeX and Biber.
 
-\subsectoin{Tutor }
+\section{Tutor-Turn Pedagogy Classificaion Results}
+\subsection{Comparison by Training Objectives}
+\subsection{Comparison by Input Respresentations}
+\subsection{Preformance with and without Domain-Adaptive Pretraining}
+\subsection{Common Confusion Patterns across Classifiers}
+
+
+
+\section{Error-Conditioned Pedagogical Signals in the Constructed Preference Dataset}
+\subsection{Observed Error-Pedagogy Associations in the Source Dataset}  
+    \paragraph{Co-occurence and PPMI Patterns}
+    \paragraph{Strength and Support of the Associations}
+
+\subsection{Examining Error-Pedagogy Association in Chosen Responses}
+    \paragraph{Chosen-Rejected Probability Comparison}
+        % 가장 높은 PPMI를 가진 pedagogy의 예측 확률을 chosen과 rejected 사이에서 비교 
+        % Patterns Across Student Error Categories 
+    \paragraph{Interpretation of the Preference Signal} %% 여기에 그림을 그려서 
+        %  "soft labeling이 최종 정답 라벨과 무관하게, chosen 응답에 원래 그 오류유형과 통계적으로(PPMI 기준) 가장 연관성 높은 교수법의 확률을 rejected보다 더 많이 실어주는가"를 오류 카테고리별로 보여주는 정합성(construction validity) 검증 그래프입니다.
+        %  하지만 이거는 통계적 정합성이지 인과관계를 설명하는 자료로 해석하면 안된다.
+
+        % Chosen responses received higher mean classifier-assigned probabilities for pedagogical moves associated with the corresponding student errors. In the telling-related categories, this pattern also persisted when the associated move was not the top predicted label, indicating that the constructed preference signals retained error-conditioned information beyond hard-label assignments. --> Emprically observed error-pedagogy 관계가 preference pair 에도 반영이 되었다. 
+        % The observed error–pedagogy associations were incorporated into preference scoring through PPMI weights and were reflected in the classifier-probability profiles of the selected responses.
+
+
+
+\section{Pedagogical Evaluation of SFT and DPO Models}
+\subsection{Overall Comparison of Base Model, SFT, and DPO Models}
+    \paragraph{Changes from Base to SFT} 
+    \paragraph{}

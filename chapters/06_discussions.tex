@@ -1,0 +1,27 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Discussions}\label{Discussions}
+\section{Findings}
+% Classification : importance of speaker information 
+% Classification : Domain Pretraining does not guarantee the improvement of models 
+% Classification : AUC Maximization approach helps in low-resource settings 
+% Error-Pedagogy association : Empricial Association between errors and pedagogy moves that were obeserved are reflected in the preference dataset. 이 방법은 현재 논문에서는 error-pedagogy move 관계에만 사용되었지만, 이러한 연관성을 다른 학생의 특징과 선생님의 튜터 무브와 연관시켜서 사용할 가능성을 보여준다. 
+
+
+
+\section{Limitations and Future Work}
+% Data 1 : (1) 현재 데이터셋들 중에서 사람-사람의 튜터링 데이터들 중에서 라벨들이 일관적인 것들이 많이 없다. 특히나 가장 큰 어려움은 대부분의 연구들[8, … ]은 rich한 student status label과 pedagogical 한 라벨을 동시에 갖는 데이터들이 scarce했다는 것이다. 예를 들어 talk move는 binary label로.. (2)연구 초기에는 실제 classroom dataset(TSCC)을 활용하여 학생 발화들을 clustering 하여 각 클러스터의 특징과 tutoe move간의 관계를 분석하려는 시도를 하였으나, classroom dialogue의 noisy한 특성상, 학생들의 발화들의 경계가 거의 구분이 되지 않았다. (3) 우리는 이 한계를 acknowledge하고 많은 연구들에서 검증된 실제 선생님 발화 및 human-annotated tutor move가 포함된 semi-synthetic 데이터인 MathDial과 이 데이터를 활용하여 학생의 오류를 사람이 진단한 StepVerify 데이터를 활용하여 exact match 알고리즘을 활용하여 데이터를 합성하여 사용했다. 이 과정에서 우리는 같은 선생님 발화임에도 서로 다른 pedagogy label을 갖고 있고 서로 다른 error_cateogry에도 동일한 tutor 발화를 사용하는 것들을 확인하였다. 합성된 데이터의 대부분의 발화는 
+% Classification : 이러한 데이터의 구조적인 문제는 classification task에서도 반영이 되었다고 해석할 수 밖에없다. 
+% Classification 2 - pretraining: 또한, MathtutorMR의 데이터의 경우, 초등학생 수학 뿐만이 아니라 넓은 범위의 수학 과정을 다루고 있고 또한 실제 발화가 아니라 디스코드에서 이루어진 튜터링이라는 한계로 인해 emoji와 같은 noise한 데이터가 많았다. 이러한 노이즈들 또한 모델이 math domain tutoring pattern 뿐만 아니라 이러한 noise들도 학습을 하여 기본 모델을 fine-tuning한 것들보다 성능이 좋지 않게 나왔을 가능성이 있다.
+% Data 3 : 이러한 데이터의 구조적인 noisy는  (DPO에서 노이즈 관련 논문)처럼 preferance optimization 과정에도 반영이 되었기에, 모델 성능 향상에 크게 기여를 하지 못하였다고 판단한다. 
+% Data 4 : MathDial과 StepVerify 의 합성 데이터에서 불완전한 컨텍스트의 구조적 문제 ( 실제 Mathdial 데이터셋의 경우 대화 턴의 길이가 길지만, StepVerify데이터의 경우 3턴으로 한정이 되었고, 학생 문제에 집중하게 됨. 이거는 사용된 StepVerify 데이터 자체의 한계임. StepVerify의 Student Error Type들을 MathDial에 적용할 수 있었으면 좀 더 rich context를 사용할 수 있었을 거임.  
+% Data 5 : 전처리 과정에서 수학적 의미가 상실이 된게 보인다
+% Data 6 : 현재 실험에 사용된 데이터의 라벨에 대한 사람의 검증이 없었다. 이미 MathDial이나 StepVerify에서 사람이 부여한 라벨이 사용했지만 데이터를 새로 조립하는 과정에서 생긴 라벨 부정합성은 확인하지 않았다. 
+% Scoring 함수에 대한 해석 : 현재 scoring 함수는 현재 데이터의 empirical한 error-pedagogy를 반영한 것을 확인할 수 있다. 하지만 현재 이 점수가 반영된 preference dataset을 pedagogically sound라고 하기위해서는 데이터에 반영된 관계가 올바르다고 해야한다. 하지만 현재 데이터에 대해 사람에 의한 검수 과정이 없었기에, 올바른 교육학적 방법이 담겼다고는 할 수 없다. 따라서 이 후 연구에서는 데이터 annotation에 대한 정합성 확인이 필요하다.
+% Error-Pedagogy association : 이 논문에서 chi-square test를 통해 (수치)로 error와 pedagogy move간의 연관성이 없다는 가정을 기각을 할 수는 있었지만, cramer's V는 약 0.112로 약한 연관성만이 관측되었다. 따라서 통계적으로 현재 데이터에서 관측된 error-pedagogy 의 관계는 통계적으로는 유의미하지만 실제로 관계가 있다는 해석은 어렵기에 preference data가 두 관계를 잘 반영했다고 하기에는 어렵다.
+% Evaluation : 현재 LLM-as-a-Judge는 gpt-4.1-mini 모델만 사용이 되었다. 하지만 Human-evaluation 결과 agreement가 낮게 측정이 되었다. 우리는 이 이유를 2가지 이유때문이라고 추측한다. 첫번째로 Mayura가 언급한 것과 같이 gpt-4.1-mini가 현재 사용된 taxonomy에 훈련되지 않은 것. 두 번째로 모델의 preference score에 반영된 pedagogy taxonomy와 평가 taxonomy 자체가 다른 것. 이에 대해 추가적으로 다양한 모델을 통한 평가 결과들의 비교와 더불어 preference pair를 구축하는데 사용한 pedagogy taxnomy를 베이스로하는 평가를 통해 좀 더 robust한 평가 결과를 얻을 수 있을 것이라고 기대한다.
+% Evaluation 2 : MathtutorBench와 같이 수학 교육에 특화된 벤치마크들이 있음에도 이번 평가 결과에 사용하지 못한 이유는 벤치마크에 사용된 데이터 셋들 중 MathDial이 포함되었기 때문이다. 
+
+
+
