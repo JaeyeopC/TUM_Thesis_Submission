@@ -14,17 +14,25 @@ This chapter describes the methodology used to answer the research questions of 
 % We statistically model the empirical association between student error types and tutor pedagogical moves, convert that association into a response-level preference signal, and use the resulting preference pairs to align an LLM-based tutor through supervised fine-tuning and Direct Preference Optimization.
 % TODO: insert pipeline figure (\label{fig:pipeline}) showing input/output of each stage.
 % 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
-Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types, in addtion to tutor-turn pedagogy annotations. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+
+
+Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types, in addtion to tutor-turn pedagogy annotations. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
 
 After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
 
 The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2K \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (\ref{subsec:error_conditioned_preference_scoring}).
 
-For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores, so the preference dataset encodes the observed association between student error types and teacher moves as a pairwise empirical training signal.
+For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and teacher moves as a pairwise empirical training signal.
 
-Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3. 
+Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
 
-
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/04_01_Pipeline_Overview.pdf}
+    \caption[Pipeline overview]{Overview of the methodology pipeline, including preference dataset construction using student-error-conditioned scoring, LLM-based tutor training through supervised fine-tuning and preference optimization, and rubric-based pedagogical evaluation.}\label{fig:pipeline_overview_figure}
+  \end{figure} 
+  
+  
 
 
 % =========================================================
@@ -33,14 +41,16 @@ Using the constructed preference pairs, a base LLM is aligned in two stages: sup
 \vspace{2ex}
 \section{Dataset Construction}\label{sec:dataset_construction}
 % section label: sec:dataset_construction
-% 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 ㅎ 
+% 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 
+In this section, we describe the dataset that 
 
 \subsection{Source Dataset for Annotation Transfer}\label{subsec:source_dataset_for_annotation_transfer}
     \paragraph{MathDial}
     \paragraph{StepVerify} 
 \subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
-    \paragraph{Preprocessing MathDial and StepVerify}
-    \paragraph{Annotation Transfer and Filtering Criteria} 
+    \paragraph{Problem Matching}
+    \paragraph{Dialogue Matching} 
+    \paragraph{Tutor-Utterance Mathcing and Filtering}
     % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
 \subsection{Description and Limitations of the Constructed Dataset}\label{subsec:description_and_limitations}
     \paragraph{Descriptive Statistics}
