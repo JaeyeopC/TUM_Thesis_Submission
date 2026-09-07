@@ -3,33 +3,46 @@
 
 \chapter{Methodology}\label{chapter:Methodology}
 
-This chapter describes the methodology used to answer the research questions of this thesis. We first introduce the overall pipeline of the work. We then describe how the main dataset is constructed through an annotation transfer pipeline, and present the domain corpus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction; training and selecting tutor-move classifiers under various configurations, and generating candidate tutor responses that are scored with an error-conditioned preference method. Finally, we describe how LLM-based tutors are pedagogically aligned through supervised fine-tuning and Direct Preference Optimization, and how their pedagogical quality is evaluated and assessed with human raters. 
+This chapter describes the methodology used to answer the research questions of this thesis. We begin with an overview of the pipeline of the work. We then describe the annotation transfer process used to construct the main dataset and introduce the tutoring domain-specific copus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction: training and selecting tutor-move classifiers under various configurations in low-resource class imbalance settings, and generating candidate tutor responses that are scored using an student error-conditioned preference method. Finally, we describe the method we used to align LLM-based tutors with principles based on the selected pedagogical moves through supervised fine-tuning and preference optimization, and how their pedagogical quality is evaluated and assessed with human raters. 
 
 % =========================================================
 % 4.1. Pipeline Overview
 % =========================================================
 \vspace{2ex}
-\section{Pipeline Overview}
-% Fix typo: "Overvew" → "Overview"
-In this section, a pipeline overview of the thesis work is introduced to get an idea of the overall flow as shown in [TODO]Figure. 
-% 체 연구 흐름을 설명합니다.
-% 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가를 하나의 그림으로 보여주면 좋습니다. 각 단계의 입력과 출력, 다음 단계에서의 역할을 설명합니다.
+\section{Pipeline Overview}\label{sec:pipeline_overview}
+% section label: sec:pipeline_overview
+% We statistically model the empirical association between student error types and tutor pedagogical moves, convert that association into a response-level preference signal, and use the resulting preference pairs to align an LLM-based tutor through supervised fine-tuning and Direct Preference Optimization.
+% TODO: insert pipeline figure (\label{fig:pipeline}) showing input/output of each stage.
+% 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
+Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types, in addtion to tutor-turn pedagogy annotations. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+
+After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
+
+The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2K \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (\ref{subsec:error_conditioned_preference_scoring}).
+
+For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores, so the preference dataset encodes the observed association between student error types and teacher moves as a pairwise empirical training signal.
+
+Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3. 
+
+
 
 
 % =========================================================
 % 4.2. MathDial and StepVerify Label Transfer
 % =========================================================
 \vspace{2ex}
-\section{Dataset Construction}
+\section{Dataset Construction}\label{sec:dataset_construction}
+% section label: sec:dataset_construction
 % 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 ㅎ 
-\subsection{Source Dataset for Annotation Transfer}
+
+\subsection{Source Dataset for Annotation Transfer}\label{subsec:source_dataset_for_annotation_transfer}
     \paragraph{MathDial}
     \paragraph{StepVerify} 
-\subsection{Annotation Transfer Pipeline}
+\subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
     \paragraph{Preprocessing MathDial and StepVerify}
     \paragraph{Annotation Transfer and Filtering Criteria} 
     % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
-\subsection{Description and Limitations of the Constructed Dataset}
+\subsection{Description and Limitations of the Constructed Dataset}\label{subsec:description_and_limitations}
     \paragraph{Descriptive Statistics}
     \paragraph{Limitations}
 
@@ -37,28 +50,30 @@ In this section, a pipeline overview of the thesis work is introduced to get an 
 % =========================================================
 % 4.3. Domain Corpus for Adaptive Pretraining
 % =========================================================
-\section{Domain Corpus for Adaptive Pretraining}
-\subsection{Eedi}
-\subsection{MathtutorMR}
+\section{Domain Corpus for Adaptive Pretraining}\label{sec:domain_corpus_for_adaptive_pretraining}
+% section label: sec:domain_corpus_for_adaptive_pretraining
+\subsection{QATD2K}\label{subsec:eedi}
+\subsection{MathmentorMR}\label{subsec:mathtutormr}
 
 
 % =========================================================
 % 4.4. Tutor Turn Pedagogy Classification for Preference Scoring
 % =========================================================
 \vspace{2ex}
-\section{Tutor-Turn Pedagogy Classification for Preference Scoring}
-\subsection{Preprocessing Data and Input Representation}
+\section{Tutor-Turn Pedagogy Classification for Preference Scoring}\label{sec:tutor_turn_pedagogy_classification_for_preference_scoring}
+% section label: sec:classifier
+\subsection{Preprocessing Data and Input Representation}\label{subsec:preprocessing_data_and_input_rep}
     % 튜터턴, preceding 1 turn, predceding 2 turn
 
-\subsection{Base Model and Domain-Adaptive Pretraining} 
+\subsection{Base Model and Domain-Adaptive Pretraining}\label{subsec:base_model_and_domain_adaptive_pretraining} 
     \paragraph{Classification Architecture}
     \paragraph{Domain-Adaptive Pretraining} 
 
-\subsection{Classifier Training Procedure} 
+\subsection{Classifier Training Procedure}\label{subsec:classifier_training_procedure} 
     \paragraph{Loss Functions for Class Imbalance} % WCE, Class-Weighted Focal Loss, One-vsRest AUC Maximization Loss 
     \paragraph{Training Configurations} % data parititions, optimization and hyper parameters, training configurations(parameters)
 
-\subsection{Evaluation and Model Selection}
+\subsection{Evaluation and Model Selection}\label{subsec:evaluation_and_model_selection}
     \paragraph{Model Selection Criteria} % F1, One-vs-Rest AUC ROC-AUC, Interface to Preference dataset construction
     \paragraph{Interface to Preference Construction} % How this classifier is used in our experiment 
 
@@ -67,18 +82,19 @@ In this section, a pipeline overview of the thesis work is introduced to get an 
 % 4.5. Preference Dataset Construction
 % =========================================================
 \vspace{2ex}
-\section{Tutor Response Generation and Preference Dataset Construction} % RESEARCH QUESTION 1 
-\subsection{Candidate Tutor Response Generation}
+\section{Tutor Response Generation and Preference Dataset Construction}\label{sec:preference_dataset} % RESEARCH QUESTION 1 
+% section label: sec:preference
+\subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
 % 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
     \paragraph{Generation Model Selection} % model, configuration, objective 
     \paragraph{Input Context} % Contexts used to generate data
     \paragraph{Generation Prompt Strategy} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning), 
 
-\subsection{Error-Conditioned Preference Scoring Method}
+\subsection{Error-Conditioned Preference Scoring Method}\label{subsec:error_conditioned_preference_scoring}
     \paragraph{Pointwise Mutual Information}
     \paragraph{Weighted Expected Utility}
 
-\subsection{Preference Pair Construction}
+\subsection{Preference Pair Construction}\label{subsec:preference_pair_construction}
  % Chosen\/rejected 선정, 점수 차이, 정규화, 동일 응답 제거 등 실제 pair 구성 규칙을 설명합니다.
     \paragraph{Preference Pair Construction} % Fix typo: "Preferenca" → "Preference"
     \paragraph{Descriptive Statistics of the Preference Dataset }
@@ -94,28 +110,29 @@ In this section, a pipeline overview of the thesis work is introduced to get an 
 % 4.6. Pedagogical Alignment of LLM Tutors
 % =========================================================
 \vspace{2ex}
-\section{Pedagogical Alignment and Evaluation of LLM Tutors}
-\subsection{Task Formulation and Experiment Design}
+\section{Pedagogical Alignment and Evaluation of LLM Tutors}\label{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}
+% section label: sec:alignment
+\subsection{Task Formulation and Experiment Design}\label{subsec:task_formulation_and_experiment_design}
     \paragraph{Base Model and Two-Stage Fine-Tuning}
     \paragraph{Input Context and Output} % Input Prompt 같음 
 
-\subsection{Supervised-Fine-Tuning}
+\subsection{Supervised-Fine-Tuning}\label{subsec:supervise_fine_tuning}
     \paragraph{Data Preparation} % Dataset that was not used,  
     \paragraph{SFT Training Objective} % SFT function and what it does to our data
     \paragraph{LoRA Configuration and Model Selection} 
 
-\subsection{Direct Preference Optimization}
+\subsection{Direct Preference Optimization}\label{subsec:dpo}
     \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명 
     \paragraph{DPO Training Objective} % policy / reference model 
     \paragraph{Training Configuration} % parameter 어떤걸 썼고 등등.
 
-\subsection{Automated Pedagogical Evaluation}
+\subsection{Automated Pedagogical Evaluation}\label{subsec:automated_pedagogical_evaluation}
     \paragraph{Evaluation Setup} % test data 
     \paragraph{LLM-as-a-Judge-Based Evaluation}
     \paragraph{Pedagogical Evaluation Taxonomy}
     \paragraph{Evaluation Metric: Desired Annotation Match Rate}
 
-\subsection{Human Evaluation} 
+\subsection{Human Evaluation}\label{subsec:human_evaluation} 
     \paragraph{Survey Design and Procedure} % Evaluation Survey 
     \paragraph{Intraclass Correlation Coefficient} % Evaluation Metric 
  
