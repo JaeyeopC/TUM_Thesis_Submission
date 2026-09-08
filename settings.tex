@@ -2,6 +2,9 @@
 
 % pdfLaTeX cannot typeset Hangul. XeLaTeX/LuaLaTeX + a Korean font can.
 \usepackage{iftex}
+
+\usepackage[T1]{fontenc}
+
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
   \usepackage[T1]{fontenc}
@@ -30,12 +33,16 @@
   style=apa, % APA 7th edition (biblatex-apa)
   url=true
 ]{biblatex}
+
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
 \usepackage{graphicx}
 \usepackage{scrhack} % necessary for listings package
 \usepackage{listings}
 \usepackage{lstautogobble}
 \usepackage{tikz}
 \usepackage{pgfplots}
+\usepackage{longtable}
 \usepackage{pgfplotstable}
 \usepackage{booktabs} % for better looking table creations, but bad with vertical lines by design (package creator despises vertical lines)
 \usepackage[final]{microtype}
@@ -53,7 +60,6 @@
 \usepackage{adjustbox} % can center content wider than the \textwidth
 \usepackage{tablefootnote} % for footnotes in tables as \tablefootnote
 \usepackage{threeparttable} % another way to add footnotes as \tablenotes with \item [x] <your footnote> after setting \tnote{x} 
-
 
 % https://tex.stackexchange.com/questions/42619/x-mark-to-match-checkmark
 \usepackage{amssymb}% http://ctan.org/pkg/amssymb
@@ -122,6 +128,40 @@
   autogobble,
   keywordstyle=\bfseries\color{TUMBlue},
   stringstyle=\color{TUMAccentGreen}
+}
+
+% Plain-text dataset / conversation excerpts
+\lstdefinestyle{mathdialexample}{
+    basicstyle=\ttfamily\fontsize{8}{10}\selectfont,
+    backgroundcolor=\color{gray!20},
+    frame=single,
+    rulecolor=\color{black},
+    framerule=0.5pt,
+    framesep=4pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    breakautoindent=false,
+    breakindent=1.25em,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    mathescape=false,
+    literate={$}{\textdollar}{1},
+    autogobble=true,
+    aboveskip=4pt,
+    belowskip=4pt,
+    xleftmargin=4pt,
+    xrightmargin=4pt
+}
+
+% Compact variant for long aligned-record examples that must fit one page
+\lstdefinestyle{mathdialexamplecompact}{
+    style=mathdialexample,
+    basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont,
+    framesep=2pt,
+    breakindent=1em,
+    aboveskip=2pt,
+    belowskip=2pt
 }
 
 % use this for C# highlighting

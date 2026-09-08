@@ -23,5 +23,5 @@
 % Evaluation : 현재 LLM-as-a-Judge는 gpt-4.1-mini 모델만 사용이 되었다. 하지만 Human-evaluation 결과 agreement가 낮게 측정이 되었다. 우리는 이 이유를 2가지 이유때문이라고 추측한다. 첫번째로 Mayura가 언급한 것과 같이 gpt-4.1-mini가 현재 사용된 taxonomy에 훈련되지 않은 것. 두 번째로 모델의 preference score에 반영된 pedagogy taxonomy와 평가 taxonomy 자체가 다른 것. 이에 대해 추가적으로 다양한 모델을 통한 평가 결과들의 비교와 더불어 preference pair를 구축하는데 사용한 pedagogy taxnomy를 베이스로하는 평가를 통해 좀 더 robust한 평가 결과를 얻을 수 있을 것이라고 기대한다.
 % Evaluation 2 : MathtutorBench와 같이 수학 교육에 특화된 벤치마크들이 있음에도 이번 평가 결과에 사용하지 못한 이유는 벤치마크에 사용된 데이터 셋들 중 MathDial이 포함되었기 때문이다. 
 
-
+% resource 부족으로 여기까지 하지 못하였지만 SFT & DPO 에 BASE 모델 말고도 Domain Corpus 를 넣었으면 catastrophic forgetting을 막을 수 있지 않았을까...? 
 

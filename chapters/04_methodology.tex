@@ -16,21 +16,22 @@ This chapter describes the methodology used to answer the research questions of 
 % 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
 
 
-Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types, in addtion to tutor-turn pedagogy annotations. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addtion to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
 
 After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
 
-The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2K \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (\ref{subsec:error_conditioned_preference_scoring}).
+The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2k \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (\ref{subsec:error_conditioned_preference_scoring}).
 
-For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and teacher moves as a pairwise empirical training signal.
+For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
 
 Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
 
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\textwidth]{figures/04_01_Pipeline_Overview.pdf}
-    \caption[Pipeline overview]{Overview of the methodology pipeline, including preference dataset construction using student-error-conditioned scoring, LLM-based tutor training through supervised fine-tuning and preference optimization, and rubric-based pedagogical evaluation.}\label{fig:pipeline_overview_figure}
-  \end{figure} 
+    \caption{Overview of the methodology pipeline, including preference dataset construction using student-error-conditioned scoring, LLM-based tutor training through supervised fine-tuning and preference optimization, and rubric-based pedagogical evaluation.}
+    \label{fig:pipeline_overview_figure}
+\end{figure}
   
   
 
@@ -42,17 +43,163 @@ Using the constructed preference pairs, a base LLM is aligned in two stages: sup
 \section{Dataset Construction}\label{sec:dataset_construction}
 % section label: sec:dataset_construction
 % 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 
-In this section, we describe the dataset that 
+% In this section, we describe the source datasets that are used to construct the main dataset for this thesis, and why it is needed to  how the main dataset is constructed. Throughout the thesis, we refer to the resulting dataset as \textit{aligned dataset} to distinguish the constructed dataset from original dataset. 
+In this section, we introduce the source datasets that form the basis for constructing the main dataset used throughout this thesis, and how it is constructed. For clarity, we refer to this constructed dataset as the \textit{aligned dataset}, which distinguishes it from the original source datasets.
 
+% === Source Dataset for Annotation Transfer =====
 \subsection{Source Dataset for Annotation Transfer}\label{subsec:source_dataset_for_annotation_transfer}
+    To investigate associations between student error types and tutor pedagogical moves, this thesis requires data that link student-error annotations to corresponding tutor utterances and their pedagogical move labels. These associations are subsequently used to construct preference dataset, that allow us to examine how error-conditioned preference optimization of LLM tutors influences the pedagogical quality of tutor responses generated by LLM tutors. During the data selection, we aim to use datasets that not only incorporate human teacher-student multi-turn interactions but also has a large volume of utterances. However, datasets of human--to--human tutoring interactions with fine-grained annotations of both student errors and tutor pedagogical moves are limited. % support this claim with the dataset comparison and references discussed in related work 
+    To meet these requirements, we select MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise} as a practical compromise. 
+    
+    MathDial provides multi-turn tutoring dialogues with human-authored tutor responses and utterance-level pedagogical-move annotations. However, a limitation of the dataset is that the student utterances are generated by LLMs. StepVerify provides additional teacher annotations of student solutions drawn from MathDial, including student error types. The underlying problems for both datasets originate from GSM8k \parencite{cobbe2021training} multi-step math word problems. StepVerify's use of student solutions and teacher utterances from MathDial provides a basis for identifying corresponding instances and transferring tutor-move annotations from MathDial to StepVerify instances.
+
+    % === MathDial =======================
     \paragraph{MathDial}
+    MathDial \parencite{macina2023mathdial} was collected through interactions between human teachers and LLM-simulated students using problems from GSM8k, a collection of elementary-level multi-step math word problems \parencite{cobbe2021training}. Each dialogue was grounded in an initial incorrect solution generated by \texttt{gpt-3.5-turbo}. Student utterances were generated by \texttt{text-davinci-003}, conditioned on the dialogue history, initial incorrect solution, and one of six student profiles representing common algebraic misconceptions. Teachers had access to the problem, reference solution, and initial incorrect solution, and selected a pedagogical move from a predefined taxonomy before giving each response. Each conversation ended when the student correctly solved the problem or the conversation exceeded 10 minutes.     Teachers then recorded whether the student had solved the problem correctly, distinguishing cases where they had revealed the answer. Although the annotation procedure included classifying initial incorrect solutions into seven error categories, these annotations are not included in the public release.
+
+    Each record contains a complete dialogue together with the problem, reference solution, initial incorrect student solution, and student profile. An example record is shown in Appendix~\ref{app:mathdial_example} (Figure~\ref{fig:mathdial_example}). The dataset also provides teacher-written descriptions of student confusion during the conversation and metadata such as problem identifiers. Tutor utterances are annotated with one of four pedagogical move labels (\textit{Focus}, \textit{Probing}, \textit{Telling}, and \textit{Generic}), whose descriptions and examples are shown in Table~\ref{tab:mathdial_teacher_moves}.  The dataset contains 2,861 tutoring dialogues convering 1,111 unique math problems, with 16,737 student utterances and 18,609 tutor utterances and is publicly available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/mathdial}} and the author's GitHub repository \footnote{\url{https://github.com/eth-nlped/mathdial}}. In this thesis, MathDial serves as the source of pedagogical move annotations, which are transferred to corresponding tutor utterances in StepVerify through the alignment procedure.
+
+    \begin{table}[!t]
+        \centering
+        \footnotesize
+        \begin{threeparttable}
+        \begin{tabular}{@{}
+            >{\raggedright\arraybackslash}p{0.10\textwidth}
+            >{\raggedright\arraybackslash}p{0.28\textwidth}
+            >{\raggedright\arraybackslash}p{0.55\textwidth}
+            @{}}
+            \toprule
+            Category & Intent & Example \\
+            \midrule
+            \multirow{3}{*}{\textbf{Focus}}
+                & Guiding Student Focus
+                & Can you calculate \ldots? \\
+                & Recall Relevant Information
+                & Can you reread the question and tell me what is \ldots? \\
+                & Seek Strategy
+                & So what should you do next? \\
+            \midrule
+            \multirow{4}{*}{\textbf{Probing}}
+                & Asking for Explanation
+                & Why do you think you need to add these numbers? \\
+                & Perturbing the Question
+                & How would things change if they had \ldots items instead? \\
+                & Seeking Self Correction
+                & Are you sure you need to add here? \\
+                & Seeking World Knowledge
+                & How do you calculate the perimeter of a square? \\
+            \midrule
+            \multirow{2}{*}{\textbf{Telling}}
+                & Revealing Answer
+                & No, he had \ldots items. \\
+                & Revealing Strategy
+                & You need to add \ldots to \ldots to get your answer. \\
+            \midrule
+            \multirow{2}{*}{\textbf{Generic}}
+                & General inquiry
+                & Can you go walk me through your solution? \\
+                & Greeting/Farewell
+                & Hi \ldots, how are you doing with the word problem? \newline
+                  Good Job! Is there anything else I can help with? \\
+            \bottomrule
+        \end{tabular}
+        \caption[Teacher moves in MathDial]{%
+            Teacher moves with examples of utterances and their intents
+            from the MathDial dataset. Reproduced from
+            Table~2 \parencite{macina2023mathdial}.\tnote{a}%
+        }
+        \begin{tablenotes}[flushleft]
+            \item [a] Copyright 2023 by the Association for Computational Linguistics.
+            Licensed under
+            \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+        \end{tablenotes}
+        \end{threeparttable}
+        \label{tab:mathdial_teacher_moves}
+    \end{table}
+
+
+
+    % === StepVerify =======================    
     \paragraph{StepVerify} 
+    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error categories and corresponding descriptions to the initial incorrect student solution to train and evaluate LLM tutors' capability to identify the first errorneous step in a student's mathematical solution and to investigate whether this verification information helps LLM tutors generate more targeted feedback. Subsequent errors were not annotated becuase the authors calimed that they could result from the initial mistake. To assess student error annotation reliability, a randomly sampled 10\% of the incorrect student solutions were independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
+    
+    \vspace{0.5em}
+    The student error categories used in StepVerify are:
+        \begin{compactitem}
+            \item \textit{missing or incorrect factual knowledge};
+                \textit{misunderstanding of the question}
+
+            \item \textit{reached the correct solution but proceeded further};
+                \textit{missing quantity}
+
+            \item \textit{extra quantity};
+                \textit{unit conversion error};
+                \textit{numerical calculation error}
+
+            \item \textit{none of the above}
+        \end{compactitem}
+    \vspace{0.5em}
+    
+    % \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
+    
+    Each StepVerify record inherits attributes from MathDial, including the problem, lesson topic, reference solution, incorrect student solution, and a short dialogue excerpt, together with additional teacher annotations of the student error category and of the reasoning step where the first mistake was made.  The dialogue excerpts retain human-authored tutor utterances from MathDial but do not include the corresponding tutor move annoations. This thesis therefore retains both annotation schemes: the eight student error categories from StepVerify and the four tutor-move labels from MathDial. Through manual comparison of corresponding records, we confirmed that the dialogue excerpts in StepVerify are compatible with the original MathDial dialogues. Figure~\ref{fig:mathdial-stepverify-example} shows an example from both datasets, with tutor-move labels from MathDial and the student error category from StepVerify.
+    
+    The public release of StepVerify contains 1,002 records covering 612 distinct math problems and is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the author's GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
+    
+    \begin{figure}[htbp]
+        \centering
+        \begin{lstlisting}[
+            style=mathdialexamplecompact,
+            escapeinside={(*@}{@*)}
+        ]
+        (*@\textbf{[StepVerify only]}@*)
+        error_category: None of the above
+        
+        (*@\textbf{[Shared: MathDial question / StepVerify problem]}@*)
+        Javier is selling donuts to raise money for a new game. He wants to raise $96. He buys each dozen donuts for $2.40 and then sells each donut for $1. How many dozen donuts does he need to buy and sell to reach his goal?
+
+        (*@\textbf{[Shared content: student\_incorrect\_solution]}@*)
+        Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts. To raise $96, he needs to sell 96 / $1 = 96 donuts. He needs to buy and sell 96 / 12 = 8 dozen donuts. Since he makes a loss, he needs to spend 8 x $2.40 = $19.2 to buy the donuts. So, his profit will be $96 - $19.2 = $76.8.
+        
+        (*@\textbf{[MathDial conversation: begin]}@*)
+        (*@\textbf{[Move labels in parentheses occur only in MathDial.]}@*)
+            (*@\textbf{[Shared: StepVerify dialog\_history begins]}@*)
+                Teacher: (probing)You have made an error at the start. Each dozen donuts sold at $1 per donut would be how much
+                Student: Each dozen donuts sold at $1 per donut would be $12
+                Teacher: (focus)So he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that
+            (*@\textbf{[Shared: StepVerify dialog\_history ends]}@*)
+                - remaining dialgoues(*@$\dots$@*) -
+        (*@\textbf{[MathDial conversation: end]}@*)
+
+        (*@\textbf{[Shared: MathDial ground\_truth / StepVerify reference\_solution]}@*)
+        Every donut costs him $.2 because 2.4 divided by 12 equals .2. So he makes $.8 for every donut he sells because $1 minus $.2 equals .8. He needs to sell 120 donuts because 96 divided by .8 equals 120. He needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10
+    
+        (*@\textbf{[MathDial only meta data]}@*)
+        student_profile: (*@$\dots$@*) / teacher_described_confusion: (*@$\dots$@*) 
+        self-correctness: (*@$\dots$@*) / self-typical-confusion: (*@$\dots$@*) 
+        self-typical-interactions: (*@$\dots$@*) / qid: (*@$\dots$@*)  / scenario: (*@$\dots$@*) 
+
+        (*@\textbf{[StepVerify only meta data]}@*)
+        topic: Math Word Problem / incorrect_index: (*@$\dots$@*) 
+        incorrect_step: (*@$\dots$@*)  / error_description: (*@$\dots$@*)  / student_correct_response: (*@$\dots$@*) 
+
+        \end{lstlisting}
+        \caption{An example from MathDial and StepVerify, showing shared content and dataset-specific fields. StepVerify's dialogue consists of the first three turns of the corresponding MathDial dialogue. Tutor pedagogical-move annotations in parentheses appear only in MathDial, while the student error category appears only in StepVerify. Other metadata are omitted for readability.}
+        \label{fig:mathdial-stepverify-example}
+    \end{figure}
+        
+
 \subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
-    \paragraph{Problem Matching}
-    \paragraph{Dialogue Matching} 
-    \paragraph{Tutor-Utterance Mathcing and Filtering}
+As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, we combine the complementary annotations from MathDial and StepVerify to link student error types with tutor pedagogical moves.
+
+    \begin{enumerate}
+        \item Problem Matching
+        \item Dialogue Matching
+        \item Tutor-Utterance Matching and Filtering
+    \end{enumerate}
     % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
 \subsection{Description and Limitations of the Constructed Dataset}\label{subsec:description_and_limitations}
+    \paragraph{Resulting Dataset}
     \paragraph{Descriptive Statistics}
     \paragraph{Limitations}
 
@@ -62,7 +209,7 @@ In this section, we describe the dataset that
 % =========================================================
 \section{Domain Corpus for Adaptive Pretraining}\label{sec:domain_corpus_for_adaptive_pretraining}
 % section label: sec:domain_corpus_for_adaptive_pretraining
-\subsection{QATD2K}\label{subsec:eedi}
+\subsection{QATD2k}\label{subsec:eedi}
 \subsection{MathmentorMR}\label{subsec:mathtutormr}
 
 
