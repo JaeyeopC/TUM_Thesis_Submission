@@ -146,7 +146,7 @@ In this section, we introduce the source datasets that form the basis for constr
     
     The public release of StepVerify contains 1,002 records covering 612 distinct math problems and is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the author's GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
     
-    \begin{figure}[htbp]
+    \begin{figure}[!t]
         \centering
         \begin{lstlisting}[
             style=mathdialexamplecompact,
@@ -162,7 +162,6 @@ In this section, we introduce the source datasets that form the basis for constr
         Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts. To raise $96, he needs to sell 96 / $1 = 96 donuts. He needs to buy and sell 96 / 12 = 8 dozen donuts. Since he makes a loss, he needs to spend 8 x $2.40 = $19.2 to buy the donuts. So, his profit will be $96 - $19.2 = $76.8.
         
         (*@\textbf{[MathDial conversation: begin]}@*)
-        (*@\textbf{[Move labels in parentheses occur only in MathDial.]}@*)
             (*@\textbf{[Shared: StepVerify dialog\_history begins]}@*)
                 Teacher: (probing)You have made an error at the start. Each dozen donuts sold at $1 per donut would be how much
                 Student: Each dozen donuts sold at $1 per donut would be $12
