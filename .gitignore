@@ -22,3 +22,6 @@
 
 # Optional: compiled PDF
 # main.pdf
+
+# Local biber/PAR cache (avoids a stale system cache after TeX Live updates)
+.biber-tmp/

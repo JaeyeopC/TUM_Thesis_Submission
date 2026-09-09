@@ -106,7 +106,7 @@ In this section, we introduce the source datasets that form the basis for constr
         \end{tabular}
         \caption[Teacher moves in MathDial]{%
             Teacher moves with examples of utterances and their intents
-            from the MathDial dataset. Reproduced from
+            from the MathDial dataset. Adapted from
             Table~2 \parencite{macina2023mathdial}.\tnote{a}%
         }
         \label{tab:mathdial_teacher_moves}
@@ -124,6 +124,8 @@ In this section, we introduce the source datasets that form the basis for constr
     \paragraph{StepVerify} 
     StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error categories and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated becuase the authors calimed that they could result from the initial mistake. To assess student error annotation reliability, a randomly sampled 10\% of the incorrect student solutions were independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
     
+
+    % 
     \vspace{0.5em}
     The student error categories used in StepVerify are:
         \begin{compactitem}
@@ -148,6 +150,8 @@ In this section, we introduce the source datasets that form the basis for constr
     The public release of StepVerify contains 1,002 records covering 612 distinct math problems. Each dialogue consists of three turns. As in MathDial, the first utterance is the tutor’s response to the student’s initial incorrect solution.
     The StepVerify dataset is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the author's GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
     
+
+    % Example from MathDial and StepVerify shows shared and dataset-specific fields
     \begin{figure}[!t]
         \centering
         \begin{lstlisting}[
@@ -185,29 +189,24 @@ In this section, we introduce the source datasets that form the basis for constr
         incorrect_step: (*@$\dots$@*)  / error_description: (*@$\dots$@*)  / student_correct_response: (*@$\dots$@*) 
 
         \end{lstlisting}
-        \caption[An example from MathDial and StepVerify.]{%
-        An example from MathDial and StepVerify shows shared
-         and dataset-specific fields.\protect\footnotemark{}
-        Tutor pedagogical-move annotations in parentheses appear
-        only in MathDial, while the student error category appears
-        only in StepVerify.
-        Other metadata are omitted for readability.
-    }
+        \caption{ An example from the 1,932nd record in MathDial and the
+        969th record in StepVerify, showing shared and dataset-specific
+        fields. Tutor pedagogical-move annotations in parentheses
+        appear only in MathDial, while the student error category
+        appears only in StepVerify.
+        Other metadata are omitted for readability. }
     \label{fig:mathdial-stepverify-example}
 \end{figure}
-\footnotetext{%
-    The example is from the 1,932nd record in MathDial
-    and the 969th record in StepVerify.
-}
         
 
 % === Annotatino Transfer Pipeline =====
 \subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
+% Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
 As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, MathDial and StepVerify provide complementary teacher-authored annotations. MathDial provides pedagogical-move labels for tutor utterances but does not include student error-type annotations. In contrast, StepVerify contains student error-type annotations for the initial incorrect student solutions but omits the corresponding tutor-move labels. Since StepVerify was constructed using math problems, incorrect student solutions, and dialogue excerpts from MathDial, the shared content allows the missing pedagogical annotations in StepVerify to be recovered and transferred from MathDial through hierarchical matching. In this pipeline, StepVerify serves as the anchor dataset. The annotation-transfer process consists of four stages: preprocessing, problem matching, dialogue matching, and tutor-utterance matching.
 
 
     \paragraph{Text-Similarity Measure}
-    Since original wordings are shared in both MathDial and StepVerify, character-sequence similarity is used rather than semantic similarity. 
+    Since MathDial and StepVerify share much of the same dialogue text, we use normalized character-sequence similarity to match corresponding utterances. The score ranges from 0 to 1, where 1 indicates identical strings and 0 indicates no matching character blocks are found. For example, a score of 0.90 means that the number of matched characters equals to 90\% of the average length of two strings. 
         \[
             \begin{aligned}
                 \operatorname{sim}(a,b)
@@ -223,35 +222,173 @@ As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepv
 
 
     \paragraph{Preprocessing}
-    The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. They are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
+    For the StepVerify dataset, only the first three turns of each dialogue are retained, as longer dialogues contain erroneous repeated tutorn turns. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. They are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
 
 
     \paragraph{Problem Matching}
     For each StepVerify record, MathDial dialogues containing the same math problem as the StepVerify record were retrieved. In MathDial, multiple tutoring dialogues were collected for the same underlying math problems. Consequently, a set of multiple MathDial records sharing the same math problem was collected for each StepVerify record. 
     
-    \paragraph{Dialogue Matching} 
-    To identify which of the candidate MathDial records most corresponds to the dialogue excerpt in StepVerify, the similarity between student utterances is calculated in their original order. 
+    \paragraph{Dialogue Matching: Student Utterance Matching} 
+    To identify which of the candidate MathDial records most corresponds to the dialogue excerpt in StepVerify, student utterances from the StepVerify dialogue excerpt and each candidate MathDial dialogue are aligned according to their conversational order. Their similarity is measured using the normalized character-sequence similarity, and the mean similarity across corresponding utterances is used as the dialogue-level score. The candidate with the highest score is selected as the corresponding MathDial dialogue. 
+
+    Student utterances are used to prioritize correspondence in the student-side context, while tutor utterances are matched separately in the subsequent stage. This prevents similarity between tutor utterances from compensating for weaker correspondence between student utterances during dialogue selection. 
 
     \paragraph{Tutor-Utterance Matching and Filtering}
-    
+    After the corresponding MathDial dialogue is selected for each StepVerify excerpt, each tutor utterance in the StepVerify excerpt is matched to a labeled tutor utterance in the selected MathDial dialogue. Matching utterances solely by their text can be ambiguous, particularly for short tutor responses. Therefore, each tutor utterance in both datasets is considered together with its nearest preceding and following student utterances within its own dialogue.
 
+    Each StepVerify tutor utterance with every tutor utterance in the corresponding MathDial dialogue. For each comparison, similarity scores between the two tutor utterances, as well as their nearest preceding and following student utterances, were calculated. The pairwise scores are averaged and the MathDial tutor utterance with the highest score is selected as the potential tutor-move annotation source. To reduce noisy matches, tutor annotations are transferred only from MathDial records with an average tutor-utterance similarity score above 0.9.
 
-    
-% Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
 
 \subsection{Description and Limitations of the Constructed Dataset}\label{subsec:description_and_limitations}
-    \paragraph{Resulting Dataset}
+% 지금처럼 Methodology에 짧은 Limitations paragraph를 두고, 결과 해석에 영향을 주는 핵심 한계만 Discussion에서 확장하는 것이 좋습니다. 전부 Discussion으로 옮기거나, 같은 내용을 두 번 자세히 설명할 필요는 없습니다. 
+Following annotation transfer and filtering, 991 of the 1,002 StepVerify records \(98.90\%\) were retained. A record was inlcuded only when tutor utterances from both MathDial and StepVerify dialogues satisfied similarity threshold of 0.9. In the aligned dataset, each record has a student initial incorrect answer to a math problem with the student error type, followed by a three-turn tutor--student--tutor interaction, with pedagogical tutor move annotations transferred from MathDial to both tutor utterances. The resulting dataset comprises 1,982 labeled tutor utterances and 991 student turns. An example instance of the aligned dataset is shown in Figure~\ref{fig:aligned-dataset-example}
+
+\begin{figure}[!t]
+    \centering
+    \begin{lstlisting}[
+    style=mathdialexamplecompact,
+    escapeinside={(*@}{@*)},
+    breaklines=true,
+    breakatwhitespace=true,
+    breakautoindent=true,
+    breakindent=7em % 줄 넘어갈 때 indent 주기 
+    ]   
+    {
+        "topic": "Math Word Problem",
+        "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
+        "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
+        "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
+        "error_category": "none_of_the_above",
+
+        "dialog_history": [
+            {
+                "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+                "user": "teacher",
+                "pedagogy": "probing"
+            },
+            {
+                "text": "each dozen donuts sold at $1 per donut would be $12",
+                "user": "student"
+            },
+            {
+                "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+                "user": "teacher",
+                "pedagogy": "focus"
+            }
+        ],
+        "incorrect_index": 0,
+        "incorrect_step": "Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts.",
+        "error_description": null,
+        "student_correct_response": "First, I calculated the cost of each donut by dividing the cost of a dozen donuts ($2.40) by 12, which equals $0.20 per donut. Then, I found out how much profit he makes on each donut by subtracting the cost from the selling price ($1 - $0.20 = $0.80). To reach his goal of $96, he needs to sell 120 donuts because $96 divided by $0.80 equals 120. Since each dozen has 12 donuts, he needs to buy and sell 10 dozen donuts to reach his goal because 120 divided by 12 equals 10.",
+        "student_turns": [
+            "each dozen donuts sold at 1 per donut would be 12"
+        ]
+    }
+    \end{lstlisting}
+    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial.}
+    \label{fig:aligned-dataset-example}
+\end{figure}
+
+
+% In the resulting dataset, 991 StepVerify records out of 1002개의 데이터들에게 Tutor Turn Utterances이 MathDial의 tutor turn annotaton들이 transfer 되었다. 이 중에서 average similarity score가 0.99이상이었던 데이터가 968개이고, 0.9~0.99사이였던 records는 27개이다.a
+
     \paragraph{Descriptive Statistics}
+    
+
+
+    % \begin{table}[!t]
+    %     \centering
+    %     \footnotesize
+    
+    %     \begin{threeparttable}
+    %         \begin{tabular}{@{}
+    %             >{\raggedright\arraybackslash}p{0.13\textwidth}
+    %             >{\centering\arraybackslash}p{0.09\textwidth}
+    %             >{\centering\arraybackslash}p{0.12\textwidth}
+    %             >{\centering\arraybackslash}p{0.10\textwidth}
+    %             >{\raggedright\arraybackslash}p{0.27\textwidth}
+    %             >{\raggedright\arraybackslash}p{0.18\textwidth}
+    %             @{}}
+    
+    %             \toprule
+    %             \textbf{Dataset}
+    %             & \textbf{Total}
+    %             & \textbf{\# Math Problems}
+    %             & \textbf{\# Dialogues}
+    %             & \textbf{Tutor-Move Labels}
+    %             & \textbf{Student-Error Annotation} \\
+    %             \midrule
+    
+    %             MathDial
+    %             & 2,861
+    %             & 1,111
+    %             & 2,861
+    %             & Focus, Probing, Telling, Generic
+    %             & -- \\
+    
+    %             \addlinespace
+    
+    %             StepVerify
+    %             & 1,002
+    %             & 991
+    %             & 1,002
+    %             & --
+    %             & Eight error categories \\
+    
+    %             \bottomrule
+    %         \end{tabular}
+    
+    %         \caption{Comparison of the MathDial and StepVerify datasets.}
+    %         \label{tab:dataset_comparison}
+    
+    %     \end{threeparttable}
+    % \end{table}
+
+
+    % {
+    %     "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
+    %     "topic": "Math Word Problem",
+    %     "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
+    %     "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
+    %     "incorrect_index": 0,
+    %     "incorrect_step": "Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts.",
+    %     "error_category": "none_of_the_above",
+    %     "error_description": null,
+    %     "dialog_history": [
+    %       {
+    %         "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+    %         "user": "teacher",
+    %         "pedagogy": "probing"
+    %       },
+    %       {
+    %         "text": "each dozen donuts sold at $1 per donut would be $12",
+    %         "user": "student"
+    %       },
+    %       {
+    %         "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+    %         "user": "teacher",
+    %         "pedagogy": "focus"
+    %       }
+    %     ],
+    %     "student_correct_response": "First, I calculated the cost of each donut by dividing the cost of a dozen donuts ($2.40) by 12, which equals $0.20 per donut. Then, I found out how much profit he makes on each donut by subtracting the cost from the selling price ($1 - $0.20 = $0.80). To reach his goal of $96, he needs to sell 120 donuts because $96 divided by $0.80 equals 120. Since each dozen has 12 donuts, he needs to buy and sell 10 dozen donuts to reach his goal because 120 divided by 12 equals 10.",
+    %     "student_turns": [
+    %       "each dozen donuts sold at 1 per donut would be 12"
+    %     ]
+    %   },
+
+
+
+
     \paragraph{Limitations}
 
     
-% =========================================================
-% 4.3. Domain Corpus for Adaptive Pretraining
-% =========================================================
-\section{Domain Corpus for Adaptive Pretraining}\label{sec:domain_corpus_for_adaptive_pretraining}
-% section label: sec:domain_corpus_for_adaptive_pretraining
-\subsection{QATD2k}\label{subsec:eedi}
-\subsection{MathmentorMR}\label{subsec:mathtutormr}
+% % =========================================================
+% % 4.3. Domain Corpus for Adaptive Pretraining
+% % =========================================================
+% \section{Domain Corpus for Adaptive Pretraining}\label{sec:domain_corpus_for_adaptive_pretraining}
+% % section label: sec:domain_corpus_for_adaptive_pretraining
+% \subsection{QATD2k}\label{subsec:eedi}
+% \subsection{MathmentorMR}\label{subsec:mathtutormr}
 
 
 % =========================================================
@@ -265,6 +402,7 @@ As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepv
 
 \subsection{Base Model and Domain-Adaptive Pretraining}\label{subsec:base_model_and_domain_adaptive_pretraining} 
     \paragraph{Classification Architecture}
+    \paragraph{Domain Corpus} % QATD2k, MathmentorMR
     \paragraph{Domain-Adaptive Pretraining} 
 
 \subsection{Classifier Training Procedure}\label{subsec:classifier_training_procedure} 
