@@ -16,15 +16,15 @@ This chapter describes the methodology used to answer the research questions of 
 % 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
 
 
-Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addtion to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addtion to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (Section~\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
 
-After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
+After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (Section~\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
 
-The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2k \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (\ref{subsec:error_conditioned_preference_scoring}).
+The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (Section~\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2k \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (Section~\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (Section~\ref{subsec:error_conditioned_preference_scoring}).
 
-For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
+For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (Section~\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
 
-Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
+Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
 
 \begin{figure}[!t]
     \centering
@@ -204,7 +204,7 @@ In this section, we introduce the source datasets that form the basis for constr
 % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
 As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, MathDial and StepVerify provide complementary teacher-authored annotations. MathDial provides pedagogical-move labels for tutor utterances but does not include student error-type annotations. In contrast, StepVerify contains student error-type annotations for the initial incorrect student solutions but omits the corresponding tutor-move labels. Since StepVerify was constructed using math problems, incorrect student solutions, and dialogue excerpts from MathDial, the shared content allows the missing pedagogical annotations in StepVerify to be recovered and transferred from MathDial through hierarchical matching. In this pipeline, StepVerify serves as the anchor dataset. The annotation-transfer process consists of four stages: preprocessing, problem matching, dialogue matching, and tutor-utterance matching.
 
-
+    % === Text-Similarity Measure =====
     \paragraph{Text-Similarity Measure}
     Since MathDial and StepVerify share much of the same dialogue text, we use normalized character-sequence similarity to match corresponding utterances. The score ranges from 0 to 1, where 1 indicates identical strings and 0 indicates no matching character blocks are found. For example, a score of 0.90 means that the number of matched characters equals to 90\% of the average length of two strings. 
         \[
@@ -220,166 +220,106 @@ As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepv
             \end{aligned}
         \]
 
-
+    % === Preprocessing =====
     \paragraph{Preprocessing}
-    For the StepVerify dataset, only the first three turns of each dialogue are retained, as longer dialogues contain erroneous repeated tutorn turns. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. They are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
+    In StepVerify, 35 dialogues contains more than three turns. In these dialogues, the actual tutor-student interaction is confied to the final three turns, while the preceding turns are either empty or repetitions of the first tutor utterance of the remaining dialogue turns. Thus, only the last three turns of each dialogues are retained. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. They are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
 
-
-    \paragraph{Problem Matching}
+    % === Math Problem Matching =====
+    \paragraph{Math Problem Matching}
     For each StepVerify record, MathDial dialogues containing the same math problem as the StepVerify record were retrieved. In MathDial, multiple tutoring dialogues were collected for the same underlying math problems. Consequently, a set of multiple MathDial records sharing the same math problem was collected for each StepVerify record. 
     
+    % === Dialogue Matching =====    
     \paragraph{Dialogue Matching: Student Utterance Matching} 
     To identify which of the candidate MathDial records most corresponds to the dialogue excerpt in StepVerify, student utterances from the StepVerify dialogue excerpt and each candidate MathDial dialogue are aligned according to their conversational order. Their similarity is measured using the normalized character-sequence similarity, and the mean similarity across corresponding utterances is used as the dialogue-level score. The candidate with the highest score is selected as the corresponding MathDial dialogue. 
 
     Student utterances are used to prioritize correspondence in the student-side context, while tutor utterances are matched separately in the subsequent stage. This prevents similarity between tutor utterances from compensating for weaker correspondence between student utterances during dialogue selection. 
 
+    % === Tutor Utterance Matching =====
     \paragraph{Tutor-Utterance Matching and Filtering}
     After the corresponding MathDial dialogue is selected for each StepVerify excerpt, each tutor utterance in the StepVerify excerpt is matched to a labeled tutor utterance in the selected MathDial dialogue. Matching utterances solely by their text can be ambiguous, particularly for short tutor responses. Therefore, each tutor utterance in both datasets is considered together with its nearest preceding and following student utterances within its own dialogue.
 
-    Each StepVerify tutor utterance with every tutor utterance in the corresponding MathDial dialogue. For each comparison, similarity scores between the two tutor utterances, as well as their nearest preceding and following student utterances, were calculated. The pairwise scores are averaged and the MathDial tutor utterance with the highest score is selected as the potential tutor-move annotation source. To reduce noisy matches, tutor annotations are transferred only from MathDial records with an average tutor-utterance similarity score above 0.9.
+    Each StepVerify tutor utterance is compared with every tutor utterance in the corresponding MathDial dialogue. For each comparison, three similarity scores are computed: one between the tutor utterances, and one each between their nearest preceding and following student utterances, when available. These scores are averaged to obtain a matching score, and the MathDial tutor utterance with the highest matching score is selected as the candidate annotation source. To reduce noisy matches, a tutor-move annotation is transferred only when this matching score is at least 0.9. A StepVerify record is retained only if both of its tutor utterances satisfy this threshold.
 
 
-\subsection{Description and Limitations of the Constructed Dataset}\label{subsec:description_and_limitations}
+% === Algined Dataset =====
+\subsection{Aligned Dataset}\label{subsec:description_and_limitations}
 % 지금처럼 Methodology에 짧은 Limitations paragraph를 두고, 결과 해석에 영향을 주는 핵심 한계만 Discussion에서 확장하는 것이 좋습니다. 전부 Discussion으로 옮기거나, 같은 내용을 두 번 자세히 설명할 필요는 없습니다. 
-Following annotation transfer and filtering, 991 of the 1,002 StepVerify records \(98.90\%\) were retained. A record was inlcuded only when tutor utterances from both MathDial and StepVerify dialogues satisfied similarity threshold of 0.9. In the aligned dataset, each record has a student initial incorrect answer to a math problem with the student error type, followed by a three-turn tutor--student--tutor interaction, with pedagogical tutor move annotations transferred from MathDial to both tutor utterances. The resulting dataset comprises 1,982 labeled tutor utterances and 991 student turns. An example instance of the aligned dataset is shown in Figure~\ref{fig:aligned-dataset-example}
+Following annotation transfer and filtering, 991 of the 1,002 StepVerify records (\(98.90\%\)) are retained. A record is included only when tutor utterances from both MathDial and StepVerify dialogues satisfy a similarity threshold of 0.9. In the aligned dataset, each record consists of a student’s initial incorrect answer to a math problem, together with the corresponding error type, followed by a three-turn tutor--student--tutor interaction. Pedagogical tutor-move annotations are transferred from MathDial to both tutor utterances. The resulting aligned dataset comprises 1,982 labeled tutor utterances and 991 student turns. Figure~\ref{fig:aligned-dataset-example} shows an instance of the aligned dataset.
 
-\begin{figure}[!t]
-    \centering
-    \begin{lstlisting}[
-    style=mathdialexamplecompact,
-    escapeinside={(*@}{@*)},
-    breaklines=true,
-    breakatwhitespace=true,
-    breakautoindent=true,
-    breakindent=7em % 줄 넘어갈 때 indent 주기 
-    ]   
-    {
-        "topic": "Math Word Problem",
-        "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
-        "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
-        "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
-        "error_category": "none_of_the_above",
+    \paragraph{Distributions of Tutor-Move Labels and Student Error Types}
+    Table~\ref{tab:error_move_distribution} summarizes the distribution of student error types and the corresponding tutor-move labels in the aligned dataset. Each dialogue contributes one student error label and two tutor-move labels. Among pedagogical tutor moves, \textit{generic} is the most frequently observed tutor move, whereas \textit{telling} is the least frequent. In terms of student error types, \textit{misunderstanding of the question} is the most common, while \textit{unit conversion error} is the least common.
 
-        "dialog_history": [
-            {
-                "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
-                "user": "teacher",
-                "pedagogy": "probing"
-            },
-            {
-                "text": "each dozen donuts sold at $1 per donut would be $12",
-                "user": "student"
-            },
-            {
-                "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
-                "user": "teacher",
-                "pedagogy": "focus"
-            }
-        ],
-        "incorrect_index": 0,
-        "incorrect_step": "Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts.",
-        "error_description": null,
-        "student_correct_response": "First, I calculated the cost of each donut by dividing the cost of a dozen donuts ($2.40) by 12, which equals $0.20 per donut. Then, I found out how much profit he makes on each donut by subtracting the cost from the selling price ($1 - $0.20 = $0.80). To reach his goal of $96, he needs to sell 120 donuts because $96 divided by $0.80 equals 120. Since each dozen has 12 donuts, he needs to buy and sell 10 dozen donuts to reach his goal because 120 divided by 12 equals 10.",
-        "student_turns": [
-            "each dozen donuts sold at 1 per donut would be 12"
+    For each dialogue, the pedagogical move of the first tutor utterance is a response to the student's initial incorrect solution, for which an error category is annotated. The co-occurrence of these first-turn tutor moves and the corresponding error categories in the aligned dataset is treated as an empirical association between student error types and tutor moves, and is used as the basis for the student-error-conditioned scoring method used to construct preference datasets in Section~\ref{sec:preference_dataset}. 
+
+
+    % Keep the aligned-dataset example and the error/move distribution
+    % together at the top of the same page (one float so they cannot split).
+    \begin{figure}[!tp]
+        \centering
+        \captionsetup{skip=4pt}
+        \begin{lstlisting}[
+        style=mathdialexamplecompact,
+        escapeinside={(*@}{@*)},
+        breaklines=true,
+        breakatwhitespace=true,
+        breakautoindent=true,
+        breakindent=7em % 줄 넘어갈 때 indent 주기
         ]
-    }
-    \end{lstlisting}
-    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial.}
-    \label{fig:aligned-dataset-example}
-\end{figure}
+            "topic": "Math Word Problem",
+            "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
+            "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
+            "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
+            "error_category": "none_of_the_above",
+            "dialog_history": [
+                {   "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+                    "user": "teacher",
+                    "pedagogy": "probing"  },
+                {   "text": "each dozen donuts sold at $1 per donut would be $12",
+                    "user": "student" },
+                {   "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+                    "user": "teacher",
+                    "pedagogy": "focus" }
+            ],
+            "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*), "error_description": (*@$\dots$@*), "student_correct_response": (*@$\dots$@*)
+        \end{lstlisting}
+        \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown. }
+        \label{fig:aligned-dataset-example}
 
+        \vspace{0.45em}
 
-% In the resulting dataset, 991 StepVerify records out of 1002개의 데이터들에게 Tutor Turn Utterances이 MathDial의 tutor turn annotaton들이 transfer 되었다. 이 중에서 average similarity score가 0.99이상이었던 데이터가 968개이고, 0.9~0.99사이였던 records는 27개이다.a
-
-    \paragraph{Descriptive Statistics}
-    
-
-
-    % \begin{table}[!t]
-    %     \centering
-    %     \footnotesize
-    
-    %     \begin{threeparttable}
-    %         \begin{tabular}{@{}
-    %             >{\raggedright\arraybackslash}p{0.13\textwidth}
-    %             >{\centering\arraybackslash}p{0.09\textwidth}
-    %             >{\centering\arraybackslash}p{0.12\textwidth}
-    %             >{\centering\arraybackslash}p{0.10\textwidth}
-    %             >{\raggedright\arraybackslash}p{0.27\textwidth}
-    %             >{\raggedright\arraybackslash}p{0.18\textwidth}
-    %             @{}}
-    
-    %             \toprule
-    %             \textbf{Dataset}
-    %             & \textbf{Total}
-    %             & \textbf{\# Math Problems}
-    %             & \textbf{\# Dialogues}
-    %             & \textbf{Tutor-Move Labels}
-    %             & \textbf{Student-Error Annotation} \\
-    %             \midrule
-    
-    %             MathDial
-    %             & 2,861
-    %             & 1,111
-    %             & 2,861
-    %             & Focus, Probing, Telling, Generic
-    %             & -- \\
-    
-    %             \addlinespace
-    
-    %             StepVerify
-    %             & 1,002
-    %             & 991
-    %             & 1,002
-    %             & --
-    %             & Eight error categories \\
-    
-    %             \bottomrule
-    %         \end{tabular}
-    
-    %         \caption{Comparison of the MathDial and StepVerify datasets.}
-    %         \label{tab:dataset_comparison}
-    
-    %     \end{threeparttable}
-    % \end{table}
-
-
-    % {
-    %     "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
-    %     "topic": "Math Word Problem",
-    %     "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
-    %     "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
-    %     "incorrect_index": 0,
-    %     "incorrect_step": "Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts.",
-    %     "error_category": "none_of_the_above",
-    %     "error_description": null,
-    %     "dialog_history": [
-    %       {
-    %         "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
-    %         "user": "teacher",
-    %         "pedagogy": "probing"
-    %       },
-    %       {
-    %         "text": "each dozen donuts sold at $1 per donut would be $12",
-    %         "user": "student"
-    %       },
-    %       {
-    %         "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
-    %         "user": "teacher",
-    %         "pedagogy": "focus"
-    %       }
-    %     ],
-    %     "student_correct_response": "First, I calculated the cost of each donut by dividing the cost of a dozen donuts ($2.40) by 12, which equals $0.20 per donut. Then, I found out how much profit he makes on each donut by subtracting the cost from the selling price ($1 - $0.20 = $0.80). To reach his goal of $96, he needs to sell 120 donuts because $96 divided by $0.80 equals 120. Since each dozen has 12 donuts, he needs to buy and sell 10 dozen donuts to reach his goal because 120 divided by 12 equals 10.",
-    %     "student_turns": [
-    %       "each dozen donuts sold at 1 per donut would be 12"
-    %     ]
-    %   },
-
-
-
+        \begingroup
+            \small
+            \setlength{\tabcolsep}{3pt}
+            \renewcommand{\arraystretch}{1.08}
+            \newcommand{\allfirstcount}[2]{#1\,{\scriptsize(#2)}}
+            \captionsetup{type=table,skip=4pt}
+            \resizebox{0.9\linewidth}{!}{%
+            \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+                \toprule
+                & & \multicolumn{5}{c}{Tutor utterances: all turns (first turn)} \\
+                \cmidrule(l){3-7}
+                Student error type & Dialogues & Focus & Generic & Probing & Telling & Total \\
+                \midrule
+                Calculation error solvable by a calculator            & 125 & \allfirstcount{63}{19}  & \allfirstcount{87}{84}  & \allfirstcount{93}{21}  & \allfirstcount{7}{1}   & \allfirstcount{250}{125} \\
+                Extra or missing quantity                             & 238 & \allfirstcount{145}{13} & \allfirstcount{196}{186} & \allfirstcount{118}{35} & \allfirstcount{17}{4}  & \allfirstcount{476}{238} \\
+                Missing or incorrect factual knowledge                & 139 & \allfirstcount{76}{12}  & \allfirstcount{104}{93} & \allfirstcount{89}{28}  & \allfirstcount{9}{6}   & \allfirstcount{278}{139} \\
+                Misunderstanding of the question                      & 284 & \allfirstcount{147}{14} & \allfirstcount{254}{227} & \allfirstcount{152}{41} & \allfirstcount{15}{2}  & \allfirstcount{568}{284} \\
+                None of the above                                    & 86  & \allfirstcount{46}{7}   & \allfirstcount{76}{67}  & \allfirstcount{46}{12}  & \allfirstcount{4}{0}   & \allfirstcount{172}{86}  \\
+                Correct solution reached, but continued               & 70  & \allfirstcount{32}{4}   & \allfirstcount{63}{53}  & \allfirstcount{38}{11}  & \allfirstcount{7}{2}   & \allfirstcount{140}{70}  \\
+                Unit conversion error                                & 49  & \allfirstcount{27}{2}   & \allfirstcount{40}{38}  & \allfirstcount{27}{8}   & \allfirstcount{4}{1}   & \allfirstcount{98}{49}   \\
+                \midrule
+                \textbf{Total} & \textbf{991} & \textbf{\allfirstcount{536}{71}} & \textbf{\allfirstcount{820}{748}} & \textbf{\allfirstcount{563}{156}} & \textbf{\allfirstcount{63}{16}} & \textbf{\allfirstcount{1,982}{991}} \\
+                \bottomrule
+            \end{tabularx}
+            }
+            \caption{Distribution of the number of student error types and tutor-move labels in the aligned dataset. Tutor-move counts include all tutor turns; counts for the first tutor turn are shown in parentheses. Each dialogue has one error label for the initial incorrect student solution.}
+            \label{tab:error_move_distribution}
+        \endgroup
+    \end{figure}
 
     \paragraph{Limitations}
+    While the aligned dataset offers insight into the relationship between student error types and pedagogical tutor moves, several limitations arise from its source data and construction. First, the observed associations are empirical. They do not guarantee that these tutor moves are effective for student achievement, and evaluating such effectiveness is beyond the scope of this thesis. Second, because the dataset is constructed by matching-based annotation transfer, the transferred labels may not always correspond to the original teacher utterances and may therefore contain noise. Third, although the student error types, tutor utterances, and pedagogical-move annotations were produced by human teachers, the student utterances are synthetic and were generated by \texttt{text-davinci-003}. 
+
 
     
 % % =========================================================

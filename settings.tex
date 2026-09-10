@@ -34,9 +34,15 @@
   url=true
 ]{biblatex}
 
+% show section on the header
+\usepackage{scrlayer-scrpage}
+\automark[section]{section}
+\ohead{\rightmark}
+
 \usepackage{tabularx}
 \usepackage[most]{tcolorbox}
 \usepackage{graphicx}
+\usepackage{float} % [H] placement: put floats exactly here, do not migrate
 \usepackage{scrhack} % necessary for listings package
 \usepackage{listings}
 \usepackage{lstautogobble}
