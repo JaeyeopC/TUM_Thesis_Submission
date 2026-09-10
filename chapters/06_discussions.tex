@@ -27,3 +27,40 @@
 % resource 부족으로 여기까지 하지 못하였지만 SFT & DPO 에 BASE 모델 말고도 Domain Corpus 를 넣었으면 catastrophic forgetting을 막을 수 있지 않았을까...? 
 
 % \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
+
+
+
+
+
+
+
+
+
+
+% 라벨 전이 잘못됐을 가능성도 언급  ---> 위의 데이터 2 & stepverify_0.9__teacher_turn_match.json 확인 
+% 습니다. StepVerify는 teacher utterance 2개, MathDial은 그보다 많을 수 있습니다.
+
+% 각 SV teacher utterance가 MD의 모든 labeled teacher utterances와 비교된 뒤, 자기 점수 기준으로 하나씩 고릅니다.
+
+% SV teacher 1  ↔  MD teacher 1, 2, 3, 4, ...  → 최고 점수 1개 선택
+% SV teacher 2  ↔  MD teacher 1, 2, 3, 4, ...  → 최고 점수 1개 선택
+% 그래서 비교 횟수는 대략 이렇습니다.
+
+% 2 × (그 MathDial record의 labeled teacher utterances 수)
+% 선택 규칙은 이렇습니다.
+
+% SV 1과 SV 2는 따로 고릅니다.
+% MD가 더 많아도, 각 SV utterance는 그중 1개만 사용합니다.
+% 점수가 더 낮은 나머지 MD teacher utterances는 그 SV utterance의 라벨 전이에 쓰이지 않습니다.
+% SV 1과 SV 2가 서로 다른 MD turn을 고르도록 강제하지 않습니다. 점수가 그렇게 나오면 같은 MD teacher utterance가 둘 다에 선택될 수도 있습니다.
+% 점수 자체는 teacher text만이 아니라, 있을 경우 앞 student / 뒤 student similarity도 평균에 들어갑니다. 최종 채택은 그 평균이 0.9 이상일 때만입니다. 두 SV teacher utterances가 모두 0.9 이상이어야 그 StepVerify record가 남습니다.
+
+% 그러면 여기서 점수는 sv 1 하고 md 6이 점수가 가장 높으면 md 6의 tutor utterance의 라벨이 전이가 될 수 있다는거네?
+
+% 맞습니다. SV teacher 1과 MD teacher 6의 평균 점수가 그 SV utterance의 후보 중 가장 높으면, MD 6의 pedagogy label이 SV 1로 전이될 수 있습니다.
+
+% 조건은 두 가지입니다.
+
+% MD 6에 pedagogy label이 있어야 합니다. label이 없는 MathDial teacher turn은 candidate에서 빠집니다.
+% 그 최고 점수가 0.9 이상이어야 전이가 확정됩니다. 최고가 MD 6이어도 0.9 미만이면 rejected입니다.
+% 그리고 그 StepVerify record가 최종 데이터에 남으려면, SV 1뿐 아니라 SV 2도 자기 최고 점수가 0.9 이상이어야 합니다. SV 2는 따로 비교하므로 

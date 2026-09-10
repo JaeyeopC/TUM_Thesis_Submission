@@ -3,7 +3,7 @@
 
 \chapter{Methodology}\label{chapter:Methodology}
 
-This chapter describes the methodology used to answer the research questions of this thesis. We begin with an overview of the pipeline of the work. We then describe the annotation transfer process used to construct the main dataset and introduce the tutoring domain-specific copus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction: training and selecting tutor-move classifiers under various configurations in low-resource class imbalance settings, and generating candidate tutor responses that are scored using an student error-conditioned preference method. Finally, we describe the method we used to align LLM-based tutors with principles based on the selected pedagogical moves through supervised fine-tuning and preference optimization, and how their pedagogical quality is evaluated and assessed with human raters. 
+This chapter describes the methodology used to answer the research questions of this thesis. We begin with an overview of the pipeline of this work. We then describe the annotation transfer process used to construct the main dataset and introduce the tutoring-domain-specific corpus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction: training and selecting tutor-move classifiers under various configurations in low-resource class-imbalance settings, and generating candidate tutor responses that are scored using a student error-conditioned preference method. Finally, we describe the method we use to align LLM-based tutors with principles based on the selected pedagogical moves through supervised fine-tuning and preference optimization, and how their pedagogical quality is evaluated with human raters. 
 
 % =========================================================
 % 4.1. Pipeline Overview
@@ -16,15 +16,15 @@ This chapter describes the methodology used to answer the research questions of 
 % 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
 
 
-Figure~\ref{fig:pipeline_overview_figure} provides an overview of the pipeline. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addtion to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves  (Section~\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+The overview of the pipeline is shown in Figure~\ref{fig:pipeline_overview_figure}. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addition to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves (Section~\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
 
 After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (Section~\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test sets, with the test set reserved for evaluating pedagogically aligned models (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
 
 The training set of the aligned dataset is used to fine-tune tutor-move classifiers under multiple input representations, loss functions, and training configurations (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), and its dialogue contexts are used to generate synthetic tutor responses (Section~\ref{sec:preference_dataset}). Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. In parallel, a tutoring-domain corpus from QATD2k \parencite{zent2025piivot} and MathmentorMR \parencite{ion2026measuring} is used for domain-adaptive pretraining of the classifier (Section~\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for constructing the preference dataset (Section~\ref{subsec:error_conditioned_preference_scoring}).
 
-For each dialogue context, including student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (Section~\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
+For each dialogue context, including the student error type of the training data from the aligned dataset, we generate synthetic tutor responses and score them with an error-conditioned preference scoring method (Section~\ref{sec:preference_dataset}), which provides the basis for answering Research Question~1. Chosen and rejected pairs are formed from these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
 
-Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and highest-ranked paris are selected using different slection ratio. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the algined models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
+Using the constructed preference pairs, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margin within each error category, and the highest-ranked pairs are selected using different selection ratios. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train a separate DPO model. The pedagogical quality of the aligned models, as well as the base model, is evaluated by an LLM-as-a-Judge model and by human evaluators using the chosen pedagogical rubrics (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
 
 \begin{figure}[!t]
     \centering
@@ -44,21 +44,21 @@ Using the constructed preference pairs, a base LLM is aligned in two stages: sup
 % section label: sec:dataset_construction
 % 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 
 % In this section, we describe the source datasets that are used to construct the main dataset for this thesis, and why it is needed to  how the main dataset is constructed. Throughout the thesis, we refer to the resulting dataset as \textit{aligned dataset} to distinguish the constructed dataset from original dataset. 
-In this section, we introduce the source datasets that form the basis for constructing the main dataset used throughout this thesis, and how it is constructed. For clarity, we refer to this constructed dataset as the \textit{aligned dataset}, which distinguishes it from the original source datasets.
+In this section, we introduce the source datasets that form the basis for constructing the main dataset used throughout this thesis, and we describe how this dataset is constructed. For clarity, we refer to this constructed dataset as the \textit{aligned dataset}, which distinguishes it from the original source datasets.
 
 % === Source Dataset for Annotation Transfer =====
 \subsection{Source Dataset for Annotation Transfer}\label{subsec:source_dataset_for_annotation_transfer}
-    To investigate associations between student error types and tutor pedagogical moves, this thesis requires data that link student-error annotations to corresponding tutor utterances and their pedagogical move labels. These associations are subsequently used to construct preference dataset, that allow us to examine how error-conditioned preference optimization of LLM tutors influences the pedagogical quality of tutor responses generated by LLM tutors. During the data selection, we aim to use datasets that not only incorporate human teacher-student multi-turn interactions but also has a large volume of utterances. However, datasets of human--to--human tutoring interactions with fine-grained annotations of both student errors and tutor pedagogical moves are limited. % support this claim with the dataset comparison and references discussed in related work 
+    To investigate associations between student error types and tutor pedagogical moves, this thesis requires data that link student-error annotations to corresponding tutor utterances and their pedagogical-move labels. These associations are subsequently used to construct a preference dataset that allows us to examine how error-conditioned preference optimization of LLM tutors influences the pedagogical quality of tutor responses generated by LLM tutors. During data selection, we aim to use datasets that not only incorporate human teacher--student multi-turn interactions but also have a large volume of utterances. However, datasets of human-to-human tutoring interactions with fine-grained annotations of both student errors and tutor pedagogical moves are limited. % support this claim with the dataset comparison and references discussed in related work 
     To meet these requirements, we select MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise} as a practical compromise. 
     
     MathDial provides multi-turn tutoring dialogues with human-authored tutor responses and utterance-level pedagogical-move annotations. However, a limitation of the dataset is that the student utterances are generated by LLMs. StepVerify provides additional teacher annotations of student solutions drawn from MathDial, including student error types. The underlying problems for both datasets originate from GSM8k \parencite{cobbe2021training} multi-step math word problems. StepVerify's use of student solutions and teacher utterances from MathDial provides a basis for identifying corresponding instances and transferring tutor-move annotations from MathDial to StepVerify instances.
 
     % === MathDial =======================
     \paragraph{MathDial}
-    MathDial \parencite{macina2023mathdial} was collected through interactions between human teachers and LLM-simulated students using problems from GSM8k, a collection of elementary-level multi-step math word problems \parencite{cobbe2021training}. Each dialogue was grounded in an initial incorrect solution generated by \texttt{gpt-3.5-turbo}. Student utterances were generated by \texttt{text-davinci-003}, conditioned on the dialogue history, initial incorrect solution, and one of six student profiles representing common algebraic misconceptions. Teachers had access to the problem, reference solution, and initial incorrect solution, and selected a pedagogical move from a predefined taxonomy before giving each response. Each conversation ended when the student correctly solved the problem or the conversation exceeded 10 minutes.     Teachers then recorded whether the student had solved the problem correctly, distinguishing cases where they had revealed the answer. Although the annotation procedure included classifying initial incorrect solutions into seven error categories, these annotations are not included in the public release.
+    MathDial \parencite{macina2023mathdial} was collected through interactions between human teachers and LLM-simulated students using problems from GSM8k, a collection of elementary-level multi-step math word problems \parencite{cobbe2021training}. Each dialogue was grounded in an initial incorrect solution generated by \texttt{gpt-3.5-turbo}. Student utterances were generated by \texttt{text-davinci-003}, conditioned on the dialogue history, initial incorrect solution, and one of six student profiles representing common algebraic misconceptions. Teachers had access to the problem, reference solution, and initial incorrect solution, and selected a pedagogical move from a predefined taxonomy before giving each response. Each conversation ended when the student correctly solved the problem or the conversation exceeded 10 minutes. Teachers then recorded whether the student had solved the problem correctly, distinguishing cases where they had revealed the answer. Although the annotation procedure included classifying initial incorrect solutions into seven error categories, these annotations are not included in the public release.
 
     Each record contains a complete dialogue together with the problem, reference solution, initial incorrect student solution, and student profile. % An example record is shown in Appendix~\ref{app:mathdial_example} (Figure~\ref{fig:mathdial_example}). 
-    The dataset also provides teacher-written descriptions of student confusion during the conversation and metadata such as problem identifiers. Tutor utterances are annotated with one of four pedagogical move labels (\textit{Focus}, \textit{Probing}, \textit{Telling}, and \textit{Generic}), whose descriptions and examples are shown in Table~\ref{tab:mathdial_teacher_moves}.  The dataset contains 2,861 tutoring dialogues convering 1,111 unique math problems, with 16,737 student utterances and 18,609 tutor utterances and is publicly available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/mathdial}} and the author's GitHub repository \footnote{\url{https://github.com/eth-nlped/mathdial}}. In this thesis, MathDial serves as the source of pedagogical move annotations, which are transferred to corresponding tutor utterances in StepVerify through the alignment procedure.
+    The dataset also provides teacher-written descriptions of student confusion during the conversation and metadata such as problem identifiers. Tutor utterances are annotated with one of four pedagogical move labels (\textit{Focus}, \textit{Probing}, \textit{Telling}, and \textit{Generic}), whose descriptions and examples are shown in Table~\ref{tab:mathdial_teacher_moves}.  The dataset contains 2,861 tutoring dialogues covering 1,111 unique math problems, with 16,737 student utterances and 18,609 tutor utterances, and is publicly available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/mathdial}} and the authors' GitHub repository \footnote{\url{https://github.com/eth-nlped/mathdial}}. In this thesis, MathDial serves as the source of pedagogical-move annotations, which are transferred to corresponding tutor utterances in StepVerify through the alignment procedure.
 
     \begin{table}[!t]
         \centering
@@ -122,7 +122,7 @@ In this section, we introduce the source datasets that form the basis for constr
 
     % === StepVerify =======================    
     \paragraph{StepVerify} 
-    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error categories and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated becuase the authors calimed that they could result from the initial mistake. To assess student error annotation reliability, a randomly sampled 10\% of the incorrect student solutions were independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
+    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error categories and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated because the authors claimed that they could result from the initial mistake. To assess student error annotation reliability, a randomly sampled 10\% of the incorrect student solutions were independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
     
 
     % 
@@ -145,10 +145,10 @@ In this section, we introduce the source datasets that form the basis for constr
     
     % \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
     
-    Each StepVerify record inherits attributes from MathDial, including the problem, lesson topic, reference solution, incorrect student solution, and a short dialogue excerpt, together with additional teacher annotations of the student error category and of the reasoning step where the first mistake was made.  The dialogue excerpts retain human-authored tutor utterances from MathDial but do not include the corresponding tutor move annoations. This thesis therefore retains both annotation schemes: the eight student error categories from StepVerify and the four tutor-move labels from MathDial. Through manual comparison of corresponding records, we confirmed that the dialogue excerpts in StepVerify are compatible with the original MathDial dialogues. Figure~\ref{fig:mathdial-stepverify-example} shows an example from both datasets, with tutor-move labels from MathDial and the student error category from StepVerify. Throughout this thesis, the terms tutoring dialogues and tutoring conversations are used interchangeably.
+    Each StepVerify record inherits attributes from MathDial, including the problem, lesson topic, reference solution, incorrect student solution, and a short dialogue excerpt, together with additional teacher annotations of the student error category and of the reasoning step where the first mistake was made. The dialogue excerpts retain human-authored tutor utterances from MathDial but do not include the corresponding tutor-move annotations. This thesis therefore retains both annotation schemes: the eight student error categories from StepVerify and the four tutor-move labels from MathDial. Through manual comparison of corresponding records, we confirmed that the dialogue excerpts in StepVerify are compatible with the original MathDial dialogues. Figure~\ref{fig:mathdial-stepverify-example} shows an example from both datasets, with tutor-move labels from MathDial and the student error category from StepVerify. Throughout this thesis, the terms tutoring dialogues and tutoring conversations are used interchangeably.
     
     The public release of StepVerify contains 1,002 records covering 612 distinct math problems. Each dialogue consists of three turns. As in MathDial, the first utterance is the tutor’s response to the student’s initial incorrect solution.
-    The StepVerify dataset is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the author's GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
+    The StepVerify dataset is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the authors' GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
     
 
     % Example from MathDial and StepVerify shows shared and dataset-specific fields
@@ -173,7 +173,7 @@ In this section, we introduce the source datasets that form the basis for constr
                 Student: Each dozen donuts sold at $1 per donut would be $12
                 Teacher: (focus)So he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that
             (*@\textbf{[Shared: StepVerify dialog\_history ends]}@*)
-                - remaining dialgoues(*@$\dots$@*) -
+                - remaining dialogues(*@$\dots$@*) -
         (*@\textbf{[MathDial conversation: end]}@*)
 
         (*@\textbf{[Shared: MathDial ground\_truth / StepVerify reference\_solution]}@*)
@@ -202,11 +202,11 @@ In this section, we introduce the source datasets that form the basis for constr
 % === Annotatino Transfer Pipeline =====
 \subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
 % Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
-As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, MathDial and StepVerify provide complementary teacher-authored annotations. MathDial provides pedagogical-move labels for tutor utterances but does not include student error-type annotations. In contrast, StepVerify contains student error-type annotations for the initial incorrect student solutions but omits the corresponding tutor-move labels. Since StepVerify was constructed using math problems, incorrect student solutions, and dialogue excerpts from MathDial, the shared content allows the missing pedagogical annotations in StepVerify to be recovered and transferred from MathDial through hierarchical matching. In this pipeline, StepVerify serves as the anchor dataset. The annotation-transfer process consists of four stages: preprocessing, problem matching, dialogue matching, and tutor-utterance matching.
+As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, MathDial and StepVerify provide complementary teacher-authored annotations. MathDial provides pedagogical-move labels for tutor utterances but does not include student error-type annotations. In contrast, StepVerify contains student error-type annotations for the initial incorrect student solutions but omits the corresponding tutor-move labels. Since StepVerify was constructed using math problems, incorrect student solutions, and dialogue excerpts from MathDial, the shared content allows the missing pedagogical annotations in StepVerify to be recovered and transferred from MathDial to the corresponding tutor utterances in StepVerify through hierarchical matching. StepVerify serves as the anchor dataset in this pipeline. The annotation-transfer process consists of four stages: preprocessing, problem matching, dialogue matching, and tutor-utterance matching.
 
     % === Text-Similarity Measure =====
     \paragraph{Text-Similarity Measure}
-    Since MathDial and StepVerify share much of the same dialogue text, we use normalized character-sequence similarity to match corresponding utterances. The score ranges from 0 to 1, where 1 indicates identical strings and 0 indicates no matching character blocks are found. For example, a score of 0.90 means that the number of matched characters equals to 90\% of the average length of two strings. 
+    Since MathDial and StepVerify share much of the same dialogue text, we use normalized character-sequence similarity to match corresponding utterances. The score ranges from 0 to 1, where 1 indicates identical strings and 0 indicates that no matching character blocks are found. For example, a score of 0.90 means that the number of matched characters equals 90\% of the average length of the two strings. 
         \[
             \begin{aligned}
                 \operatorname{sim}(a,b)
@@ -222,103 +222,104 @@ As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepv
 
     % === Preprocessing =====
     \paragraph{Preprocessing}
-    In StepVerify, 35 dialogues contains more than three turns. In these dialogues, the actual tutor-student interaction is confied to the final three turns, while the preceding turns are either empty or repetitions of the first tutor utterance of the remaining dialogue turns. Thus, only the last three turns of each dialogues are retained. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. They are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
+    In StepVerify, 35 dialogues contain more than three turns. In these dialogues, the actual tutor-student interaction is confined to the final three turns, while the preceding turns are either empty or repetitions of the first tutor utterance of the remaining dialogue turns. Thus, only the last three turns of each dialogue are retained. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. These fields are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
 
     % === Math Problem Matching =====
     \paragraph{Math Problem Matching}
-    For each StepVerify record, MathDial dialogues containing the same math problem as the StepVerify record were retrieved. In MathDial, multiple tutoring dialogues were collected for the same underlying math problems. Consequently, a set of multiple MathDial records sharing the same math problem was collected for each StepVerify record. 
+    For each StepVerify record, MathDial records containing the same math problem as the StepVerify record are retrieved. In MathDial, multiple tutoring dialogues were collected for the same underlying math problems. Consequently, a set of MathDial records sharing the same math problem is collected for each StepVerify record. 
     
     % === Dialogue Matching =====    
     \paragraph{Dialogue Matching: Student Utterance Matching} 
-    To identify which of the candidate MathDial records most corresponds to the dialogue excerpt in StepVerify, student utterances from the StepVerify dialogue excerpt and each candidate MathDial dialogue are aligned according to their conversational order. Their similarity is measured using the normalized character-sequence similarity, and the mean similarity across corresponding utterances is used as the dialogue-level score. The candidate with the highest score is selected as the corresponding MathDial dialogue. 
+    To identify which of the retrieved MathDial records most closely corresponds to each StepVerify record, the similarity scores of student utterances from StepVerify and the candidate MathDial records are calculated in the original conversation order. The average of all similarity scores of student utterances is used to select the most corresponding MathDial record; each StepVerify record is matched to a MathDial record.
 
-    Student utterances are used to prioritize correspondence in the student-side context, while tutor utterances are matched separately in the subsequent stage. This prevents similarity between tutor utterances from compensating for weaker correspondence between student utterances during dialogue selection. 
+    As a result, all 1,002 StepVerify records are successfully matched to a MathDial dialogue. These matches represent 999 distinct MathDial records, as three matches refer to MathDial records that are also matched to other StepVerify records. All 1,002 matches are retained at this stage and further processed in the next stage.
 
     % === Tutor Utterance Matching =====
     \paragraph{Tutor-Utterance Matching and Filtering}
-    After the corresponding MathDial dialogue is selected for each StepVerify excerpt, each tutor utterance in the StepVerify excerpt is matched to a labeled tutor utterance in the selected MathDial dialogue. Matching utterances solely by their text can be ambiguous, particularly for short tutor responses. Therefore, each tutor utterance in both datasets is considered together with its nearest preceding and following student utterances within its own dialogue.
+    Once each StepVerify record is matched to a MathDial record, each of its tutor utterances is compared with all labeled tutor utterances in the matched MathDial record. To account for the context of each tutor utterance, the nearest preceding and following student utterances are also compared between the two records, where available. The similarity score of the tutor utterance is computed as the mean of these scores, and the corresponding MathDial tutor utterance with the highest similarity score is selected as a matched tutor utterance.
 
-    Each StepVerify tutor utterance is compared with every tutor utterance in the corresponding MathDial dialogue. For each comparison, three similarity scores are computed: one between the tutor utterances, and one each between their nearest preceding and following student utterances, when available. These scores are averaged to obtain a matching score, and the MathDial tutor utterance with the highest matching score is selected as the candidate annotation source. To reduce noisy matches, a tutor-move annotation is transferred only when this matching score is at least 0.9. A StepVerify record is retained only if both of its tutor utterances satisfy this threshold.
-
+    To reduce noisy matches, a StepVerify record is retained only if all of its tutor utterances have similarity scores of at least 0.9. In total, 2,004 tutor utterances from 1,002 StepVerify records are compared with the corresponding tutor utterances from the matched MathDial records. These matches involve 999 distinct MathDial records, with three duplicate matches. In nine StepVerify records, both tutor utterances have scores below the threshold, while only one tutor utterance falls below the threshold in two records. Consequently, these 11 records are excluded and 991 StepVerify records are retained. Pedagogical-move labels are then transferred from the corresponding MathDial tutor utterances to the matched StepVerify tutor utterances.
+    
 
 % === Algined Dataset =====
 \subsection{Aligned Dataset}\label{subsec:description_and_limitations}
 % 지금처럼 Methodology에 짧은 Limitations paragraph를 두고, 결과 해석에 영향을 주는 핵심 한계만 Discussion에서 확장하는 것이 좋습니다. 전부 Discussion으로 옮기거나, 같은 내용을 두 번 자세히 설명할 필요는 없습니다. 
 Following annotation transfer and filtering, 991 of the 1,002 StepVerify records (\(98.90\%\)) are retained. A record is included only when tutor utterances from both MathDial and StepVerify dialogues satisfy a similarity threshold of 0.9. In the aligned dataset, each record consists of a student’s initial incorrect answer to a math problem, together with the corresponding error type, followed by a three-turn tutor--student--tutor interaction. Pedagogical tutor-move annotations are transferred from MathDial to both tutor utterances. The resulting aligned dataset comprises 1,982 labeled tutor utterances and 991 student turns. Figure~\ref{fig:aligned-dataset-example} shows an instance of the aligned dataset.
 
+\begin{figure}[!t]
+    \centering
+    \captionsetup{skip=4pt}
+    \begin{lstlisting}[
+    style=mathdialexamplecompact,
+    escapeinside={(*@}{@*)},
+    breaklines=true,
+    breakatwhitespace=true,
+    breakautoindent=true,
+    breakindent=7em % 줄 넘어갈 때 indent 주기
+    ]
+        "topic": "Math Word Problem",
+        "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
+        "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
+        "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
+        "error_category": "none_of_the_above",
+        "dialog_history": [
+            {   "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+                "user": "teacher",
+                "pedagogy": "probing"  },
+            {   "text": "each dozen donuts sold at $1 per donut would be $12",
+                "user": "student" },
+            {   "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+                "user": "teacher",
+                "pedagogy": "focus" }
+        ],
+        "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*), "error_description": (*@$\dots$@*), "student_correct_response": (*@$\dots$@*)
+    \end{lstlisting}
+    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown. }
+    \label{fig:aligned-dataset-example}
+\end{figure}
+
+    \paragraph{Remaining MathDial Dataset after Annotation Transfer}
+    Of the 2,861 MathDial records, 999 unique records are selected as matching sources during annotation transfer. The remaining 1,862 records are not selected as matching sources and are held out as a residual set. Because these records contain human-authored tutor utterances but do not belong to the aligned dataset, they are reserved for supervised fine-tuning of the base LLM (Section~\ref{subsec:supervise_fine_tuning}). This separation keeps the SFT data disjoint from the records involved in constructing the aligned dataset.
+
+    \paragraph{Train and Test Split}
+    The aligned dataset of 991 records is partitioned into a training split of 693 records (\(70\%\)) and a held-out test split of 298 records (\(30\%\)). The split is stratified by student error type so that the relative frequencies of error categories are preserved across the two subsets. The training split is used for the subsequent stages of the pipeline: fine-tuning and selecting tutor-move classifiers (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}), generating candidate tutor responses, and constructing the error-conditioned preference dataset (Section~\ref{sec:preference_dataset}). The test split is reserved for evaluating pedagogically aligned models (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
+
     \paragraph{Distributions of Tutor-Move Labels and Student Error Types}
-    Table~\ref{tab:error_move_distribution} summarizes the distribution of student error types and the corresponding tutor-move labels in the aligned dataset. Each dialogue contributes one student error label and two tutor-move labels. Among pedagogical tutor moves, \textit{generic} is the most frequently observed tutor move, whereas \textit{telling} is the least frequent. In terms of student error types, \textit{misunderstanding of the question} is the most common, while \textit{unit conversion error} is the least common.
+    Each dialogue contributes one student error label and two tutor-move labels. Among pedagogical tutor moves, \textit{generic} is the most frequently observed tutor move, whereas \textit{telling} is the least frequent. In terms of student error types, \textit{misunderstanding of the question} is the most common, while \textit{unit conversion error} is the least common.
 
-    For each dialogue, the pedagogical move of the first tutor utterance is a response to the student's initial incorrect solution, for which an error category is annotated. The co-occurrence of these first-turn tutor moves and the corresponding error categories in the aligned dataset is treated as an empirical association between student error types and tutor moves, and is used as the basis for the student-error-conditioned scoring method used to construct preference datasets in Section~\ref{sec:preference_dataset}. 
+    For each dialogue, the pedagogical move of the first tutor utterance is a response to the student's initial incorrect solution, for which an error category is annotated. The co-occurrence of these first-turn tutor moves and the corresponding error categories in the aligned dataset is treated as an empirical association between student error types and tutor moves, and is used as the basis for the student-error-conditioned scoring method used to construct preference datasets in Section~\ref{sec:preference_dataset}. The summary of the distribution of student error types and the corresponding tutor-move labels in the aligned dataset prior to this split is shown in Table~\ref{tab:error_move_distribution}. 
 
 
-    % Keep the aligned-dataset example and the error/move distribution
-    % together at the top of the same page (one float so they cannot split).
-    \begin{figure}[!tp]
+    \begin{table}[!t]
         \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \newcommand{\allfirstcount}[2]{#1\,{\scriptsize(#2)}}
         \captionsetup{skip=4pt}
-        \begin{lstlisting}[
-        style=mathdialexamplecompact,
-        escapeinside={(*@}{@*)},
-        breaklines=true,
-        breakatwhitespace=true,
-        breakautoindent=true,
-        breakindent=7em % 줄 넘어갈 때 indent 주기
-        ]
-            "topic": "Math Word Problem",
-            "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
-            "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2\nSo he makes $.8 for every donut he sells because $1 minus $.2 equals .8\nHe needs to sell 120 donuts because 96 divided by .8 equals 120.\nHe needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10\n 10",
-            "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
-            "error_category": "none_of_the_above",
-            "dialog_history": [
-                {   "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
-                    "user": "teacher",
-                    "pedagogy": "probing"  },
-                {   "text": "each dozen donuts sold at $1 per donut would be $12",
-                    "user": "student" },
-                {   "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
-                    "user": "teacher",
-                    "pedagogy": "focus" }
-            ],
-            "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*), "error_description": (*@$\dots$@*), "student_correct_response": (*@$\dots$@*)
-        \end{lstlisting}
-        \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown. }
-        \label{fig:aligned-dataset-example}
-
-        \vspace{0.45em}
-
-        \begingroup
-            \small
-            \setlength{\tabcolsep}{3pt}
-            \renewcommand{\arraystretch}{1.08}
-            \newcommand{\allfirstcount}[2]{#1\,{\scriptsize(#2)}}
-            \captionsetup{type=table,skip=4pt}
-            \resizebox{0.9\linewidth}{!}{%
-            \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
-                \toprule
-                & & \multicolumn{5}{c}{Tutor utterances: all turns (first turn)} \\
-                \cmidrule(l){3-7}
-                Student error type & Dialogues & Focus & Generic & Probing & Telling & Total \\
-                \midrule
-                Calculation error solvable by a calculator            & 125 & \allfirstcount{63}{19}  & \allfirstcount{87}{84}  & \allfirstcount{93}{21}  & \allfirstcount{7}{1}   & \allfirstcount{250}{125} \\
-                Extra or missing quantity                             & 238 & \allfirstcount{145}{13} & \allfirstcount{196}{186} & \allfirstcount{118}{35} & \allfirstcount{17}{4}  & \allfirstcount{476}{238} \\
-                Missing or incorrect factual knowledge                & 139 & \allfirstcount{76}{12}  & \allfirstcount{104}{93} & \allfirstcount{89}{28}  & \allfirstcount{9}{6}   & \allfirstcount{278}{139} \\
-                Misunderstanding of the question                      & 284 & \allfirstcount{147}{14} & \allfirstcount{254}{227} & \allfirstcount{152}{41} & \allfirstcount{15}{2}  & \allfirstcount{568}{284} \\
-                None of the above                                    & 86  & \allfirstcount{46}{7}   & \allfirstcount{76}{67}  & \allfirstcount{46}{12}  & \allfirstcount{4}{0}   & \allfirstcount{172}{86}  \\
-                Correct solution reached, but continued               & 70  & \allfirstcount{32}{4}   & \allfirstcount{63}{53}  & \allfirstcount{38}{11}  & \allfirstcount{7}{2}   & \allfirstcount{140}{70}  \\
-                Unit conversion error                                & 49  & \allfirstcount{27}{2}   & \allfirstcount{40}{38}  & \allfirstcount{27}{8}   & \allfirstcount{4}{1}   & \allfirstcount{98}{49}   \\
-                \midrule
-                \textbf{Total} & \textbf{991} & \textbf{\allfirstcount{536}{71}} & \textbf{\allfirstcount{820}{748}} & \textbf{\allfirstcount{563}{156}} & \textbf{\allfirstcount{63}{16}} & \textbf{\allfirstcount{1,982}{991}} \\
-                \bottomrule
-            \end{tabularx}
-            }
-            \caption{Distribution of the number of student error types and tutor-move labels in the aligned dataset. Tutor-move counts include all tutor turns; counts for the first tutor turn are shown in parentheses. Each dialogue has one error label for the initial incorrect student solution.}
-            \label{tab:error_move_distribution}
-        \endgroup
-    \end{figure}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+            \toprule
+            & & \multicolumn{5}{c}{Tutor utterances: all turns (first turn)} \\
+            \cmidrule(l){3-7}
+            Student error type & Dialogues & Focus & Generic & Probing & Telling & Total \\
+            \midrule
+            Calculation error solvable by a calculator            & 125 & \allfirstcount{63}{19}  & \allfirstcount{87}{84}  & \allfirstcount{93}{21}  & \allfirstcount{7}{1}   & \allfirstcount{250}{125} \\
+            Extra or missing quantity                             & 238 & \allfirstcount{145}{13} & \allfirstcount{196}{186} & \allfirstcount{118}{35} & \allfirstcount{17}{4}  & \allfirstcount{476}{238} \\
+            Missing or incorrect factual knowledge                & 139 & \allfirstcount{76}{12}  & \allfirstcount{104}{93} & \allfirstcount{89}{28}  & \allfirstcount{9}{6}   & \allfirstcount{278}{139} \\
+            Misunderstanding of the question                      & 284 & \allfirstcount{147}{14} & \allfirstcount{254}{227} & \allfirstcount{152}{41} & \allfirstcount{15}{2}  & \allfirstcount{568}{284} \\
+            None of the above                                    & 86  & \allfirstcount{46}{7}   & \allfirstcount{76}{67}  & \allfirstcount{46}{12}  & \allfirstcount{4}{0}   & \allfirstcount{172}{86}  \\
+            Correct solution reached, but continued               & 70  & \allfirstcount{32}{4}   & \allfirstcount{63}{53}  & \allfirstcount{38}{11}  & \allfirstcount{7}{2}   & \allfirstcount{140}{70}  \\
+            Unit conversion error                                & 49  & \allfirstcount{27}{2}   & \allfirstcount{40}{38}  & \allfirstcount{27}{8}   & \allfirstcount{4}{1}   & \allfirstcount{98}{49}   \\
+            \midrule
+            \textbf{Total} & \textbf{991} & \textbf{\allfirstcount{536}{71}} & \textbf{\allfirstcount{820}{748}} & \textbf{\allfirstcount{563}{156}} & \textbf{\allfirstcount{63}{16}} & \textbf{\allfirstcount{1,982}{991}} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Distribution of the number of student error types and tutor-move labels in the aligned dataset. Tutor-move counts include all tutor turns; counts for the first tutor turn are shown in parentheses. Each dialogue has one error label for the initial incorrect student solution.}
+        \label{tab:error_move_distribution}
+    \end{table}
 
     \paragraph{Limitations}
-    While the aligned dataset offers insight into the relationship between student error types and pedagogical tutor moves, several limitations arise from its source data and construction. First, the observed associations are empirical. They do not guarantee that these tutor moves are effective for student achievement, and evaluating such effectiveness is beyond the scope of this thesis. Second, because the dataset is constructed by matching-based annotation transfer, the transferred labels may not always correspond to the original teacher utterances and may therefore contain noise. Third, although the student error types, tutor utterances, and pedagogical-move annotations were produced by human teachers, the student utterances are synthetic and were generated by \texttt{text-davinci-003}. 
+    While the aligned dataset offers insight into the relationship between student error types and pedagogical tutor moves, several limitations arise from its source data and construction. First, the observed associations are empirical. They do not guarantee that these tutor moves are effective for student achievement, and evaluating such effectiveness is beyond the scope of this thesis. Seconde, although the student error types, tutor utterances, and pedagogical-move annotations were produced by human teachers, the student utterances are synthetic and were generated by \texttt{text-davinci-003}. 
 
 
     
@@ -337,8 +338,13 @@ Following annotation transfer and filtering, 991 of the 1,002 StepVerify records
 \vspace{2ex}
 \section{Tutor-Turn Pedagogy Classification for Preference Scoring}\label{sec:tutor_turn_pedagogy_classification_for_preference_scoring}
 % section label: sec:classifier
+This section describes the tutor-move classifier that maps a tutor response, optionally together with preceding dialogue context, to a probability distribution over pedagogical moves. These predicted probabilities serve as the scoring interface for constructing the student-error-conditioned preference dataset in Section~\ref{sec:preference_dataset}. The classifier is therefore not treated as an end task in itself, but as a component that converts unlabeled candidate tutor responses into tutor move scores, which can then be combined with the empirical associations between student error types and tutor moves observed in the aligned dataset.
+
+
+
 \subsection{Preprocessing Data and Input Representation}\label{subsec:preprocessing_data_and_input_rep}
     % 튜터턴, preceding 1 turn, predceding 2 turn
+    The classifier is trained on labeled tutor utterances from the training split of the aligned dataset (Section~\ref{subsec:description_and_limitations}). This setting is low-resource and class-imbalanced: \textit{generic} is the most frequent pedagogical move, whereas \textit{telling} is rare. To address these constraints, we compare input representations that vary the amount of preceding dialogue context, apply domain-adaptive pretraining on tutoring-domain corpora, and train models under loss functions designed for class imbalance. Because the same training dialogues later provide contexts for candidate response generation, classifier training is restricted to this training split, and the held-out test split remains unused until the evaluation of aligned LLM tutors. A single classifier is then selected according to predefined evaluation criteria and used throughout the remainder of the pipeline. The following subsections describe data preprocessing and input representations (Section~\ref{subsec:preprocessing_data_and_input_rep}), the base model and domain-adaptive pretraining (Section~\ref{subsec:base_model_and_domain_adaptive_pretraining}), the training procedure (Section~\ref{subsec:classifier_training_procedure}), and evaluation and model selection (Section~\ref{subsec:evaluation_and_model_selection}).
 
 \subsection{Base Model and Domain-Adaptive Pretraining}\label{subsec:base_model_and_domain_adaptive_pretraining} 
     \paragraph{Classification Architecture}

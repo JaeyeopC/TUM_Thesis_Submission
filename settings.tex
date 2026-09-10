@@ -34,9 +34,11 @@
   url=true
 ]{biblatex}
 
-% show section on the header
+% show section on the header (right side only; clear the default left mark
+% so the same section title is not printed twice and long titles do not overlap)
 \usepackage{scrlayer-scrpage}
 \automark[section]{section}
+\ihead{}
 \ohead{\rightmark}
 
 \usepackage{tabularx}
