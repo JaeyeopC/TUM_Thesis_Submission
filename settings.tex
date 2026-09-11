@@ -34,12 +34,16 @@
   url=true
 ]{biblatex}
 
-% show section on the header (right side only; clear the default left mark
-% so the same section title is not printed twice and long titles do not overlap)
+% Running header: current section only, centered.
 \usepackage{scrlayer-scrpage}
 \automark[section]{section}
 \ihead{}
-\ohead{\rightmark}
+\chead{\headmark}
+\ohead{}
+
+% 수정 표시
+\usepackage{xcolor}
+\newcommand{\rev}[1]{\textcolor{red}{#1}}
 
 \usepackage{tabularx}
 \usepackage[most]{tcolorbox}
