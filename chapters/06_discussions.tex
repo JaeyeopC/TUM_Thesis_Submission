@@ -68,3 +68,11 @@
 
 
     % The cost of this choice is that the classifier's labeled data are not disjoint from dialogues later used to generate preference candidates or to evaluate aligned LLM tutors. We accept the overlap because the classifier is not itself the object of pedagogical evaluation: it is an interface that must assign well-calibrated move probabilities to unlabeled generations. Reducing the labeled sample would, in our judgment, weaken that interface more than the overlap would. The generated candidates themselves are never among the labeled examples; the implications of the split are taken up in Section~\ref{subsec:evaluation_and_model_selection}.x
+
+
+    % \rev{Discussion 으로 --- A side effect is that mathematical notation such as LaTeX 
+    % is also removed; this limitation is noted in Section}~\ref{subsec:evaluation_and_model_selection}.
+
+
+% 현재 모델은 argmax에만 초점이 되어있고, 실제 라벨 분포에 대한 calibration은 수행하지 않았고 따라서 soft label에 대해 검증하지 못했다. 
+% Classification 3턴까지 할 필요도 없었고, input으로 dialogue 뿐이 아니라 student incorrect solution까지 포함해서 실험을 하지 못하였다. 
