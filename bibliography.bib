@@ -113,16 +113,6 @@
   year={2021}
 }
 
-@inproceedings{suresh2022fine,
-  title={Fine-tuning Transformers with Additional Context to Classify Discursive Moves in Mathematics Classrooms},
-  author={Suresh, Abhijit and Jacobs, Jennifer and Perkoff, Margaret and Martin, James H. and Sumner, Tamara},
-  booktitle={Proceedings of the 17th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2022)},
-  pages={71--81},
-  year={2022}
-}
-
-
- % Pretraining dyddmfheh
 @inproceedings{cao2025enhancing,
   title={Enhancing Talk Moves Analysis in Mathematics Tutoring through Classroom Teaching Discourse},
   author={Cao, Jie and Suresh, Abhijit and Jacobs, Jennifer and Clevenger, Charis and Howard, Amanda and Brown, Chelsea and Milne, Brent and Fischaber, Tom and Sumner, Tamara and Martin, James H.},
@@ -134,6 +124,7 @@
 
 
 % --- 4.3.2. Base Model and Domain-Adaptive Pretraining ---
+
 
 @article{liu2019roberta,
   title={{RoBERTa}: A Robustly Optimized {BERT} Pretraining Approach},
@@ -149,6 +140,24 @@
   pages={8342--8360},
   year={2020}
 }
+
+% DAPT example 
+@article{shen2021mathbert,
+  title={Mathbert: A pre-trained language model for general nlp tasks in mathematics education},
+  author={Shen, Jia Tracy and Yamashita, Michiharu and Prihar, Ethan and Heffernan, Neil and Wu, Xintao and Graff, Ben and Lee, Dongwon},
+  journal={arXiv preprint arXiv:2106.07340},
+  year={2021}
+}
+
+% DAPT example 
+@article{clavie2019edubert,
+  title={Edubert: Pretrained deep language models for learning analytics},
+  author={Clavi{\'e}, Benjamin and Gal, Kobi},
+  journal={arXiv preprint arXiv:1912.00690},
+  year={2019}
+}
+
+
 
 @inproceedings{wu2020todbert,
   title={{TOD}-{BERT}: Pre-trained Natural Language Understanding for Task-Oriented Dialogue},
@@ -167,14 +176,31 @@
   year={2025}
 }
 
-% MathmentorMR
-@inproceedings{ion2026measuring,
-  title={Measuring Simulation Fidelity via Statistical Detectability: A Diagnostic Framework for AI-Generated Tutoring Conversations},
-  author={Ion, Michael and Collins-Thompson, Kevyn},
-  booktitle={Proceedings of the Thirteenth ACM Conference on Learning@ Scale},
-  pages={114--124},
-  year={2026}
+@inproceedings{moreau2024classifying,
+  title={Classifying tutor discursive moves at scale in mathematics classrooms with large language models},
+  author={Moreau-Pernet, Baptiste and Tian, Yu and Sawaya, Sandra and Foltz, Peter and Cao, Jie and Milne, Brent and Christie, Thomas},
+  booktitle={Proceedings of the eleventh ACM conference on learning@ scale},
+  pages={361--365},
+  year={2024}
 }
+
+% MathMentorDB dataset paper (ACL ARR 2026 August)
+@unpublished{ion2026mathmentordb,
+  title={{MathMentorDB}: A Massive Dataset of Authentic Online Mathematics Tutoring Dialogues},
+  author={Ion, Michael},
+  year={2026},
+  note={ACL Rolling Review, under review},
+  url={https://openreview.net/forum?id=hw76uAXOgg}
+}
+
+% % Uses MathMentorDB as a source, not the dataset paper
+% @inproceedings{ion2026measuring,
+%   title={Measuring Simulation Fidelity via Statistical Detectability: A Diagnostic Framework for AI-Generated Tutoring Conversations},
+%   author={Ion, Michael and Collins-Thompson, Kevyn},
+%   booktitle={Proceedings of the Thirteenth ACM Conference on Learning@ Scale},
+%   pages={114--124},
+%   year={2026}
+% }
 
 % --- 4.3.3. Classifier Training Procedure ---
 %     (class imbalance, loss functions)
@@ -194,6 +220,16 @@
   booktitle={Proceedings of the 20th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2025)},
   pages={1224--1241},
   year={2025}
+}
+
+% Cross Entropy Loss is a popular... 
+@inproceedings{mao2023cross,
+  title={Cross-entropy loss functions: Theoretical analysis and applications},
+  author={Mao, Anqi and Mohri, Mehryar and Zhong, Yutao},
+  booktitle={International conference on Machine learning},
+  pages={23803--23828},
+  year={2023},
+  organization={pmlr}
 }
 
 @inproceedings{lin2017focal,
@@ -220,7 +256,24 @@
   year={2021}
 }
 
+% % focal loss example / focal 이 낮음
+% @inproceedings{bueno2026exploring,
+%   title={Exploring automated recognition of instructional activity and discourse from multimodal classroom data},
+%   author={Bueno, Ivo and Hou, Ruikun and B{\"u}hler, Babette and F{\"u}tterer, Tim and Drimalla, James and Foster, Jonathan K and Youngs, Peter and Gerjets, Peter and Trautwein, Ulrich and Kasneci, Enkelejda},
+%   booktitle={2026 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+%   pages={6806--6817},
+%   year={2026},
+%   organization={IEEE}
+% }
 
+% focal loss example
+@inproceedings{cao2019observing,
+  title={Observing dialogue in therapy: Categorizing and forecasting behavioral codes},
+  author={Cao, Jie and Tanana, Michael and Imel, Zac and Poitras, Eric and Atkins, David and Srikumar, Vivek},
+  booktitle={Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages={5599--5611},
+  year={2019}
+}
 
 % =========================================================
 % 4.5. Tutor Response Generation and

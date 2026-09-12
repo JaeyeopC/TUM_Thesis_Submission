@@ -44,15 +44,36 @@
 % 수정 표시
 \usepackage{xcolor}
 \newcommand{\rev}[1]{\textcolor{red}{#1}}
-
-\usepackage{tabularx}
+\usepackage{amsmath}
 \usepackage[most]{tcolorbox}
+
+\newtcolorbox{inputbox}{
+    colback=black!3,
+    colframe=black!25,
+    boxrule=0.4pt,
+    arc=2pt,
+    boxsep=0pt,
+    left=7pt,
+    right=7pt,
+    top=7pt,
+    bottom=7pt,
+    before skip=6pt,
+    after skip=6pt,
+    fontupper=\small,
+    before upper=\noindent
+}
+
+
+\usepackage{adjustbox}
+\usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{float} % [H] placement: put floats exactly here, do not migrate
 \usepackage{scrhack} % necessary for listings package
 \usepackage{listings}
 \usepackage{lstautogobble}
 \usepackage{tikz}
+\usepackage{twemojis}
+\newcommand{\emo}[1]{\raisebox{-0.12ex}{\twemoji[height=0.85em]{#1}}}
 \usepackage{pgfplots}
 \usepackage{longtable}
 \usepackage{pgfplotstable}

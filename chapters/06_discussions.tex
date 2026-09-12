@@ -75,4 +75,8 @@
 
 
 % 현재 모델은 argmax에만 초점이 되어있고, 실제 라벨 분포에 대한 calibration은 수행하지 않았고 따라서 soft label에 대해 검증하지 못했다. 
-% Classification 3턴까지 할 필요도 없었고, input으로 dialogue 뿐이 아니라 student incorrect solution까지 포함해서 실험을 하지 못하였다. 
+% Classification 3턴까지 할 필요도 없었고, input으로 dialogue 뿐이 아니라 student incorrect solution까지 포함해서 실험을 하지 못하였다.  
+
+
+% F1이 높으므로 soft labels도 신뢰할 수 있다”는 주장은 피해야 해. 확률 평가를 하지 않았다면, 논문에서는 분류 성능을 기준으로 모델을 선택했으며, preference scoring에 사용된 확률의 calibration은 별도로 검증하지 않았다
+% Eedi의 경우 domain corpus에서 test셋 13395개의 examples을 포함하지 않았다. 
