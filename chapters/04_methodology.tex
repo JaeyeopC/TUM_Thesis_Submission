@@ -631,37 +631,40 @@ The aligned dataset contains 991 records, with 991 labeled examples for each of 
 
 % === Loss Functions and Traning Configurations =====
 \subsection{Loss Functions and Training Configurations}\label{subsec:classifier_training_procedure}
-As shown in Table~\ref{tab:classifier_split_by_move}, the training data for classifier are highly imbalanced across tutor-move labels. For the tutor-turn-only representation, \texttt{Telling} accounts for only 37 out of 1,188 training examples. For the \texttt{preceding-1} and \texttt{preceding-2} representation, \texttt{Telling} accounts for only 28 and \texttt{Generic} accounts for only 43 out of 594 training examples. 
+As shown in Table~\ref{tab:classifier_split_by_move}, the classifier training data are highly imbalanced across tutor-move labels. In the tutor-turn-only representation, only 37 of the 1,188 training examples are labelled as \texttt{Telling}. In each of the \texttt{preceding-1} and \texttt{preceding-2} representations, \texttt{Telling} and \texttt{Generic} account for just 28 and 43 of the 594 training examples, respectively. 
 
-The error-conditioned scoring method described later in Section~\ref{subsec:error_conditioned_preference_scoring} uses the classifier's predicted probabilities over tutor moves to score candidate tutor responses. Poor performance of classifiers on tutor-move predicition may affect the reliability of these scores, consequently the selection of preferred and rejected responses. In this section, we describe different loss functions used for classifiers to address the class imbalance. Additionally, 
+The error-conditioned scoring method described later in Section~\ref{subsec:error_conditioned_preference_scoring} uses the classifier's predicted probabilities over tutor moves to score candidate tutor responses. Poor performance of classifiers on tutor-move predicition may affect the reliability of these scores, consequently the selection of preferred and rejected responses. In this section, we describe different loss functions used for classifiers to address the class imbalance, together with the training configurations associated with each objective. 
 
     \paragraph{Loss Functions and Class Imbalance}
-    While cross-entropy is a popular loss function that is often used as a default loss function for classification tasks, it often favors majority classes at the expense of minority classes under class imbalance  \parencite{mao2023cross, lin2023robust}. 
-    
-    In this thesis, we compare three training objects to mitigate the adverse effects of the class class imbalance: weighted cross entropy, focal loss and AUC maximization via surrogate loss.
+    % While cross-entropy is a popular loss function that is often used as a default loss function for classification tasks, it often favors majority classes at the expense of minority classes under class imbalance  \parencite{mao2023cross, lin2023robust}. 
+    In this thesis, we compare three loss functions to mitigate the adverse effects of the class class imbalance: weighted cross entropy, focal loss, and AUC maximization via surrogate loss.
     
     We use following notation in this section: \(z_{i,c}\) denotes the logit for class \(c\) on example \(i\), \(y_i\) the true label, and \(p_{i,c}\) the softmax probability
     
 
-        \subparagraph{Weighted Cross Entropy Loss}
-        While cross-entropy loss assigns smaller losses to samples with a high predicted probability for the ture class, these small losses can accumulate over major class samples. In class imbalance settings, the cumulative contribution may dominate the total loss \parencite{lin2017focal}. A common method for addressing class imbalance is to add a weighting factor to the cross entropy that computes weights inversely proprotional to the frequency of the true labels, so that rare moves contribute mroe to the average loss; weighted cross entropy loss(WCE). In educational settings, \textcite{ganesh2021would} showed that WCE mitigated the effects class imbalance in the future talk move prediction for classroom discourse.  
-        
-        The weighting factor is defined as 
+    \begin{itemize}
+        \setlength{\itemsep}{0.9em}
+        \setlength{\parsep}{0.35em}
+        \setlength{\topsep}{0.4em}
+        \setlength{\partopsep}{0pt}
 
+        \item \textit{Weighted Cross Entropy Loss}\\[0.35em]
+        While cross-entropy loss assigns smaller losses to samples with a high predicted probability for the ture class, these small losses can accumulate over major class samples. In class imbalance settings, the cumulative contribution may dominate the total loss \parencite{lin2017focal}. A common method for addressing class imbalance is to add a weighting factor to the cross entropy that computes weights inversely proprotional to the frequency of the true labels, so that rare moves contribute mroe to the average loss; weighted cross entropy loss(WCE). In educational settings, \textcite{ganesh2021would} showed that WCE mitigated the effects class imbalance in the future talk move prediction for classroom discourse.
+
+        The weighting factor is defined as
         \[
             w_c
             = \frac{N_{\mathrm{train}}}{C \cdot n_c},
         \]
         where \(N_{\mathrm{train}}\) is the number of training examples, \(C=4\) is the number of pedagogical moves, and \(n_c\) is the number of training examples of class \(c\).
-
-            \[
+        \[
             \ell^{\mathrm{WCE}}_i
             = -\, w_{y_i}\, \log p_{i,y_i}.
             = -\, w_{y_i}\, \log  \left( \frac{\exp(z_{i,y_i})} {\sum_{j=1}^{C}\exp(z_{i,j})} \right)
         \]
         We use PyTorch to implement such loss, and batch loss in PyTorch is computed as a weight-normalized mean of \(\ell^{\mathrm{WCE}}_i\):
         \[
-            L^{\mathrm{WCE}}
+            L_\mathrm{Batch}^{\mathrm{WCE}}
             = \frac{\sum_{i=1}^{B}\ell_i^{\mathrm{WCE}}}
                 {\sum_{i=1}^{B}w_{y_i}}
             = -\frac{\sum_{i=1}^{B}w_{y_i}\log p_{i,y_i}}
@@ -669,8 +672,8 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
         \]
         where \(B\) is the batch size.
 
-        \subparagraph{Focal Loss}
-        While weighted cross-entropy loss may alleviate the adverse effect of the majority class on parameter optimization, the nature of cross-entropy does not differentiate easy and difficult samples. \textcite{lin2017focal} introduced focal loss which adds a \textit{down weighting} term \((i-p_i)^{\gamma}\) with \(\gamma\) being \textit{focusing parameter}. When \(\gamma \geq 1\), easy examples are down weightedm reducing their impact on the loss function. In class imbalance settings, focal loss is often compared with WCE, with some studies reporting improvements over WCE \parencite{cao2019observing}. 
+        \item \textit{Focal Loss}\\[0.35em]
+        While weighted cross-entropy loss may alleviate the adverse effect of the majority class on parameter optimization, the nature of cross-entropy does not differentiate easy and difficult samples. \textcite{lin2017focal} introduced focal loss which adds a \textit{down weighting} term \((i-p_i)^{\gamma}\) with \(\gamma\) being \textit{focusing parameter}. When \(\gamma \geq 1\), easy examples are down weightedm reducing their impact on the loss function. In class imbalance settings, focal loss is often compared with WCE, with some studies reporting improvements over WCE \parencite{cao2019observing}.
         Focal loss is defined as follows:
         \[
             \ell^{\mathrm{Focal}}_i
@@ -682,85 +685,104 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
             {\sum_{j=1}^{C}\exp(z_{i,j})}
             \right)
         \]
-        Following \textcite{lin2017focal}, we use \(\gamma\ = 2\). Analogously to the weighted cross-entropy loss, the weighted version of focal loss is defined as 
+        Following \textcite{lin2017focal}, we use \(\gamma\)=2. Analogously to the weighted cross-entropy loss, the weighted version of focal loss is defined as
         \[
-            L^{\mathrm{\text{Balanced Focal}}} 
-            = -\frac{\sum_{i=1}^{B}\alpha_{y_i} \left( 1- p_{i,y_i} \right)^\gamma \log p_{i,y_i}}{\sum_{i=1}^{B} \alpha_{y_i}} 
+            L_\mathrm{Batch}^{\mathrm{\text{Balanced Focal}}}
+            = -\frac{\sum_{i=1}^{B}\alpha_{y_i} \left( 1- p_{i,y_i} \right)^\gamma \log p_{i,y_i}}{\sum_{i=1}^{B} \alpha_{y_i}}
         \]
         where B is the batch size and \(\alpha = w\); The authors call this form \(\alpha\)-balanced variant. We use the \(\alpha\)-balanced variant of focal loss.
 
-        \subparagraph{AUC maximization}
+        \item \textit{AUC Maximization}\\[0.35em]
+        Unlike cross-entropy and focal loss, which compute losses for individual examples, AUC maximization aims to rank positive examples above negative examples. In educational dialogue act classification, \textcite{lin2023robust} showed that AUC maximization approach improved performance over WCE under low-resource and imbalanced conditions. 
+
+        Directly opimizing AUC is difficult due to its non-convex nature. Thus, we use a pairwise AUC square loss as a surrogate loss \parencite{yuan2021large, lin2023robust}. For each class within a batch, we apply the sigmoid function \(\sigma(z)=1/(1+\exp(-z))\) to each class logit and compare positive and negative scores in the one-vs-rest fashion.
         
+        Let \(P_c\) and \(N_c\) denote the batch indices with \(y_i=c\) and \(y_i\neq c\), respectively, and let \(\mathcal{A}=\{c\mid |P_c|>0,\ |N_c|>0\}\) denote the set of classes for which the batch contains at least one positive and one negative example. 
+        
+        For each class \(c\in\mathcal{A}\), the per-class loss within a batch is computed as follows:
+        \[
+            L_c^{\mathrm{AUC}}
+            =
+            \frac{1}{|P_c|\,|N_c|}
+            \sum_{i\in P_c}\sum_{j\in N_c}
+            \bigl[m-\sigma(z_{i,c})+\sigma(z_{j,c})\bigr]_{+}^{2},
+            \qquad c\in\mathcal{A}.
+        \]
+        where \(m\) is margin and \([*]_{+}=\max(*,0)\). The margin \(m\) specifies the minimum desired separation between positive and negative scores as the loss stays active only when the score difference between the positive and negative samples is less than \(m\). Following \textcite{lin2023robust}, we set \(m\) =1.
+
+        For each batch with \(|\mathcal{A}|>0\), we compute the batch loss as the sum of the per-class losses over the active classes in \(\mathcal{A}\):
+        \[
+            L_\mathrm{Batch}^{\mathrm{AUC}}
+            = \sum_{c \in \mathcal{A}} L_c^{\mathrm{AUC}}
+            =
+            \sum_{c \in \mathcal{A}} \frac{1}{|P_c|\,|N_c|}
+            \sum_{i\in P_c}\sum_{j\in N_c}
+            \bigl[m-\sigma(z_{i,c})+\sigma(z_{j,c})\bigr]_{+}^{2},
+        \]
+
+    \end{itemize}
 
 
+    \paragraph{Training Configurations}
+    All classifiers are trained in Google Colab with GPU acceleration (NVIDIA RTX PRO 6000 Blackwell Server Edition or NVIDEA A100 GPUs) using the AdamW optimizer for 10 epochs, with a warmup ratio of 0.10, weight decay of 0.01, and random seed 42. The configuration for each combination of input representation and learning objective is shared by the base and domain-adapted models, as summarized in Table~\ref{tab:classifier_training_configs}.
+
+    Batch sizes are adjusted for training-set size and learning objective. Batch sizes are adjusted for training-set size and learning objective. Within each learning objective, the tutor-turn-only representation uses twice the batch size of Preceding-1 and Preceding-2 respresentations to account for its twice large training set so that the number of updates per epoch is approximately the same across input representations. For each input representaion, AUC maximization uses twice the batch size of WCE and focal loss to increase the probability that bot positive and negative examples for each pedagogical tutor move are included per batch. 
+
+    For models trained with WCE or focal loss, we use macro-F1 to monitor tutor-move predictions. For models trained with AUC maximization approach, we use macro one-vs-rest ROC-AUC to monitor class discrimination across decision thresholds. 
+
+    Learning rates were determined empirically by using \{1e-6, 2e-6, 1e-5, 2e-5, 1e-4, 2e-4\} in ascending order. For WCE and focal loss, a learning rate of 2e-5 was used for Preceding-1 and Preceding-2 representations, and 1e-4 was used for the tutor-turn-only representation. For AUC maximization, 2e-5 was used for all input representations.
 
 
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+            \toprule
+            Input Representation & Learning Objective & Learning Rate & Batch Size & Epoch & Validation Metric \\
+            \midrule
+            Preceding-1/2      & WCE, focal loss  & \(2 \times 10^{-5}\) & 8  & 10 & macro-F1 \\
+            Tutor-turn only    & WCE, focal loss  & \(1 \times 10^{-4}\) & 16 & 10 & macro-F1 \\
+            Preceding-1/2     & AUC maximization & \(2 \times 10^{-5}\) & 16 & 10 & OvR macro-AUC \\
+            Tutor-turn only   & AUC maximization & \(2 \times 10^{-5}\) & 32 & 10 & OvR macro-AUC \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Classifier training configurations. All classifiers are trained using AdamW optimizer, with a warmup raito of 0.10, weight decay of 0.01, and random seed of 42. OvR AUC denotes macro one-vs-rest ROC-AUC.}
+        \label{tab:classifier_training_configs}
+    \end{table}
 
-    %     \item \textit{Class-weighted focal loss} \parencite{lin2017focal}. This objective additionally down-weights examples that the model already classifies with high confidence, so that training concentrates on difficult cases. With focusing parameter \(\gamma=2\),
-    %     \[
-    %         \ell^{\mathrm{FL}}_i
-    %         = -\, w_{y_i}\, (1-p_{i,y_i})^{\gamma}\, \log p_{i,y_i}.
-    %     \]
-    %     When \(\gamma=0\), the loss reduces to weighted cross-entropy. The same balanced weights \(w_c\) are used as the class-balance coefficients \(\alpha_c\) in the original formulation. The batch reduction is again a weight-normalized mean.
-
-    %     \item \rev{\textit{Deep AUC maximization (DAM). -- Surrogate loss 써야됨}} The third objective is a multi-class one-vs-rest AUC square loss, a pairwise surrogate for ranking a positive example of class \(c\) above a negative example of that class \parencite{gao2015consistency,yuan2021large}. For each class \(c\) that has both positive and negative examples in a batch, let \(P_c\) and \(N_c\) be the corresponding index sets and let \(\sigma\) denote the sigmoid. With margin \(m=1\),
-    %     \[
-    %         L_{c}
-    %         =
-    %         \frac{1}{|P_c|\,|N_c|}
-    %         \sum_{i \in P_c}
-    %         \sum_{j \in N_c}
-    %         \bigl[ m - \sigma(z_{i,c}) + \sigma(z_{j,c}) \bigr]_{+}^{2}.
-    %     \]
-    %     Classes that lack a positive or a negative example in the batch are skipped, because a pairwise AUC term is otherwise undefined. The batch loss is the mean of \(L_c\) over the eligible classes. Unlike WCE and focal loss, this objective does not use \(w_c\); it directly penalizes inversions in which a negative example receives a higher class score than a positive one. In the tutor-move setting, this is intended to keep \textit{telling} and other minority moves separable even when they are infrequent in a batch. A sufficiently large batch size is therefore required, which is reflected in the training configuration below.
-    % \end{itemize}
-
-    \paragraph{\rev{Training Configurations--코랩 추가, 각 모델별 왜 config 다른지도 설명}}
-    Classification runs share a common protocol and differ mainly in learning rate, batch size, and the validation metric used for checkpoint selection, as summarized in Table~\ref{tab:classifier_training_configs}. Models are trained for 10 epochs with AdamW, a warmup ratio of 0.10, and weight decay of 0.01. Evaluation and checkpointing occur after every epoch, and the best validation checkpoint is restored at the end of training. WCE and focal loss use the same optimization settings within each input representation. The pairwise AUC loss uses a larger batch so that batches are more likely to contain both positive and negative examples of each move. All runs use seed 42.
-
-    % \begin{table}[!t]
-    %     \centering
-    %     \small
-    %     \setlength{\tabcolsep}{4pt}
-    %     \renewcommand{\arraystretch}{1.08}
-    %     \captionsetup{skip=4pt}
-    %     \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
-    %         \toprule
-    %         Setting & LR & Batch & Epochs & Best checkpoint \\
-    %         \midrule
-    %         WCE / focal, context-aware
-    %             & \(2 \times 10^{-5}\) & 8 & 10 & macro-F1 \\
-    %         WCE / focal, tutor-turn only
-    %             & \(1 \times 10^{-4}\) & 16 & 10 & macro-F1 \\
-    %         DAM, context-aware
-    %             & \(2 \times 10^{-5}\) & 16 & 10 & OvR AUC \\
-    %         DAM, tutor-turn only
-    %             & \(2 \times 10^{-5}\) & 32 & 10 & OvR AUC \\
-    %         \bottomrule
-    %     \end{tabularx}
-    %     \caption{Optimization settings for tutor-move classification. Context-aware inputs are preceding-1 and all-turns. Warmup ratio is 0.10 and weight decay is 0.01 in all runs. OvR AUC denotes macro one-vs-rest ROC-AUC.}
-    %     \label{tab:classifier_training_configs}
-    % \end{table}
 
 \subsection{Evaluation and Model Selection}\label{subsec:evaluation_and_model_selection}
-    \rev{어떤 input representation 과 loss function의 조합에 따라 가장 좋은 모델을 뽑았다 라고 써야됨. 현재 input represent이 없음}
-    \paragraph{Model Selection Criteria}
-    Each of the 18 configurations is evaluated on its held-out classifier test set. We report per-class precision, recall, and F1, together with macro-F1 and macro one-vs-rest ROC-AUC. Macro-F1 weights the four pedagogical moves equally and is therefore sensitive to errors on \textit{telling}. One-vs-rest AUC measures ranking quality for each move against the rest and then averages; it does not depend on a single decision threshold. This second metric is the more relevant of the two for preference scoring, because the scoring function in Section~\ref{subsec:error_conditioned_preference_scoring} uses the full posterior \(p_{\theta}(m \mid r)\) rather than the argmax label. Accuracy and weighted-F1 are computed for completeness but are not used for selection, as both are dominated by the majority class \textit{generic}.
+The experimental grid comprises 18 classifiers: two encoder initializations (RoBERTa-base and its domain-adapted counterpart), three input representations (Tutor-turn only, Preceding-1, and Preceding-2), and three learning objectives (weighted cross-entropy, focal loss, and AUC maximization). This section defines the evaluation metrics reported for each configuration, the validation-based selection rule that retains one classifier for downstream preference scoring, and the interface between that classifier and the scoring function in Section~\ref{subsec:error_conditioned_preference_scoring}.
 
-    A single configuration is selected for the remainder of the pipeline by jointly considering macro-F1, one-vs-rest AUC, and per-class recall on the minority moves. The selected checkpoint is then frozen. Comparative results for input representations, losses, and domain-adaptive pretraining, including common confusion patterns, are reported in Chapter~\ref{Results}.
+    \paragraph{Evaluation Metrics}
+    Following talk-move classification practice in mathematics classroom discourse \parencite{suresh2022fine}, we treat macro-averaged F1 as the primary performance measure and additionally report Matthews correlation coefficient (MCC). Macro-F1 is the unweighted mean of the four per-class F1 scores and therefore treats \textit{focus}, \textit{generic}, \textit{probing}, and \textit{telling} equally, independent of class prevalence. MCC summarizes agreement between predicted and true labels after correcting for chance; in the multiclass setting it is computed from the full \(4\times 4\) confusion matrix and ranges in \([-1,1]\), with \(1\) indicating perfect agreement. We further report accuracy and macro one-vs-rest ROC-AUC. Accuracy is the fraction of correctly labelled examples under \(\hat{y}=\arg\max_m p_{\theta}(m\mid x)\). Macro one-vs-rest ROC-AUC averages, over the four moves, the ranking quality of each class against the remaining three; it is computed from predicted probabilities and does not depend on a single decision threshold. For each configuration we therefore report the tuple
+    \[
+        \bigl(\text{macro-F1},\;\text{MCC},\;\text{Accuracy},\;\text{macro OvR ROC-AUC}\bigr).
+    \]
+    Per-class precision, recall, and F1 are retained for error analysis, particularly for the minority class \textit{telling}, but are not used as selection criteria.
+
+    These quantities answer different questions. Macro-F1 and MCC evaluate thresholded label assignment. Macro one-vs-rest AUC evaluates how well the predicted probabilities rank positive against negative examples for each move and is therefore informative for the expected-utility score in Section~\ref{subsec:error_conditioned_preference_scoring}, which uses the full posterior \(p_{\theta}(m \mid x)\) rather than the argmax label. A higher AUC need not imply a higher F1, and both are reported. Accuracy is reported for completeness but is not used for selection, because under class imbalance it is dominated by majority-class correctness.
+
+    \paragraph{Model Selection}
+    Selection proceeds in two stages. Within each of the 18 runs, evaluation is performed after every epoch on the validation split of the corresponding input representation (Table~\ref{tab:classifier_split_by_move}). The checkpoint with the highest validation metric is restored at the end of training: macro-F1 for weighted cross-entropy and focal loss, and macro one-vs-rest ROC-AUC for AUC maximization (Table~\ref{tab:classifier_training_configs}). The latter choice follows the training objective: AUC-maximization models are optimized with a pairwise AUC surrogate loss adapted from educational dialogue-act classification under low-resource imbalance \parencite{lin2023robust}, and the checkpoint is therefore selected by the validation AUC that this objective targets.
+
+    Across configurations, a single combination of encoder initialization, input representation, and learning objective is then chosen by comparing the restored checkpoints on the validation split, with macro-F1 as the decisive criterion. When two configurations attain the same validation macro-F1, MCC is used as a secondary tie-breaker; accuracy and ROC-AUC are inspected but do not override macro-F1. The held-out classifier test set is reserved for reporting the selected model's performance and is not used to choose among configurations, so that the reported test metrics remain an estimate under a fixed selection rule defined on validation. The selected checkpoint is frozen thereafter. Comparative results across input representations, learning objectives, and domain-adaptive pretraining, including per-class F1 and common confusion patterns, are reported in Chapter~\ref{Results}.
 
     \paragraph{Interface to Preference Construction}
-    At scoring time, each generated candidate tutor response is encoded with the input representation of the selected classifier and passed through the frozen model. The softmax output is the distribution \(p_{\theta}(m \mid r)\) that appears in the expected-utility score
+    At scoring time, each generated candidate tutor response is serialized with the input representation of the selected classifier, so that inference matches the training serialization. For Tutor-turn only, the input is the candidate utterance alone. For Preceding-1 or Preceding-2, the candidate occupies the target-tutor position in that representation and is preceded by the dialogue turns available in the generation context, using the speaker prefixes and separator tokens from Section~\ref{subsec:preprocessing_data_and_input_rep}. The frozen model maps this input \(x\) to a softmax posterior \(p_{\theta}(m \mid x)\) over \(\mathcal{M}\), which enters the expected-utility score
     \[
         s(r,e)
         = \sum_{m \in \mathcal{M}}
-            p_{\theta}(m \mid r)\,
+            p_{\theta}(m \mid x)\,
             \operatorname{PPMI}(m,e).
     \]
-    No pedagogical-move label is assigned to a candidate at this stage; the hard label is used only when we analyze the constructed preference pairs in Chapter~\ref{Results}. Because many generated responses share the same argmax move, typically \textit{generic}, the quality of the preference signal depends on whether the classifier places residual probability on moves that are associated with the student's error type. This is the reason for retaining one-vs-rest AUC, rather than top-1 accuracy, among the selection criteria.
+    No hard pedagogical-move label is assigned to a candidate at this stage; argmax labels are used only when analyzing the constructed preference pairs in Chapter~\ref{Results}. Because many generated responses share the same argmax move, the quality of the preference signal depends on whether the classifier places residual probability on moves associated with the student's error type. Selection by validation macro-F1 therefore prioritizes balanced label quality across moves, while the reported ROC-AUC remains a diagnostic of ranking quality relevant to this posterior-based score.
 
     \paragraph{Limitations}
-    Several limitations of the classifier affect the preference signal that it later produces. First, text normalization removes LaTeX and much other mathematical notation, so two tutor utterances that differ only in an equation may become nearly identical. Second, domain-adaptive pretraining draws on Discord tutoring text whose register and topical range differ from elementary GSM8k word problems; adaptation to this corpus is not guaranteed to help the aligned-dataset classification task. Third, the utterance-level 60:20:20 split is not disjoint from the dialogue-level preference and evaluation splits, so the classifier may have seen gold tutor language from dialogues whose contexts later receive synthetic candidates. The candidates themselves remain unlabeled generations. Fourth, the all-turns setting is trained only on final-turn labels, whereas error--move associations are estimated from first-turn moves. These points are returned to when the classification results and the constructed preference pairs are interpreted. 
+    Several limitations of the classifier affect the preference signal it later produces. First, text normalization removes LaTeX and much other mathematical notation, so two tutor utterances that differ only in an equation may become nearly identical after preprocessing. Second, domain-adaptive pretraining draws on tutoring text whose register and topical range differ from elementary GSM8k word problems; continued pretraining on this corpus is not guaranteed to improve classification on the aligned dataset. Third, the utterance-level 60:20:20 classifier split is not disjoint from the dialogue-level preference and LLM-evaluation splits, so the classifier may have seen gold tutor language from dialogues whose contexts later receive synthetic candidates; the candidates themselves remain unlabeled generations. Fourth, Preceding-1 and Preceding-2 are trained only on last-turn labels, whereas the error--move associations used for scoring are estimated from first-turn moves. These points are revisited when the classification results and the constructed preference pairs are interpreted.
 
 
 % =========================================================
