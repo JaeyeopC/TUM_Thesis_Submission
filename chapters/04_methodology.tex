@@ -2,7 +2,7 @@
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
 \chapter{Methodology}\label{chapter:Methodology}
-
+\rev{Revision Required}
 This chapter describes the methodology used to answer the research questions of this thesis. We begin with an overview of the pipeline of this work. We then describe the annotation transfer process used to construct the main dataset and introduce the tutoring-domain-specific corpus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction: training and selecting tutor-move classifiers under various configurations in low-resource class-imbalance settings, and generating candidate tutor responses that are scored using an error-conditioned tutor-move scoring method. Finally, we describe the method we use to align LLM-based tutors with principles based on the selected pedagogical moves through supervised fine-tuning and preference optimization, and how their pedagogical quality is evaluated with human raters. 
 
 % =========================================================
@@ -332,7 +332,7 @@ Following annotation transfer and filtering, 991 of the 1,002 StepVerify records
 % section label: sec:classifier
 This section describes the tutor-move classifier that maps a tutor utterance, optionally together with preceding dialogue context, to a probability distribution over the four pedagogical tutor moves in MathDial. The classifier is not an end task in itself. It is a component that converts a candidate tutor response \(r\) into a posterior \(p_{\theta}(m \mid r)\) over tutor move \(\mathcal{M}=\{\textit{focus},\textit{generic},\textit{probing},\textit{telling}\}\). These posteriors later play a role as the move probabilities in the expected-utility in Section~\ref{subsec:error_conditioned_preference_scoring}, where they are combined with student error--tutor move association to assign a scalar score to each LLM-generated tutor utterances. \rev{While error-tutor move association is determistic from the student-error types and tutor move association observed in the aligned dataset, 이 posterior들의 값들은 분류기의 성능에 따라 reliability가 결정된다. }
 
-\rev{however,} Due to the challenging nature of obtaining tutoring data, tutoring datasets often suffer from limited training data and class imbalance \parencite{macina2023mathdial, lin2023robust}. To examine how these constraints affect tutor-move classification, we compare two encoder models (RoBERTa-base and a domain-adapted variant of the same architecture) under three input representations and three objective functions. Each trained model is evaluated based on the chosen metrics and the best performing model is used in the subsequent downstream tasks. 
+\rev{however,} Due to the challenging nature of obtaining tutoring data, tutoring datasets often suffer from limited training data and class imbalance \parencite{macina2023mathdial, lin2023robust}. \rev{우리 데이터셋도 suffering 한다는 얘기 한 줄 넣어야함} To examine how these constraints affect tutor-move classification, we compare two encoder models (RoBERTa-base and a domain-adapted variant of the same architecture) under three input representations and three objective functions. Each trained model is evaluated based on the chosen metrics and the best performing model is used in the subsequent downstream tasks. 
 
 % === Task Formulation and Input Representation =====
 \subsection{Task Formulation and Input Representation}\label{subsec:preprocessing_data_and_input_rep}
@@ -635,6 +635,8 @@ As shown in Table~\ref{tab:classifier_split_by_move}, the classifier training da
 
 The error-conditioned scoring method described later in Section~\ref{subsec:error_conditioned_preference_scoring} uses the classifier's predicted probabilities over tutor moves to score candidate tutor responses. Poor performance of classifiers on tutor-move predicition may affect the reliability of these scores, consequently the selection of preferred and rejected responses. In this section, we describe different loss functions used for classifiers to address the class imbalance, together with the training configurations associated with each objective. 
 
+
+    % === Loss Functions and Class Imbalance =====
     \paragraph{Loss Functions and Class Imbalance}
     % While cross-entropy is a popular loss function that is often used as a default loss function for classification tasks, it often favors majority classes at the expense of minority classes under class imbalance  \parencite{mao2023cross, lin2023robust}. 
     In this thesis, we compare three loss functions to mitigate the adverse effects of class imbalance: weighted cross-entropy, focal loss, and AUC maximization via a surrogate loss. Weighted cross-entropy serves as the baseline against which the other loss functions are compared.
@@ -673,7 +675,7 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
         where \(B\) is the batch size.
 
         \item \textit{Focal Loss}\\[0.35em]
-        While weighted cross-entropy loss may alleviate the adverse effect of the majority class on parameter optimization, the nature of cross-entropy does not differentiate easy and difficult samples. \textcite{lin2017focal} introduced focal loss which adds a \textit{down weighting} term \((i-p_i)^{\gamma}\) with \(\gamma\) being \textit{focusing parameter}. When \(\gamma \geq 1\), easy examples are down weightedm reducing their impact on the loss function. In class imbalance settings, focal loss is often compared with WCE, with some studies reporting improvements over WCE \parencite{cao2019observing}.
+        While weighted cross-entropy loss may alleviate the adverse effect of the majority class on parameter optimization, the nature of cross-entropy does not differentiate easy and difficult samples. \textcite{lin2017focal} introduced focal loss which adds a \textit{down weighting} term \((i-p_i)^{\gamma}\) with \(\gamma\) being \textit{focusing parameter}. When \(\gamma \geq 1\), easy examples are down weighted reducing their impact on the loss function. In class imbalance settings, focal loss is often compared with WCE, with some studies reporting improvements over WCE \parencite{cao2019observing}.
         Focal loss is defined as follows:
         \[
             \ell^{\mathrm{Focal}}_i
@@ -722,7 +724,7 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
 
     \end{itemize}
 
-
+    % === Training Configurations =====
     \paragraph{Training Configurations}
     All classifiers are trained in Google Colab with GPU acceleration (NVIDIA RTX PRO 6000 Blackwell Server Edition or NVIDEA A100 GPUs) using the AdamW optimizer for 10 epochs, with a warmup ratio of 0.10, weight decay of 0.01, and random seed 42. The configuration for each combination of input representation and learning objective is shared by the base and domain-adapted models, as summarized in Table~\ref{tab:classifier_training_configs}.
 
@@ -754,12 +756,14 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
     \end{table}
 
 
+% === Evaluation and Model Selection =====
 \subsection{Evaluation and Model Selection}\label{subsec:evaluation_and_model_selection}
     % \rev{어떤 input representation 과 loss function의 조합에 따라 가장 좋은 모델을 뽑았다 라고 써야됨. 현재 input represent이 없음}
     The experimental grid comprises 18 classifiers: two encoder models (RoBERTa-base and its domain-adapted variant), three input representations (Tutor-turn only, Preceding-1 and Preceding-2 representation), and three learning objectives (weighted cross-entropy, focal loss, and AUC maximization). This section describes the final model selection criteria and how the final classifier is used as an interface in the error-conditioned preference scoring method in Section~\ref{subsec:error_conditioned_preference_scoring}.
 
+    % === Model Selection Criteria =====
     \paragraph{Model Selection Criteria}
-    \textcite{nguyen2023auc,lin2023robust} show that optimizing models with an AUC-maximization objective may improve F1 in low-resource and class imbalance settings, and may increase recall without compromising precision. We use macro-F1 and macro one-vs-rest ROC-AUC as our primary evaluation metrics. Macro-F1 serves as a criterion for comparing the correctness of discrete tutor-move predictions, while macro one-vs-rest ROC-AUC provides a threshold-agnostic measure of class separability. We additionally report the multiclass Matthews correlation coefficient (MCC) as an auxiliary measure of overall agreement between predicted and ground-truth tutor-move labels.
+    \textcite{nguyen2023auc,lin2023robust} show that optimizing models with an AUC-maximization objective may improve F1 in low-resource and class imbalance settings, and may increase recall without compromising precision. \rev{연결 자연스럽게} We use macro-F1 and macro one-vs-rest ROC-AUC as our primary evaluation metrics. Macro-F1 serves as a criterion for comparing the correctness of discrete tutor-move predictions, while macro one-vs-rest ROC-AUC provides a threshold-agnostic measure of class separability. We additionally report the multiclass Matthews correlation coefficient (MCC) as an auxiliary measure of overall agreement between predicted and ground-truth tutor-move labels.
 
     \begin{itemize}
         \setlength{\itemsep}{0.9em}
@@ -779,7 +783,7 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
             where \(C=4\) and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are the true positives, false positives, and false negatives for tutor move \(m\).
 
         \item \textit{Macro One-vs-Rest ROC-AUC}\\[0.35em]
-        For each tutor move \(m\), we treat examples with true label \(m\) as positive and all remaining examples as negative, and use \(p_{\theta}(m\mid x_i)\) as the prediction score. Class-specific one-vs-rest AUC is computed with scikit-learn's trapezoidal integration over the ROC curve and is equivalent to the normalized Mann--Whitney \(U\) statistic \parencite{hanley1982meaning}. Thus, it evaluates how well positive samples are ranked above negative samples for class \(m\):
+        For each tutor move \(m\), we treat examples whose true label is \(m\) as positive and all remaining examples as negative, using \(p_{\theta}(m\mid x_i)\) as the prediction score. The class-specific one-vs-rest AUC is computed with scikit-learn's trapezoidal integration over the ROC curve. This AUC is equivalent to the normalized Mann--Whitney \(U\) statistic \parencite{hanley1982meaning}. Therefore, one-vs-rest ROC-AUC score measures how well positive sampels are ranked above negative samples for class \(m\). It can be expressed as:
         \[
             \mathrm{AUC}_{m}^{\mathrm{OvR}}
             =
@@ -821,21 +825,41 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
         where \(N\) is the number of evaluated examples, and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are defined as for macro-F1. Equivalently, multiclass MCC can be written as the correlation between the true and predicted labels \parencite{jurman2012comparison}.
     \end{itemize}
 
+    % === Limitations =====
     \paragraph{Limitations}
     Several limitations of the classifier affect the preference signal that it later produces. First, text normalization removes LaTeX and much other mathematical notation, so two tutor utterances that differ only in an equation may become nearly identical. Second, domain-adaptive pretraining draws on Discord tutoring text whose register and topical range differ from elementary GSM8k word problems; adaptation to this corpus is not guaranteed to help the aligned-dataset classification task. Third, the utterance-level 60:20:20 split is not disjoint from the dialogue-level preference and evaluation splits, so the classifier may have seen gold tutor language from dialogues whose contexts later receive synthetic candidates. The candidates themselves remain unlabeled generations. Fourth, the all-turns setting is trained only on final-turn labels, whereas error--move associations are estimated from first-turn moves. These points are returned to when the classification results and the constructed preference pairs are interpreted. Fifth, we are not claiming that better AUC scores output F1 score. The experiment is sole expirical and verifying it is beyond the scope of this thesis. All evauation metrics don't measure the calibration capability. 
 
 
+
+
+
+
+
+
+
+    
+
+    
 % =========================================================
 % 4.5. Preference Dataset Construction
 % =========================================================
 \vspace{2ex}
-\section{Tutor Response Generation and Preference Dataset Construction}\label{sec:preference_dataset} % RESEARCH QUESTION 1 
-% section label: sec:preference
+\section{Preference Dataset Construction}\label{sec:preference_dataset} % RESEARCH QUESTION 1
+% “관찰된 교사의 행동을, 모델이 무엇을 선호해야 하는지를 정하는 학습 신호로 어떻게 바꿀 것인가?”**  
+This thesis aims to align LLMs with the pedagogical value inferred from observed associations between student errors and tutor moves. We express this objective through a preference dataset that specifies which tutor utterances should be favored in a given context. Previous work suggests that incorporating pedagogical signals into preference data may improve the pedagogical behavior of LLMs. For example, \textcite{sonkar2024pedagogical, petukhova2026towards} constructed preference datasets based on predefined pedagogical rubrics and report that LLMs aligned with such datasets showed improved pedagogical behavior, such as error identification or providing guidance. Additionally, \textcite{scarlatos2025training} combined pedagogical rubric scores with student outcome predictions to construct preference datasets, resulting in tutor responses that elicit higher predicted next-turn student correctness. 
+
+Similarly, our constructed aligned dataset provides an empirical basis for this alignment by observing how tutors respond to different student errors. However, these observations do not directly tell us which tutor responses are better suited to a given context. Thus, in this section, we describe how we translate the pedagogical value attributed to these associations into a preference signal and address the Research Question~1. We first introduce the generation of candidate tutor responses from the 693 contexts of the aligned dataset. We then define an error-conditioned scoring method that encodes these associations into a single scalar via expected utility, where the selected final classifier assigns posterior tutor move distributions to generated tutor responses. Finally, we describe how the resulting scores are used to rank candidates and construct the preference dataset.
+
+
+
+
+% === Candidate Tutor Response Generation =====
 \subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
 % 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
-    \paragraph{Generation Model Selection} % model, configuration, objective 
-    \paragraph{Input Context} % Contexts used to generate data
-    \paragraph{Generation Prompt Strategy} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning), 
+    \paragraph{Data Scope and Generation Context} % model, configuration, objective 
+    \paragraph{Generation Models and Configurations} % Contexts used to generate data
+    \paragraph{Two-Stage Strategy-and-Intention Prompt} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning), 
+    \paragraph{Sampling and Response Preprocessing}
 
 \subsection{Error-Conditioned Tutor-Move Scoring Method}\label{subsec:error_conditioned_preference_scoring}
 This section defines the scoring function used to convert the empirical association between student error types and tutor pedagogical moves into a scalar error-conditioned tutor-move score. For this, we use the expected utility that combines probability of pedagogical tutor-moves given a student error with associations between student-error types and pedagogical tutor moves.
@@ -877,8 +901,8 @@ This section defines the scoring function used to convert the empirical associat
 
     First-turn tutor moves are heavily skewed toward \textit{generic} (529 of 693 utterances), so a frequency-based quantity such as \(P(m|e)\) would assign a high value to \textit{generic} for nearly every error type. This quantity cannot distinguish whether a move co-occurs with an error type because the they are associated, or merely because the move is already frequent in the training split. Conditional probability is therefore insufficient as a measure of association between student error types and tutor moves.  
 
-    \paragraph{Pointwise Mutual Information}
-    The scoring function therefore requires an association measure for each pair of move \(m\) and error type \(e\): a quantity that is large when the move is characteristic of that error type, not merely frequent. We use Pointwise Mutual Information (PMI), a popular such measure in NLP \parencite{church1990word,manning1999foundations}.
+    \paragraph{Pointwise Mutual Information} 
+    The scoring function therefore requires an association measure for each pair of move \(m\) and error type \(e\): a quantity that is large when the move is characteristic of that error type, not merely frequent. We use Pointwise Mutual Information (PMI), a popular such measure in NLP \parencite{church1990word,manning1999foundations}. \rev{범위 빠져있음. 범위 명시}
     \[
         \operatorname{PMI}(m,e)
         = \log_2 \frac{P(m,e)}{P(m)\,P(e)}
@@ -888,7 +912,7 @@ This section defines the scoring function used to convert the empirical associat
 
     A positive value indicates that the move occurs with that error type more often than would be expected if the two labels were independent; a value near zero is consistent with independence; and a negative value indicates that the pair occurs less often than expected under independence.
 
-    Following \parencite{roder2015exploring}, we add a small constant \(\epsilon=10^{-12}\) to the joint probability to avoid logarithm of zero.
+    Following \parencite{roder2015exploring}, we add a small constant \(\epsilon=10^{-12}\) to the joint probability to avoid logarithm of zero. \rev{범위 빠져있음. 범위 명시}
     \[
         \operatorname{PMI}_{\epsilon}(m,e)
         = \log_2 \frac{P(m,e)+\epsilon}{P(m)\,P(e)}.
@@ -940,7 +964,7 @@ This section defines the scoring function used to convert the empirical associat
 \subsection{Preference Pair Construction}\label{subsec:preference_pair_construction}
  % Chosen\/rejected 선정, 점수 차이, 정규화, 동일 응답 제거 등 실제 pair 구성 규칙을 설명합니다.
  % 각 에러마다 위, 아래에서 페어를 구성했다는 설명 추가 
-    \paragraph{Preference Pair Construction} % Fix typo: "Preferenca" → "Preference"
+    \paragraph{Within-Context Ranking and Pairing} % Fix typo: "Preferenca" → "Preference"
     \paragraph{Descriptive Statistics of the Preference Dataset }
     \paragraph{Limitations}
     % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
@@ -950,7 +974,13 @@ This section defines the scoring function used to convert the empirical associat
 
 
 
-% =========================================================
+
+
+
+
+
+
+% =================================================================================
 % 4.6. Pedagogical Alignment of LLM Tutors
 % =========================================================
 \vspace{2ex}
@@ -964,6 +994,7 @@ This section defines the scoring function used to convert the empirical associat
     \paragraph{Data Preparation} % Dataset that was not used,  
     \paragraph{SFT Training Objective} % SFT function and what it does to our data
     \paragraph{LoRA Configuration and Model Selection} 
+    \paragraph{Training Configurations}
 
 \subsection{Direct Preference Optimization}\label{subsec:dpo}
     \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명 
