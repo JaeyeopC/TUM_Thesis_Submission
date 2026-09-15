@@ -18,9 +18,20 @@
     % xeCJK defaults to Chinese: spaces between CJK chars are discarded.
     % Korean needs those spaces (단어 띄어쓰기).
     \xeCJKsetup{CJKspace=true}
-    \setCJKmainfont{Nanum Myeongjo}[AutoFakeSlant=0.2,AutoFakeBold=2]
-    \setCJKsansfont{Apple SD Gothic Neo}
-    \setCJKmonofont{Apple SD Gothic Neo}
+    % Prefer Nanum Myeongjo; fall back if fontconfig cannot resolve the name
+    % (common with macOS downloadable font assets).
+    \IfFontExistsTF{Nanum Myeongjo}{%
+      \setCJKmainfont{Nanum Myeongjo}[AutoFakeSlant=0.2,AutoFakeBold=2]%
+    }{%
+      \setCJKmainfont{AppleMyungjo}[AutoFakeSlant=0.2,AutoFakeBold=2]%
+    }
+    \IfFontExistsTF{Apple SD Gothic Neo}{%
+      \setCJKsansfont{Apple SD Gothic Neo}%
+      \setCJKmonofont{Apple SD Gothic Neo}%
+    }{%
+      \setCJKsansfont{AppleGothic}%
+      \setCJKmonofont{AppleGothic}%
+    }
   \else
     \usepackage{luatexko}
     \setmainhangulfont{Nanum Myeongjo}
@@ -166,7 +177,7 @@
 
 % Plain-text dataset / conversation excerpts
 \lstdefinestyle{mathdialexample}{
-    basicstyle=\ttfamily\fontsize{8}{10}\selectfont,
+    basicstyle=\ttfamily\fontsize{10}{12}\selectfont,
     backgroundcolor=\color{gray!20},
     frame=single,
     rulecolor=\color{black},
@@ -191,11 +202,29 @@
 % Compact variant for long aligned-record examples that must fit one page
 \lstdefinestyle{mathdialexamplecompact}{
     style=mathdialexample,
-    basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont,
+    basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont,
     framesep=2pt,
     breakindent=1em,
     aboveskip=2pt,
-    belowskip=2pt
+    belowskip=2pt,
+    % xeCJK + listings treats bare '_' as math; keep dataset field names printable
+    literate={$}{\textdollar}{1}{_}{\_}{1}
+}
+
+\newtcolorbox{promptbox}{
+    colback=gray!20,
+    colframe=black,
+    boxrule=0.5pt,
+    arc=0pt,
+    boxsep=0pt,
+    left=5pt,
+    right=5pt,
+    top=3.5pt,
+    bottom=3.5pt,
+    before skip=1pt,
+    after skip=1pt,
+    fontupper=\ttfamily\fontsize{8}{9.4}\selectfont\raggedright,
+    before upper=\setlength{\parskip}{0.28em}\setlength{\parindent}{0pt}\noindent
 }
 
 % use this for C# highlighting

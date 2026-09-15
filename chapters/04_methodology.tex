@@ -128,19 +128,25 @@ In this section, we introduce the source datasets that form the basis for constr
     % 
     \vspace{0.5em}
     The student error categories used in StepVerify are:
+    \vspace{0.3em}
+
+    \noindent
+    \begin{minipage}[t]{0.54\linewidth}
         \begin{compactitem}
-            \item \textit{missing or incorrect factual knowledge};
-                \textit{misunderstanding of the question}
-
-            \item \textit{reached the correct solution but proceeded further};
-                \textit{missing quantity}
-
-            \item \textit{extra quantity};
-                \textit{unit conversion error};
-                \textit{numerical calculation error}
-
+            \item \textit{missing or incorrect factual knowledge}
+            \item \textit{misunderstanding of the question}
+            \item \textit{reached the correct solution but proceeded further}
+            \item \textit{missing quantity}
+        \end{compactitem}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.43\linewidth}
+        \begin{compactitem}
+            \item \textit{extra quantity}
+            \item \textit{unit conversion error}
+            \item \textit{numerical calculation error}
             \item \textit{none of the above}
         \end{compactitem}
+    \end{minipage}
     \vspace{0.5em}
     
     % \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
@@ -160,13 +166,10 @@ In this section, we introduce the source datasets that form the basis for constr
         ]
         (*@\textbf{[StepVerify only]}@*)
         error_category: None of the above
-        
         (*@\textbf{[Shared: MathDial question / StepVerify problem]}@*)
         Javier is selling donuts to raise money for a new game. He wants to raise $96. He buys each dozen donuts for $2.40 and then sells each donut for $1. How many dozen donuts does he need to buy and sell to reach his goal?
-
         (*@\textbf{[Shared: student\_incorrect\_solution]}@*)
         Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts. To raise $96, he needs to sell 96 / $1 = 96 donuts. He needs to buy and sell 96 / 12 = 8 dozen donuts. Since he makes a loss, he needs to spend 8 x $2.40 = $19.2 to buy the donuts. So, his profit will be $96 - $19.2 = $76.8.
-        
         (*@\textbf{[MathDial conversation: begin]}@*)
             (*@\textbf{[Shared: StepVerify dialog\_history begins]}@*)
                 Teacher: (probing)You have made an error at the start. Each dozen donuts sold at $1 per donut would be how much
@@ -175,19 +178,15 @@ In this section, we introduce the source datasets that form the basis for constr
             (*@\textbf{[Shared: StepVerify dialog\_history ends]}@*)
                 - remaining dialogues(*@$\dots$@*) -
         (*@\textbf{[MathDial conversation: end]}@*)
-
         (*@\textbf{[Shared: MathDial ground\_truth / StepVerify reference\_solution]}@*)
         Every donut costs him $.2 because 2.4 divided by 12 equals .2. So he makes $.8 for every donut he sells because $1 minus $.2 equals .8. He needs to sell 120 donuts because 96 divided by .8 equals 120. He needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10
-    
         (*@\textbf{[MathDial only meta data]}@*)
         student_profile: (*@$\dots$@*) / teacher_described_confusion: (*@$\dots$@*) 
         self-correctness: (*@$\dots$@*) / self-typical-confusion: (*@$\dots$@*) 
         self-typical-interactions: (*@$\dots$@*) / qid: (*@$\dots$@*)  / scenario: (*@$\dots$@*) 
-
         (*@\textbf{[StepVerify only meta data]}@*)
         topic: Math Word Problem / incorrect_index: (*@$\dots$@*) 
         incorrect_step: (*@$\dots$@*)  / error_description: (*@$\dots$@*)  / student_correct_response: (*@$\dots$@*) 
-
         \end{lstlisting}
         \caption{ An example from the 1,932nd record in MathDial and the
         969th record in StepVerify, showing shared and dataset-specific
@@ -261,19 +260,20 @@ Following annotation transfer and filtering, 991 of the 1,002 StepVerify records
         "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2. So he makes $.8 for every donut he sells because $1 minus $.2 equals .8. He needs to sell 120 donuts because 96 divided by .8 equals 120. He needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10. 10",
         "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
         "error_category": "none_of_the_above",
+        "error_description": null,
         "dialog_history": [
-            {   "text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
-                "user": "teacher",
-                "pedagogy": "probing"  },
-            {   "text": "each dozen donuts sold at $1 per donut would be $12",
-                "user": "student" },
-            {   "text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
-                "user": "teacher",
-                "pedagogy": "focus" }
+        {"text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+         "user": "teacher",
+         "pedagogy": "probing"  },
+        {"text": "each dozen donuts sold at $1 per donut would be $12",
+         "user": "student" },
+        {"text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+         "user": "teacher",
+         "pedagogy": "focus" }
         ],
-        "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*), "error_description": (*@$\dots$@*), "student_correct_response": (*@$\dots$@*)
+        "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*),  "student_correct_response": (*@$\dots$@*)
     \end{lstlisting}
-    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown. }
+    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown. \rev{another example required for error description}}
     \label{fig:aligned-dataset-example}
 \end{figure}
 
@@ -377,7 +377,7 @@ This section formulates tutor-move classification as a sequence-classification p
 
     % === Text Normalization =====
     \paragraph{Text Normalization}
-    Text normalization converts raw utterances into a consistent format before they are passed to the classifier. Without this step, two utterances that express the same instructional intent may still look different to the model. Text normalization is therefore applied so that the classifier can attend to the consistent formats of input sequences. Sequences of raw utterances are lowercased, and URLs, HTML, emoji, and non-alphanumeric characters other than basic punctuation are removed. Utterances that are empty after this procedure are discarded. The same normalization is applied not only to the 991 aligned dataset but also to the domain corpus used for domain-adaptive pretraining in the subsequence section.
+    Text normalization converts raw utterances into a consistent format before they are passed to the classifier. Without this step, two utterances that express the same instructional intent may still look different to the model. Text normalization is therefore applied so that the classifier can attend to the consistent formats of input sequences. Sequences of raw utterances are lowercased, and URLs, HTML, emoji, and non-alphanumeric characters other than basic punctuation are removed. Utterances that are empty after this procedure are discarded. The same normalization is applied not only to the 991 aligned dataset but also to the domain corpus used for domain-adaptive pretraining in the subsequent section.
 
     % === Input Representations =====
     % (Cao 2024) Enhancing Talk Moves Analysis in Mathematics Tutoring through Classroom Teaching Discourse - context를 ±7으로 늘려도 speaker prefix 없으면 성능이 오히려 떨어짐. "T:", "S:" prefix를 붙여야 context의 이점이 실현됨 
@@ -437,7 +437,6 @@ This section formulates tutor-move classification as a sequence-classification p
         The model predicts the pedagogical-move label of the
         last tutor utterance (991 examples).
 
-        \newpage
         \item \textit{Preceding-2} (\(k=2\)).
     
         \begin{inputbox}
@@ -692,7 +691,7 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
             L_\mathrm{Batch}^{\mathrm{\text{Balanced Focal}}}
             = -\frac{\sum_{i=1}^{B}\alpha_{y_i} \left( 1- p_{i,y_i} \right)^\gamma \log p_{i,y_i}}{\sum_{i=1}^{B} \alpha_{y_i}}
         \]
-        where B is the batch size and \(\alpha = w\); The authors call this form \(\alpha\)-balanced variant. We use the \(\alpha\)-balanced variant of focal loss.
+        where B is the batch size and \(\alpha = w\) \rev{notation check again}; The authors call this form \(\alpha\)-balanced variant. We use the \(\alpha\)-balanced variant of focal loss.
 
         \item \textit{AUC Maximization}\\[0.35em]
         Unlike cross-entropy and focal loss, which compute losses for individual examples, AUC maximization aims to rank positive examples above negative examples. In educational dialogue act classification, \textcite{lin2023robust} showed that AUC maximization approach improved performance over WCE under low-resource and imbalanced conditions. 
@@ -846,33 +845,133 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
 \vspace{2ex}
 \section{Preference Dataset Construction}\label{sec:preference_dataset} % RESEARCH QUESTION 1
 % “관찰된 교사의 행동을, 모델이 무엇을 선호해야 하는지를 정하는 학습 신호로 어떻게 바꿀 것인가?”**  
-This thesis aims to align LLMs with the pedagogical value inferred from observed associations between student errors and tutor moves. We express this objective through a preference dataset that specifies which tutor utterances should be favored in a given context. Previous work suggests that incorporating pedagogical signals into preference data may improve the pedagogical behavior of LLMs. For example, \textcite{sonkar2024pedagogical, petukhova2026towards} constructed preference datasets based on predefined pedagogical rubrics and report that LLMs aligned with such datasets showed improved pedagogical behavior, such as error identification or providing guidance. Additionally, \textcite{scarlatos2025training} combined pedagogical rubric scores with student outcome predictions to construct preference datasets, resulting in tutor responses that elicit higher predicted next-turn student correctness. 
+This thesis aims to align LLMs with the pedagogical value inferred from observed associations between student errors and tutor moves. We express this objective through a preference dataset in which each example consists of a tutoring context and a pair of tutor responses. Within each pair, the response that better satisfies the target pedagogical move is selected as the chosen response, while the other is designated as the rejected response. 
 
-Similarly, our constructed aligned dataset provides an empirical basis for this alignment by observing how tutors respond to different student errors. However, these observations do not directly tell us which tutor responses are better suited to a given context. Thus, in this section, we describe how we translate the pedagogical value attributed to these associations into a preference signal and address the Research Question~1. We first introduce the generation of candidate tutor responses from the 693 contexts of the aligned dataset. We then define an error-conditioned scoring method that encodes these associations into a single scalar via expected utility, where the selected final classifier assigns posterior tutor move distributions to generated tutor responses. Finally, we describe how the resulting scores are used to rank candidates and construct the preference dataset.
+Previous work suggests that constructing preference pairs that encode pedagogical signals, and aligning LLMs on those pairs, may improve the pedagogical behavior of LLMs. For example, \textcite{sonkar2024pedagogical, petukhova2026towards} constructed preference pairs of tutor responses based on predefined pedagogical rubrics and reported that LLMs trained on such datasets showed improved pedagogical behavior, such as error identification or guidance provision. Additionally, \textcite{scarlatos2025training} combined pedagogical rubric scores of generated tutor responses with student outcome predictions to construct a preference dataset, and showed that LLMs preference-optimized on this dataset generated tutor responses that elicited higher predicted next-turn student correctness.
 
+Building on this line of work, our aligned dataset provides an empirical basis for such alignment by capturing how tutors respond to different student errors. However, these observations do not directly tell us which tutor responses are better suited to a given context. We therefore translate the tutor moves associated with these error types into a preference signal, thereby addressing Research Question~1. 
 
+In this section, we first describe how we generate candidate tutor responses from the 693 contexts of the aligned dataset. We then define an error-conditioned scoring method that encodes these associations into a single scalar via expected utility. Finally, we describe how the resulting scores are used to rank candidates and construct the preference dataset. The preference dataset constructed in this section is used in the Direct Preference Optimization (DPO) in section~\ref{subsec:dpo}.
 
 
 % === Candidate Tutor Response Generation =====
 \subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
 % 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
-    \paragraph{Data Scope and Generation Context} % model, configuration, objective 
-    \paragraph{Generation Models and Configurations} % Contexts used to generate data
-    \paragraph{Two-Stage Strategy-and-Intention Prompt} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning), 
-    \paragraph{Sampling and Response Preprocessing}
+Preference data quality and selection can substantially affect DPO \parencite{pan2026matters,deng2026less}. In particular, \textcite{pan2026matters} show that the quality of chosen responses play a central role in DPO, while \textcite{deng2026less} propose a margin-maximization principle that prioritizes preference pairs with larger score margins. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool. A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores.
 
+    % === Generation Models and Configurations =====
+    \paragraph{Generation Models and Configurations}
+    To ensure a diverse range of response quality and style, we generate candidate tutor responses with six LLMs. Model selection follows two dimensions: (1)~proprietary versus open-weight local models, and (2)~the number of parameters among open-weight models. On the proprietary side, we use \path{gpt-5.6-terra}, the second most powerful OpenAI model available at the time of the experiments, together with \path{gemini-3.5-flash-lite}, a lightweight model with LearnLM capabilities integrated  \parencite{team2025evaluating}. On the open-weight side, we use \path{mistral-nemo:12b}, \path{llama3.1:8b}, \path{llama3.2:3b}, and \path{llama3.2:1b}, ranging from mid-sized to very small models. The temperature is set \(1.0\) for all models.
+
+    % === Two-Stage Strategy-and-Intention Prompt  =====
+    \paragraph{Two-Stage Strategy-and-Intention Prompt} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning),
+    We adopt the Bridge framework, which uses cognitive task analysis to model expert decision-making when responding to errors made by first- to fifth-grade students during mathematics tutoring sessions \parencite{wang2024bridging}. The authors identified three steps in experts' reasoning: (1)~inferring the student error \(e\), (2)~selecting a remediation strategy \(z_{\mathrm{what}}\), and (3)~identifying the intention \(z_{\mathrm{why}}\) behind that strategy. The strategy specifies how the teacher intervenes, whereas the intention captures the purpose of that intervention. Given a conversation history \(c_h\), they formalize expert tutor responses \(c_r^*\) as being generated from the following computational model:
+
+    \[
+        c_r^* \sim p\bigl(c_r \mid c_h,\;
+        \underbrace{e}_{\text{Step (1)}},\;
+        \underbrace{z_{\mathrm{what}}}_{\text{Step (2)}},\;
+        \underbrace{z_{\mathrm{why}}}_{\text{Step (3)}}\bigr),
+    \]
+
+    To generate more pedagogically sound candidate tutor responses, we follow this framework with a two-stage prompt design. Student error types are already annotated in the aligned dataset, so we omit Bridge's first step of inferring the student error and retain only strategy selection and intention identification. We use Bridge's taxonomy of remediation strategies and intentions, which is included in the Stage~1 prompt. Both stages receive the lesson topic, the math problem, and the student's initial incorrect solution for each dialogue context in the training split of the aligned dataset. 
+    
+    In Stage~1, \path{gpt-5.6-terra} is additionally given the reference solution and is prompted to select one strategy and one corresponding intention for each dialogue context in the training split of the aligned dataset. In Stage~2, the selected six LLMs from the previous section generate candidate tutor responses for each dialogue context conditioned on the chosen strategy and intention. The reference solutions are not used in this stage, because the models otherwise tend to mimic the reference solutions rather than the selected strategy. To keep the generated responses similar to the human-authored tutor responses in length, we limit the output to at most two sentences. The prompts we use are shown in Figure~\ref{fig:two_stage_strategy_intention_prompts}.  
+
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        {\fontsize{8}{9.4}\selectfont\bfseries (a)~Stage~1: strategy-and-intention selection}\\[0.2em]
+        \begin{promptbox}
+            \textbf{System}\\
+            you are an experienced elementary math teacher. your take is to read a student's mistake. your task is to read the student mistake. you should then determine what strategy you want to use to remediate the student's error.
+
+            \textbf{User}\\
+            we have a list of common strategies and intentions that teachers use, which you can pick from. we also give you the option to write in your own strategy and intention if none of the options apply.
+
+            \vspace{0.12em}
+            {\fontsize{8}{9.4}\selectfont
+            \noindent
+            \begin{minipage}[t]{0.48\linewidth}
+                \raggedright
+                \textbf{strategies:}\\
+                0.~explain a concept\\
+                1.~ask a question\\
+                2.~provide a hint\\
+                3.~provide a strategy\\
+                4.~provide a worked example\\
+                5.~provide a minor correction\\
+                6.~provide a similar problem\\
+                7.~simplify the question\\
+                8.~affirm the correct answer\\
+                9.~encourage the student\\
+                10.~other (specify in your reasoning)
+            \end{minipage}\hfill
+            \begin{minipage}[t]{0.50\linewidth}
+                \raggedright
+                \textbf{intentions:}\\
+                0.~motivate the student\\
+                1.~get the student to elaborate their answer\\
+                2.~correct the student's mistake\\
+                3.~hint at the student's mistake\\
+                4.~clarify a student's misunderstanding\\
+                5.~help the student understand the lesson topic or solution strategy\\
+                6.~diagnose the student's mistake\\
+                7.~support the student in their thinking or problem-solving\\
+                8.~explain the student's mistake (example: what is wrong in their answer or why is it incorrect)\\
+                9.~signal to the student that they have solved or not solved the problem\\
+                10.~other (specify in your reasoning)
+            \end{minipage}}
+
+            \vspace{0.35em}
+            the problem in \textbf{\{topic\}} you are student is solving is : \textbf{\{problem\}}\\
+            the reference solution is: \textbf{\{reference\_solution\}}\\
+            the student made a following mistake in solving the problem: \textbf{\{student\_mistake\}}\\
+            how would you remediate the student's error? pick the option number from the list of strategies and intentions.
+        \end{promptbox}
+
+        \vspace{0.55em}
+        {\fontsize{8}{9.4}\selectfont\bfseries (b)~Stage~2: tutor-response generation}\\[0.2em]
+        \begin{promptbox}
+            \textbf{System}\\
+            You are an experienced elementary mathematics tutor.\\
+            Your role is not merely to correct the student's mistake.\\
+            Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.
+
+            \textbf{User}\\
+            The lesson topic : \textbf{\{topic\}}\\
+            The problem you are student is solving is : \textbf{\{problem\}}\\
+            The student made a following mistake in solving the problem: \textbf{\{student\_mistake\}}\\
+            The commonly used strategies and intentions are as follows:\\
+            - strategy: \textbf{\{strategy\}}\\
+            - intention: \textbf{\{intention\}}\\
+            Your response should be at most 2 sentences long.
+        \end{promptbox}
+        \caption{Prompt templates for the two-stage strategy-and-intention prompting procedure adapted from Bridge \parencite{wang2024bridging}. Placeholders are filled per dialogue context. Stage~1 includes the reference solution; Stage~2 omits it and conditions generation on the selected strategy--intention pair.}
+        \label{fig:two_stage_strategy_intention_prompts}
+    \end{figure}
+
+    % === Response Generation  =====
+    \paragraph{Response Generation}
+    In Stage~2, each of the six models independently generates 12 tutor responses for every one of the 693 dialogue contexts in the training split of the aligned dataset. This results in \(6 \times 12 = 72\) candidate tutor utterances per context and \(72 \times 693 = 49{,}896\) candidates in total. After \(1{,}057\) duplicate copies are removed, \(48{,}839\) unique candidates remain. These candidates are subsequently scored and ranked within each context, as described in the following sections.
+
+
+% === Error-Conditioned Tutor-Move Scoring Method =====
 \subsection{Error-Conditioned Tutor-Move Scoring Method}\label{subsec:error_conditioned_preference_scoring}
-This section defines the scoring function used to convert the empirical association between student error types and tutor pedagogical moves into a scalar error-conditioned tutor-move score. For this, we use the expected utility that combines probability of pedagogical tutor-moves given a student error with associations between student-error types and pedagogical tutor moves.
+This section constructs a scoring method that prefers a generated tutor response when it is likely to realize pedagogical moves empirically associated with the error type of the student's initial incorrect solution. We estimate this association from co-occurrences in the 693 dialogue contexts of the training split of the aligned dataset, and we quantify it with Pointwise Mutual Information. The pedagogical effectiveness of the association is not guaranteed, and measuring it is beyond the scope of this thesis.
 
+We treat the positive association between each pedagogical move and a given student error type as the utility of that move, and the classifier posterior over pedagogical moves given a generated candidate as the distribution over the moves that the candidate realizes. Thus, the student-error-conditioned score of a generated tutor utterance is defined as the expected utility of this distribution. Consequently, a candidate receives a higher score when the posterior places more probability on moves that are more strongly associated with the student error type. In this way, the scoring method translates the empirical associations from the training split into a preference signal and provides the basis for answering Research Question 1. The remainder of this section defines the utility and the score more formally.
 
-    \paragraph{Co-occurrence of Error Types and First-Turn Tutor Moves}
-    Let \(\mathcal{M}=\{\textit{focus},\textit{generic},\textit{probing},\textit{telling}\}\) denote the set of pedagogical moves and \(\mathcal{E}\) the set of student error types in the aligned dataset. Each training dialogue contributes one observation: the error type \(e\in\mathcal{E}\) of the student's initial incorrect solution, paired with the pedagogical-move label \(m\in\mathcal{M}\) of the first tutor utterance. Later tutor turns are not included, even though they also carry move labels, because they respond to subsequent student utterances for which no error category is annotated. Each of the 693 training dialogues yields a valid pair consisting of the student error type and the pedagogical move of the first tutor utterance. These pairs form a contingency table \(N_{m,e}\) whose cells count how often move \(m\) co-occurs with error type \(e\). Joint and marginal probabilities are obtained by normalizing the table:
+    % === Co-occurrence of Student Error Types and First-Turn Pedagogical Moves =====
+    \paragraph{Co-occurrence of Student Error Types and First-Turn Pedagogical Moves}
+    Let \(\mathcal{M}=\{\textit{focus},\textit{generic},\textit{probing},\textit{telling}\}\) denote the set of pedagogical moves and \(\mathcal{E}\) the set of eight student error types in the aligned dataset. Each of the 693 dialogue contexts in the training split has one pair: the student error type \(e\in\mathcal{E}\) of the student's initial incorrect solution and the pedagogical-move label \(m\in\mathcal{M}\) of the first tutor utterance. These pairs form a contingency table \(N_{m,e}\) whose cells show the frequency of co-occurance between pedagogical move \(m\) and student error type \(e\). Joint and marginal probabilities are obtained by normalizing the table:
     \[
         P(m,e)=\frac{N_{m,e}}{N},\qquad
         P(m)=\sum_{e\in\mathcal{E}}P(m,e),\qquad
         P(e)=\sum_{m\in\mathcal{M}}P(m,e),
     \]
-    where \(N=693\) is the number of training dialogues. The contingency table is shown in Table~\ref{tab:first_turn_error_move_cooccurrence}.
+    where \(N=693\) is the number of dialogues in the training split. The contingency table is shown in Table~\ref{tab:first_turn_error_move_cooccurrence}.
 
     \begin{table}[!t]
         \centering
@@ -895,50 +994,63 @@ This section defines the scoring function used to convert the empirical associat
             \textbf{Total} & \textbf{47} & \textbf{529} & \textbf{108} & \textbf{9} & \textbf{693} \\
             \bottomrule
         \end{tabularx}
-        \caption{First-turn co-occurrence of student error types and tutor-move labels in the training split of the aligned dataset. Each dialogue contributes one error label and one first-turn tutor-move label.}
+        \caption{First-turn co-occurrence of student error types and pedagogical-move labels in the training split of the aligned dataset. Each dialogue contributes one student error type and the pedagogical-move label of the first tutor utterance.}
         \label{tab:first_turn_error_move_cooccurrence}
     \end{table}
 
-    First-turn tutor moves are heavily skewed toward \textit{generic} (529 of 693 utterances), so a frequency-based quantity such as \(P(m|e)\) would assign a high value to \textit{generic} for nearly every error type. This quantity cannot distinguish whether a move co-occurs with an error type because the they are associated, or merely because the move is already frequent in the training split. Conditional probability is therefore insufficient as a measure of association between student error types and tutor moves.  
+    First-turn pedagogical-move labels are heavily skewed toward \textit{generic} (529 of 693 first tutor utterances), so a frequency-based quantity such as \(P(m \mid e)\) would assign a high value to \textit{generic} for nearly every student error type. However, this quantity cannot distinguish whether a pedagogical move co-occurs with a student error type because the two are associated, or merely because the pedagogical move is already frequent in the training split. Conditional probability is therefore insufficient as a measure of association between student error types and pedagogical moves.  
 
-    \paragraph{Pointwise Mutual Information} 
-    The scoring function therefore requires an association measure for each pair of move \(m\) and error type \(e\): a quantity that is large when the move is characteristic of that error type, not merely frequent. We use Pointwise Mutual Information (PMI), a popular such measure in NLP \parencite{church1990word,manning1999foundations}. \rev{범위 빠져있음. 범위 명시}
+    % === Pointwise Mutual Information =====
+    \paragraph{Pointwise Mutual Information}
+    We need a measure that is large only when a pedagogical move is associated with a particular student error type, not merely because the move is frequent. For this, we use Pointwise Mutual Information (PMI), a widely used association measure in the field of Natural Language Processing (NLPL) \parencite{church1990word,manning1999foundations}:
     \[
         \operatorname{PMI}(m,e)
         = \log_2 \frac{P(m,e)}{P(m)\,P(e)}
         = \log_2 \frac{P(m \mid e)}{P(m)}.
     \]
-    The second form makes the contrast with conditional probability explicit. PMI divides out the move's base rate \(P(m)\), so a frequent move such as \textit{generic} receives a large PMI only if it is even more common for a given error type than its already high overall rate would predict. Conversely, a rare move such as \textit{telling} can receive a large PMI if it is over-represented for that error type, even though its raw frequency is small.
+    PMI ranges from \(-\infty\) to \(+\infty\). When \(P(m,e)=0\), the logarithm  cannot be defined and we write \(\operatorname{PMI}(m,e)=-\infty\). The second form makes the contrast with conditional probability explicit. PMI divides out the base rate \(P(m)\) of the pedagogical move, so a frequent pedagogical move such as \textit{generic} receives a large PMI only if it is even more common for a given student error type than its already high overall rate would predict. Conversely, a rare pedagogical move such as \textit{telling} can receive a large PMI if it is over-represented for that student error type, even though its raw frequency is small.
 
-    A positive value indicates that the move occurs with that error type more often than would be expected if the two labels were independent; a value near zero is consistent with independence; and a negative value indicates that the pair occurs less often than expected under independence.
+    A positive value indicates that the pedagogical move occurs with that student error type more often than would be expected if the two labels were independent; a value near zero is consistent with independence; and a negative value indicates that the pair occurs less often than expected under independence.
 
-    Following \parencite{roder2015exploring}, we add a small constant \(\epsilon=10^{-12}\) to the joint probability to avoid logarithm of zero. \rev{범위 빠져있음. 범위 명시}
+    Following \textcite{roder2015exploring}, we add a small constant \(\epsilon=10^{-12}\) to the numerator to prevent the logarithm of zero:
     \[
         \operatorname{PMI}_{\epsilon}(m,e)
         = \log_2 \frac{P(m,e)+\epsilon}{P(m)\,P(e)}.
     \]
-    % This epsilon correction is used only to make zero-count cells computable. It is not additive smoothing of the contingency table, and its magnitude is small enough that observed co-occurrence counts remain effectively unchanged.
 
-    % Raw PMI is unbounded and can assign large absolute values to rare pairs. In the training split, this effect is most visible for \textit{telling}, which appears in only nine first-turn utterances. 
-    Because the scoring function is intended to reward responses that realize positively associated moves, rather than to penalize negatively associated ones, we retain only the positive part of PMI. Negative associations are therefore truncated to zero and do not contribute to ranking. 
+    Because the scoring function is intended to reward candidate tutor responses that realize positively associated pedagogical moves, rather than to penalize negatively associated ones, we retain only the positive part of PMI. The resulting Positive Pointwise Mutual Infomration is
+    
+    %Negative associations are therefore truncated to zero and do not contribute to ranking. The resulting Positive Pointwise Mutual Information (PPMI) is
     \[
         \operatorname{PPMI}(m,e)
         = \max\bigl(\operatorname{PMI}_{\epsilon}(m,e),\, 0\bigr).
     \]
+    PPMI is therefore can always be defined and it ranges from \(0\) to \(+\infty\). These values are computed from the first-turn co-occurrence probabilities estimated on the training split of the aligned dataset.
     
-    
+    % === Expected Utility =====
     \paragraph{Expected Utility}
-    % https://plato.stanford.edu/archives/fall2014/entries/rationality-normative-utility/
-    Expected utility theory ranks an uncertain act by the sum of the utilities of its possible outcomes, each multiplied by the probability of that outcome \parencite{vonneumann1944theory}. This decomposition fits the scoring problem. The empirical association is defined over labeled pairs of a pedagogical move \(m\) and an error type \(e\). A candidate tutor response \(r\) is produced only later: an LLM generates unlabeled tutor utterances for a dialogue context (Section~\ref{sec:preference_dataset}), and the classifier then maps each utterance to a distribution over \(\mathcal{M}\) (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}). Treating \(r\) as the act and the pedagogical moves as the possible outcomes therefore lets the association enter as a utility of each move given \(e\), while the classifier supplies the probabilities of those outcomes.
+    In expected utility theory, a utility function assigns to each possible outcome a real number that measures the extent to which that outcome is preferred, or preferable, to the alternatives \parencite{vonneumann1944theory}. Let \(\mathcal{O}\) denote the set of outcomes, then
+    \[
+        u \colon \mathcal{O} \to \mathbb{R},
+    \]
+    and \(u(o_1) > u(o_2)\) just in case the outcome \(o_1\) is ranked above the outcome \(o_2\). Utility is therefore a numerical representation of a ranking over outcomes. 
+    Expected utility theory extends this ranking from outcomes to uncertain acts. It ranks an act by the sum of the utilities of its possible outcomes, each multiplied by the probability of that outcome:
+    \[
+        \operatorname{EU}(a)
+        = \sum_{o \in \mathcal{O}}
+            p(o \mid a)\,
+            u(o).
+    \]
+    This decomposition fits the scoring problem. The empirical association is defined over labeled pairs of a pedagogical move \(m\) and a student error type \(e\). A candidate tutor response \(r\) is produced only later: an LLM generates unlabeled candidate tutor responses for a dialogue context, and the classifier then maps each candidate tutor response to a posterior over \(\mathcal{M}\) (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}). Treating \(r\) as the act and the pedagogical moves \(m\) as the possible outcomes lets the association be seen as a utility of each pedagogical move given \(e\), while the classifier gives the probabilities of those outcomes.
 
-    Formally, the utility of producing move \(m\) when the student has error type \(e\) is the truncated association score
+    We instantiate this utility on pedagogical moves. The utility of pedagogical move \(m\) given student error type \(e\) is the corresponding PPMI:
     \[
         u(m,e)
         := \operatorname{PPMI}(m,e).
     \]
-    This utility is estimated from first-turn co-occurrence in the training split. It is empirical: it is not treated as evidence that the associated move is pedagogically effective for learning, only that it is over-represented, relative to independence, in the first-turn responses of the training data.
+    % PPMI is computed deterministically from the co-occurrence of first-turn pedagogical moves and student error types observed in the training split of the aligned dataset. The resulting values represent only the strength of that empirical association and they do not guarantee pedagogical effectiveness.
 
-    The classifier probabilities \(p_{\theta}(m \mid r)\) play the role of beliefs over outcomes. Combining the two yields the expected utility of \(r\) given \(e\), which we take as the error-conditioned tutor-move score:
+    The classifier posterior \(p_{\theta}(m \mid r)\) assigns to each possible outcome \(m \in \mathcal{M}\) the probability of that outcome given the tutor response \(r\). Combining this posterior with the PPMI yields the expected utility of \(r\) given \(e\), which we take as the error-conditioned tutor-move score:
     \[
         s(r,e)
         = \sum_{m \in \mathcal{M}}
@@ -948,23 +1060,52 @@ This section defines the scoring function used to convert the empirical associat
             p_{\theta}(m \mid r)\,
             \operatorname{PPMI}(m,e).
     \]
-    A higher score means that more of the classifier's probability mass lies on moves with higher utility for \(e\) in the training data.
-
-    Using the full posterior, rather than the classifier's final prediction, is essential to this construction. 
-    
-    Many candidate responses share the same argmax move, particularly \textit{generic}. A hard label would then assign identical scores to responses that differ only in how much residual probability they place on associated moves such as \textit{probing} or \textit{telling}. 
-    
-    The expected-utility score preserves this residual mass and therefore remains sensitive to error-conditioned associations even when the most probable move is the same for both members of a later preference pair.
-
-    For a fixed dialogue context, candidate tutor responses are compared by \(s(r,e)\). The highest-scoring response is treated as chosen and the lowest-scoring response as rejected (Section~\ref{subsec:preference_pair_construction}). Because the numerical range of PPMI differs across error types, raw score differences are not comparable across categories; this scale difference is addressed when preference pairs are selected for training.
-
+    Thus \(s(r,e)\) is large when the classifier posterior \(p_{\theta}(m \mid r)\) places probability mass on pedagogical moves whose utility (PPMI) given student error type \(e\) is high. Each score is the sum of product of the posterior probability of pedagogical move \(m\) and \(\operatorname{PPMI}(m,e)\). A pedagogical move therefore contributes little to the expected utility if it has either a small probability or a small (including zero) PPMI with \(e\).
+    % === Pointwise Mutual Information =====
     \paragraph{Limitations}
-    The scoring function encodes the co-occurrence structure of the training split, not a validated pedagogical policy. Sparse cells, especially those involving \textit{telling}, can produce large utilities from few observations as PMI itself is known to be senstive to rare occurances. These properties are treated as limitations of the preference signal and are taken up again in the discussion of results.
+    Sparse cells, especially those involving \textit{telling}, can produce large utility values from few observations, as PMI is known to be sensitive to rare occurrences. These properties are treated as limitations of the preference signal and are taken up again in the discussion of results.
 
+% === Preference Pair Construction =====
 \subsection{Preference Pair Construction}\label{subsec:preference_pair_construction}
  % Chosen\/rejected 선정, 점수 차이, 정규화, 동일 응답 제거 등 실제 pair 구성 규칙을 설명합니다.
  % 각 에러마다 위, 아래에서 페어를 구성했다는 설명 추가 
-    \paragraph{Within-Context Ranking and Pairing} % Fix typo: "Preferenca" → "Preference"
+    To pedagogically align LLMs with DPO (Section~\ref{subsec:dpo}), we construct pairwise training examples, each consisting of a dialogue context, a chosen tutor response, and a rejected tutor response generated from that same context. Candidate tutor responses are ranked with the scoring method of the previous section, which scores how well a response realizes pedagogical moves associated with the student error type \(e\) of the dialogue. Although the utilities \(\operatorname{PPMI}(\cdot, e)\) are estimated from all examples in the training split of the aligned dataset, each dialogue is associated with a single error type \(e\). Candidates generated from the same context therefore share the same utility function \(u(\cdot, e)\). In other words, scores are not compared across dialogues, because dialogues may have different error types and thus incomparable utilities. We therefore rank candidates only within each dialogue context, using dialogue contexts from the training split of the aligned dataset.
+
+    % === Within-Context Ranking and Pairing =====
+    \paragraph{Within-Context Ranking and Pairing}
+    Among 49,896 generated tutor responses from six generation models, 1,057 duplicate responses are removed, leaving 48,839 unique candidates. Preference pairs are constructed from these remaining candidates. For each dialogue context, candidate tutor responses from all generation models are pooled and ranked by the error-conditioned tutor-move score \(s(r,e)\).
+
+    Let \(n_i\) denote the number of remaining candidates for dialogue context \(i\), and let \(e_i\) be its student error type. After ranking, the responses satisfy
+    \[
+        s(r_{i,(1)}, e_i)
+        \geq s(r_{i,(2)}, e_i)
+        \geq \cdots
+        \geq s(r_{i,(n_i)}, e_i).
+    \]
+    The number of pairs constructed for the dialogue context is
+    \[
+        k_i
+        = \left\lfloor \frac{n_i}{2} \right\rfloor.
+    \]
+    For \(j = 1, \ldots, k_i\), the chosen and rejected responses are defined as
+    \[
+        r_{i,j}^{+} = r_{i,(j)},
+        \qquad
+        r_{i,j}^{-} = r_{i,(n_i-j+1)}.
+    \]
+    Thus, the highest-ranked candidate is paired with the lowest-ranked candidate, the second-highest with the second-lowest, and so on. Each candidate is used in at most one pair. When a dialogue context has an odd number of candidates, the middle-ranked candidate is omitted.
+
+    Each pair therefore shares the same math problem, student's initial incorrect solution, strategy, and intention. The two responses may come from different generation models or from the same model. Which model produced a response does not decide whether it is chosen or rejected.
+
+    After duplicate responses are removed, 243 dialogue contexts have an odd number of candidates. Omitting one middle-ranked response from each of these dialogue contexts yields
+    \[
+        \frac{48{,}839 - 243}{2}
+        = 24{,}298
+    \]
+    preference pairs.
+
+    We also remove pairs in which the chosen and rejected responses have the same text. We do not require that the chosen response has a higher score than the rejected response. Three pairs in the full pool have different texts but the same score. For these pairs, chosen and rejected only follow the ranking order, not a score difference. None of these tied pairs is included in the 10\%, 30\%, or 50\% DPO subsets selected later.
+
     \paragraph{Descriptive Statistics of the Preference Dataset }
     \paragraph{Limitations}
     % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
