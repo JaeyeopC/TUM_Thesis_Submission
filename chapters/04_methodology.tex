@@ -278,7 +278,7 @@ Following annotation transfer and filtering, 991 of the 1,002 StepVerify records
 \end{figure}
 
     \paragraph{Remaining MathDial Dataset after Annotation Transfer}
-    Of the 2,861 MathDial records, 999 unique records are selected as matching sources during annotation transfer. The remaining 1,862 records are not selected as matching sources and are held out as a residual set. Because these records contain human-authored tutor utterances but do not belong to the aligned dataset, they are reserved for supervised fine-tuning of the base LLM (Section~\ref{subsec:supervise_fine_tuning}). This separation keeps the SFT data disjoint from the records involved in constructing the aligned dataset.
+    Of the 2,861 MathDial records, 999 unique records are selected as matching sources during annotation transfer. Given the limited availability of suitable training data with human-authored tutor utterances, we retain the remaining 1,862 records as a training data for the supervised fine-tuning in Section~\ref{subsec:supervise_fine_tuning} instead of discarding them. This separation keeps the SFT data disjoint from the records used to construct the aligned dataset.
 
     
     \paragraph{Train and Test Split}
@@ -369,7 +369,7 @@ This section formulates tutor-move classification as a sequence-classification p
 
     % === Input Data and Classification-Specific Split =====
     \paragraph{Training Dataset}
-    To train and evaluate a classifier, the data are typically divided into training, validation, and test sets. The training set is used to learn the model parameters, the validation set to tune hyperparameters and select the best model, and the test set to evaluate the selected model’s performance on unseen data. 
+    To train and evaluate a classifier, the data are typically divided into training, validation, and test sets. The training set is used to learn the model parameters, the validation set to tune hyperparameters and select the best model, and the test set to evaluate the selected model's performance on unseen data. 
     
     The aligned dataset contains 1,982 labeled tutor utterances, of which only 63 are labeled as \textit{telling}. Restricting classification to the training split defined in Section~\ref{subsec:description_and_limitations} would shrink this sample further and would risk leaving the minority class too sparsely represented in each split. We therefore use labeled tutor utterances from all 991 records and adopt a classification-task-specific split in order to use every available data point. Because each record contains two tutor-move labels, this split is applied to labeled utterances rather than to records. The utterances are partitioned into training, validation, and test sets in a 60:20:20 ratio, stratified by tutor-move label. The final counts for each split vary depending on the input representation. Thus, they are reported at the end of this section.
 
@@ -857,7 +857,7 @@ In this section, we first describe how we generate candidate tutor responses fro
 % === Candidate Tutor Response Generation =====
 \subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
 % 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
-Preference data quality and selection can substantially affect DPO \parencite{pan2026matters,deng2026less}. In particular, \textcite{pan2026matters} show that the quality of chosen responses play a central role in DPO, while \textcite{deng2026less} propose a margin-maximization principle that prioritizes preference pairs with larger score margins. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool. A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores.
+Preference data quality and selection can substantially affect DPO \parencite{pan2025matters,deng2025less}. In particular, \textcite{pan2025matters} show that the quality of chosen responses plays a central role in DPO, while \textcite{deng2025less} propose a margin-maximization principle that prioritizes preference pairs with larger score margins. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool. A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores.
 
     % === Generation Models and Configurations =====
     \paragraph{Generation Models and Configurations}
@@ -879,7 +879,7 @@ Preference data quality and selection can substantially affect DPO \parencite{pa
     In Stage~1, \path{gpt-5.6-terra} is additionally given the reference solution and is prompted to select one strategy and one corresponding intention for each dialogue context in the training split of the aligned dataset. In Stage~2, the selected six LLMs from the previous section generate candidate tutor responses for each dialogue context conditioned on the chosen strategy and intention. The reference solutions are not used in this stage, because the models otherwise tend to mimic the reference solutions rather than the selected strategy. To keep the generated responses similar to the human-authored tutor responses in length, we limit the output to at most two sentences. The prompts we use are shown in Figure~\ref{fig:two_stage_strategy_intention_prompts}.  
 
 
-    \begin{figure}[!t]
+    \begin{figure}[H]
         \centering
         \captionsetup{skip=3pt,font=small}
         {\fontsize{8}{9.4}\selectfont\bfseries (a)~Stage~1: strategy-and-intention selection}\\[0.2em]
@@ -1060,7 +1060,7 @@ We treat the positive association between each pedagogical move and a given stud
             p_{\theta}(m \mid r)\,
             \operatorname{PPMI}(m,e).
     \]
-    Thus \(s(r,e)\) is large when the classifier posterior \(p_{\theta}(m \mid r)\) places probability mass on pedagogical moves whose utility (PPMI) given student error type \(e\) is high. Each score is the sum of product of the posterior probability of pedagogical move \(m\) and \(\operatorname{PPMI}(m,e)\). A pedagogical move therefore contributes little to the expected utility if it has either a small probability or a small (including zero) PPMI with \(e\).
+    Thus \(s(r,e)\) is large when the classifier posterior \(p_{\theta}(m \mid r)\) places probability mass on pedagogical moves whose utility (PPMI) given student error type \(e\) is high. Each score is the sum of product of the posterior probability of pedagogical move \(m\) and \(\operatorname{PPMI}(m,e)\). A pedagogical move therefore contributes little to the expected utility if it has either a small probability or a small PPMI with \(e\).
     % === Pointwise Mutual Information =====
     \paragraph{Limitations}
     Sparse cells, especially those involving \textit{telling}, can produce large utility values from few observations, as PMI is known to be sensitive to rare occurrences. These properties are treated as limitations of the preference signal and are taken up again in the discussion of results.
@@ -1073,19 +1073,14 @@ We treat the positive association between each pedagogical move and a given stud
 
     % === Within-Context Ranking and Pairing =====
     \paragraph{Within-Context Ranking and Pairing}
-    Among 49,896 generated tutor responses from six generation models, 1,057 duplicate responses are removed, leaving 48,839 unique candidates. Preference pairs are constructed from these remaining candidates. For each dialogue context, candidate tutor responses from all generation models are pooled and ranked by the error-conditioned tutor-move score \(s(r,e)\).
+    Among 49,896 generated tutor responses from six generation models using \rev{stage 2 prompt}, 1,057 duplicate responses are removed, leaving 48,839 unique candidates. Preference pairs are constructed from these remaining candidates from 693 dialogue contexts. For each dialogue context, candidate tutor responses from all generation models are pooled and ranked by the error-conditioned tutor-move score \(s(r,e)\).
 
-    Let \(n_i\) denote the number of remaining candidates for dialogue context \(i\), and let \(e_i\) be its student error type. After ranking, the responses satisfy
+    Let \(n_i\) denote the number of remaining candidates for dialogue context \(i\), let \(e_i\) be its student error type, and let \(k_i\) denote the number of preference pairs. After ranking, the responses satisfy
     \[
         s(r_{i,(1)}, e_i)
         \geq s(r_{i,(2)}, e_i)
         \geq \cdots
         \geq s(r_{i,(n_i)}, e_i).
-    \]
-    The number of pairs constructed for the dialogue context is
-    \[
-        k_i
-        = \left\lfloor \frac{n_i}{2} \right\rfloor.
     \]
     For \(j = 1, \ldots, k_i\), the chosen and rejected responses are defined as
     \[
@@ -1093,27 +1088,91 @@ We treat the positive association between each pedagogical move and a given stud
         \qquad
         r_{i,j}^{-} = r_{i,(n_i-j+1)}.
     \]
-    Thus, the highest-ranked candidate is paired with the lowest-ranked candidate, the second-highest with the second-lowest, and so on. Each candidate is used in at most one pair. When a dialogue context has an odd number of candidates, the middle-ranked candidate is omitted.
+    Thus, the highest-ranked candidate is paired with the lowest-ranked candidate, the second-highest with the second-lowest, and so on. For each dialogue context, this pairing therefore yields score margins \(s(r_{i,j}^{+}, e_i)-s(r_{i,j}^{-}, e_i)\) from the largest available down to the smallest. The construction is motivated by the margin-maximization principle of \textcite{deng2025less}, which prioritizes preference pairs with larger score margins. 
 
-    Each pair therefore shares the same math problem, student's initial incorrect solution, strategy, and intention. The two responses may come from different generation models or from the same model. Which model produced a response does not decide whether it is chosen or rejected.
+    Each pair therefore shares the same topic, math problem, student's initial incorrect solution, strategy, and intention. The two responses may come from different generation models or from the same model. 
 
-    After duplicate responses are removed, 243 dialogue contexts have an odd number of candidates. Omitting one middle-ranked response from each of these dialogue contexts yields
+    In this way, the number of pairs constructed for the dialogue context is defined as:
     \[
-        \frac{48{,}839 - 243}{2}
+        k_i
+        = \left\lfloor \frac{n_i}{2} \right\rfloor.
+    \]
+
+    When \(n_i\) is odd, the middle-ranked candidate is left unpaired and omitted. After duplicate removal, this occurs for 243 of the 693 dialogue contexts, so 243 candidates do not contribute any pairs. Summing \(k_i\) over all contexts therefore yields
+    \[
+        \sum_{i} k_i
+        = \frac{48{,}839 - 243}{2}
         = 24{,}298
     \]
     preference pairs.
-
-    We also remove pairs in which the chosen and rejected responses have the same text. We do not require that the chosen response has a higher score than the rejected response. Three pairs in the full pool have different texts but the same score. For these pairs, chosen and rejected only follow the ranking order, not a score difference. None of these tied pairs is included in the 10\%, 30\%, or 50\% DPO subsets selected later.
-
-    \paragraph{Descriptive Statistics of the Preference Dataset }
-    \paragraph{Limitations}
-    % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
-    % Synthetic Data의 한계 언급    
-
-% 정규화 목적: 오류 범주별 PPMI 가중치 크기가 달라 원점수 차이의 척도가 달라지는 문제를 조정.
+    
+    % We do not require that the chosen response has a higher score than the rejected response. Three pairs in the full pool have different texts but the same score. For these pairs, chosen and rejected only follow the ranking order, not a score difference. None of these tied pairs is included in the 10\%, 30\%, or 50\% DPO subsets selected later.
 
 
+    \paragraph{Descriptive Statistics of the Preference Pairs}
+    After removing duplicate responses generated by the generation models, each dialogue context retains between 60 and 72 candidate responses, which corresponds to between 30 and 36 preference pairs. All seven student error types from the training split are represented. Each context (e.g., each student error type) conctributes a similar number of pairs, thus the share of pairs closely follows that of the dialogue contexts. Table~\ref{tab:preference_dataset_by_error} reports the composition of the resulting dataset.
+
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+            \toprule
+            Student error type & Dialogues & Generated responses & Pairs \\
+            \midrule
+            Calculation error solvable by a calculator & 87 (12.6\%)  & 6,104 (12.5\%)  & 3,032 (12.5\%) \\
+            Extra or missing quantity                  & 167 (24.1\%) & 11,808 (24.2\%) & 5,874 (24.2\%) \\
+            Missing or incorrect factual knowledge     & 97 (14.0\%)  & 6,826 (14.0\%)  & 3,398 (14.0\%) \\
+            Misunderstanding of the question           & 199 (28.7\%) & 13,997 (28.7\%) & 6,966 (28.7\%) \\
+            None of the above                          & 60 (8.7\%)   & 4,236 (8.7\%)   & 2,106 (8.7\%) \\
+            Correct solution reached, but continued    & 49 (7.1\%)   & 3,451 (7.1\%)   & 1,718 (7.1\%) \\
+            Unit conversion error                      & 34 (4.9\%)   & 2,417 (4.9\%)   & 1,204 (5.0\%) \\
+            \midrule
+            \textbf{Total} & \textbf{693 (100.0\%)} & \textbf{48,839 (100.0\%)} & \textbf{24,298 (100.0\%)} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Composition of the preference dataset by student error type. Dialogues are the 693 training-split contexts. Generated responses are unique tutor responses after duplicate removal. Percentages are within-column shares.}
+        \label{tab:preference_dataset_by_error}
+    \end{table}
+
+
+    \paragraph{Context Distillation of Preference Pairs}
+    % Remaining MathDial Dataset after Annotation Transfer 파트에 데이터 부족으로 SFT는 별도의 데이터를 쓴다고 이미 언급함
+    The preference pairs constructed above are used as training data for DPO in Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}. The DPO model is initialized from an SFT model trained on the residual subset of MathDial that was not used to construct the aligned dataset. To examine whether DPO with these preference pairs improves pedagogical behavior, we generate tutor responses to the student's initial mistake from the SFT, DPO, and base models, using dialogue contexts from the test split of the aligned dataset. For a fair comparison, all three models are evaluated with the same generation prompt and the same dialogue context. This shared setting is constrained by the SFT training data: several fields used to construct the preference pairs are unavailable in MathDial, namely the lesson topic and the strategy--intention pair, as illustrated in Figures~\ref{fig:mathdial-stepverify-example} and~\ref{fig:two_stage_strategy_intention_prompts}. 
+    
+    \textcite{snell2022learning} introduce context distillation in which outputs generated with richer context information are used to fine-tune a model with reduced context information. \textcite{xie2024ask} adapt this idea to generate preference pairs using auxiliary hints to guide the generation of chosen and rejected responses while excluding those hints from the resulting training examples. The results from \textcite{xie2024ask} suggest that SFT and DPO can still improve the target behavior of the trained models with the reduced contexts, while retaining the preference pairs from the richer context. Following this rationale, we use the fields unavailable in MathDial only as auxiliary information during preference-pair generation and include only the fields that are available in MathDial in the final preference dataset: math problem and student's initial incorrect solutions. In this way, the SFT, DPO, and base models can be compared under the same MathDial context, while the constructed preference pairs are still expected to encode pedagogically sound responses to the student's mistake and the corresponding error type. 
+    
+    More formally, the chosen and rejected responses are generated from a shared context \(x_i\) together with additional information \(h_i\). The shared context \(x_i\) includes the math problem and the student's initial incorrect solution from MathDial, while the additional information \(h_i\) contains the lesson topic, strategy, and intention obtained from StepVerify and the Bridge framework:
+     \[
+        (x_i + h_i) \Longrightarrow \{r_{i,j}^{+}, r_{i,j}^{-}\}.
+     \]
+     The resulting preference dataset excludes \(h_i\) and therefore the resulting preference dataset consists of the triples
+     \[
+        (x_i, r_{i,j}^{+}, r_{i,j}^{-}),
+     \]
+     where \(r_{i,j}^{+}\) and \(r_{i,j}^{-}\) denote the generated chosen and rejected tutor responses respectively. As shown in Figure~\ref{fig:dpo_interface_prompt}, \(x_i\) retains only the math problem and the student's initial incorrect solution.
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        \begin{promptbox}
+            \textbf{System}\\
+            You are an experienced elementary mathematics tutor. Your role is not merely to correct the student's mistake. Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.\\
+            You will be given a problem from an elementary mathematics lesson. Your task is to guide the student's response to the problem.\\
+            Your response should be at most two sentences.
+
+            \textbf{User}\\
+            \#\#\# Problem:\\
+            \textbf{\{problem\}}\\
+            \#\#\# Student's response:\\
+            \textbf{\{student\}}
+        \end{promptbox}
+        \caption{Prompt template used as the context \(x_i\) of each preference pair. The placeholders are the math problem and the student's initial incorrect solution.}
+        \label{fig:dpo_interface_prompt}
+    \end{figure}
 
 
 
@@ -1138,7 +1197,7 @@ We treat the positive association between each pedagogical move and a given stud
     \paragraph{Training Configurations}
 
 \subsection{Direct Preference Optimization}\label{subsec:dpo}
-    \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명 
+    \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명, score margin 분포 설명해야함
     \paragraph{DPO Training Objective} % policy / reference model 
     \paragraph{Training Configuration} % parameter 어떤걸 썼고 등등.
 

@@ -88,3 +88,21 @@
 % DPO 데이터가 많을수록 성능 저하 
 %   -> Finding the Sweet Spot: Preference Data Construction for Scaling Preference Optimization
 %   -> 
+
+
+% DPO ( context에서 정보를 줄였을 떄.. )
+% 2. 가장 중요한 문제는 context를 줄여도 기존 선호가 유효한가입니다
+% DPO는 주어진 입력 \(x\)에서 chosen이 rejected보다 선호된다는 관계를 학습합니다. 따라서 입력을 바꾸면 기존 선호 관계가 그대로 성립하는지 확인해야 합니다. DPO 원논문
+
+
+% Preference Dataset Construction 
+    % The preference signal is derived from empirical co-occurrence rather than direct evidence of successful instruction. A move may be overrepresented for an error type because of characteristics of the source dialogues or teacher response practices, without being the most effective intervention for that error. The construction therefore operationalizes a descriptive relationship whose pedagogical implications require separate evaluation.
+    % The association estimates are also affected by the limited number of observations. Sparse cells, particularly those involving Telling, can produce large PPMI weights from few examples. Truncating negative PMI values further limits the information retained by the scoring function, since negative associations and values near independence can both receive zero weight. These properties constrain the interpretation of the resulting rankings.
+    % Classifier uncertainty provides a second source of error. The selected classifier is applied to synthetic responses that may differ in style and content from the annotated tutor utterances used during classifier development. Its predicted probabilities influence the scores even when the highest-probability label remains unchanged. Classification metrics alone do not establish that these probabilities are calibrated, and small probability differences can produce preference distinctions whose practical significance is uncertain.
+    % The candidate-generation procedure imposes additional constraints. All responses for a context share one model-selected strategy and intention, so the candidate pool explores alternative realizations of a fixed plan rather than the full range of possible interventions. The generated responses are not independently filtered for mathematical correctness or pedagogical appropriateness. A response can consequently receive a high association-based score while containing an incorrect explanation or an unsuitable intervention. The prompt’s length instruction also does not guarantee compliance in the generated outputs.
+    % Global text deduplication affects the retained candidate distribution. An identical response generated in more than one context is associated only with its first retained occurrence. This can alter both context coverage at the candidate level and the recorded contribution of individual generation models. Moreover, multiple preference pairs originate from the same context, so pair counts should not be interpreted as counts of independent student situations.
+    % Finally, the task-specific data splits do not provide complete separation across all components of the pipeline. Association estimation and candidate generation use only the 693-record training split. However, classifier development uses tutor utterances from the full aligned dataset under a separate classification split. The auxiliary classifier is therefore not developed exclusively from records in the downstream training partition. The record-level training and test splits also share 115 distinct problem strings. Evaluation consequently measures generalization to held-out records, while including some mathematics problems represented in the training split.
+    % These limitations motivate evaluating the aligned tutor models using pedagogical criteria beyond the preference-construction score
+
+    %     % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
+    % Synthetic Data의 한계 언급    
