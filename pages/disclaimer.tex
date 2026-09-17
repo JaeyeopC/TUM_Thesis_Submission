@@ -5,12 +5,15 @@
 \noindent
 \makeatletter
 \ifthenelse{\pdf@strcmp{\languagename}{english}=0}
-{I confirm that this \MakeLowercase{\getDoctype{}} is my own work and I have documented all sources and material used.}
-{Ich versichere, dass ich diese \getDoctype{} selbstständig verfasst und nur die angegebenen Quellen und Hilfsmittel verwendet habe.}
+{I confirm that this master's thesis in the MSc in Data Engineering and Analytics is my own work and that I have documented all sources and materials used.}
+{Ich versichere, dass ich diese Masterarbeit im Studiengang MSc in Data Engineering and Analytics selbstständig verfasst und nur die angegebenen Quellen und Hilfsmittel verwendet habe.}
 \makeatother
 
 \vspace{15mm}
 \noindent
-\getSubmissionLocation{}, \getSubmissionDate{} \hspace{50mm} \getAuthor{}
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{18mm}}X@{}}
+\rule{0.62\linewidth}{0.4pt} & \rule{0.62\linewidth}{0.4pt} \\[2pt]
+Location, Submission Date & Author
+\end{tabularx}
 
 \cleardoublepage{}
