@@ -1443,7 +1443,15 @@ This section defines the next-tutor-turn generation task, describes the allocati
     We evaluate the pedagogical quality of the base, SFT, and DPO models by comparing the next-turn tutor responses they generate on the held-out test split of the aligned dataset. An LLM judge annotates each response according to the eight-dimensional pedagogical taxonomy of \textcite{maurya2025unifying}, and we measure how often these annotations match the responses considered desirable under that taxonomy. The remainder of this subsection specifies the evaluation setup, the judge procedure, the taxonomy, and the resulting match-rate metric.
 
     \paragraph{Evaluation Setup} % test data 
+    We use the 298 examples in the test split of the aligned dataset for evaluation. For each example, the dialogue context consists of a math problem and the student's initial incorrect solution. We generate a next-turn tutor response from the base \path{Llama-3-8B-Instruct} model, the SFT model, and the DPO models trained at selection ratios \(\rho\in\{0.1,0.3,0.5\}\), using the shared prompt template with the same input schema for each dialogue context ( Figure~\ref{fig:dpo_interface_prompt} ). We limit each response to at most two sentences, as otherwise the models tend to produce excessively long explanations that deviate from the tutore responses the models are trained on. 
+    
+
     \paragraph{LLM-as-a-Judge-Based Evaluation}
+    % Motivation: reference-based / surface metrics are a poor fit for open-ended pedagogical quality; use LLM-as-a-Judge with Maurya et al.'s taxonomy, which is widely adopted in recent AI-tutoring evaluation.
+    % Conventional automatic metrics such as \(n\)-gram overlap (e.g., BLEU, ROUGE) or embedding-based similarity (e.g., BERTScore) reward surface resemblance to a reference response. In open-ended tutoring, however, many pedagogically valid next-turn responses may exist for the same student mistake, and lexical or semantic similarity to a single gold utterance does not indicate whether a tutor identifies the error, locates it, guides the student without revealing the answer, or otherwise exhibits desirable pedagogical behavior \parencite{maurya2025unifying,macina2025mathtutorbench}. We therefore evaluate generated tutor responses with an LLM-as-a-Judge protocol, in which a strong language model assigns annotations along explicit pedagogical dimensions rather than scoring string similarity to a reference.
+
+    % Among rubric-based LLM-as-a-Judge schemes for AI tutors, we adopt the eight-dimensional pedagogical taxonomy of \textcite{maurya2025unifying}, which consolidates learning-sciences criteria for mistake remediation and has been used as an evaluation backbone in subsequent tutoring work \parencite{petukhova2026towards,macina2025mathtutorbench}. Concretely, we prompt \path{gpt-4.1-mini} to annotate each generated response under this taxonomy; the dimension definitions, the judge prompt, and the aggregation into a match-rate metric are described next.
+
     \paragraph{Pedagogical Evaluation Taxonomy}
     \paragraph{Evaluation Metric: Desired Annotation Match Rate}
 
