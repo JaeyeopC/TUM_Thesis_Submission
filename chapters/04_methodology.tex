@@ -828,7 +828,7 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
 
 
     \paragraph{Downstream Input Representation}
-    The input representation of the classifier selected according to the criteria above is retained throughout the downstream pipeline. Candidate responses are formatted according to the selected representation before classifier inference. The same response unit is then used to construct the chosen and rejected responses in the preference dataset and the target outputs in the supervised fine-tuning and DPO datasets. As reported in \rev{Section~\ref{...}}, the selected classifier uses the \textit{Tutor-turn only} representation. Consequently, all downstream targets consist of a single tutor response.
+    The input representation of the classifier selected according to the criteria above is retained throughout the downstream pipeline. Candidate responses are formatted according to the selected representation before classifier inference. The same response unit is then used to construct the chosen and rejected responses in the preference dataset and the target outputs in the supervised fine-tuning and DPO datasets. As reported in \rev{Section~}, the selected classifier uses the \textit{Tutor-turn only} representation. Consequently, all downstream targets consist of a single tutor response.
 
     \rev{the commented paragraph below goes to the result section. check the editor again}
     % \paragraph{Final Classifier Selection}
@@ -874,7 +874,11 @@ In this section, we first describe how we generate candidate tutor responses fro
 % === Candidate Tutor Response Generation =====
 \subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
 % 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
-Preference data quality and selection can substantially affect DPO \parencite{pan2025matters,deng2025less}. In particular, \textcite{pan2025matters} show that the quality of chosen responses plays a central role in DPO, while \textcite{deng2025less} propose a margin-maximization principle that prioritizes preference pairs with larger score margins. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool. A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores.
+Preference data quality and selection can substantially affect the effectiveness of DPO. Prior work suggests that preference pairs with larger quality gaps can provide clearer learning signals, and that margin-based data selection can help mitigate the effects of noisy preferences \parencite{pattnaik2024enhancing,deng2025less}. However, the absolute quality of preferred responses remains important and can have a greater influence on DPO performance than the preference gap itself \parencite{pan2025matters}. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs to construct a pool of responses with varying quality.
+
+% Preference data quality and selection can substantially affect DPO \parencite{pan2025matters,deng2025less}. In particular, several prior studies showed that larger score margins may reduce the noise signals and increase the contrastive capabilities between preferred and rejected responses \parencite{pattnaik2024enhancing, pan2025matters, deng2025less}. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool of various quality. % A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores. 
+
+% \textcite{pan2025matters} show that the quality of chosen responses plays a central role in DPO, while \textcite{deng2025less} propose a margin-maximization principle that prioritizes preference pairs with larger reward margins, combining external reward and implicit DPO reward signals. 
 
     % === Generation Models and Configurations =====
     \paragraph{Generation Models and Configurations}
@@ -1042,8 +1046,31 @@ We treat the positive association between each pedagogical move and a given stud
         \operatorname{PPMI}(m,e)
         = \max\bigl(\operatorname{PMI}_{\epsilon}(m,e),\, 0\bigr).
     \]
-    PPMI can therefore always be defined and it ranges from \(0\) to \(+\infty\). These values are computed from the first-turn co-occurrence probabilities estimated on the training split of the aligned dataset.
-    
+    PPMI can therefore always be defined and it ranges from \(0\) to \(+\infty\). These values are computed from the first-turn co-occurrence probabilities estimated on the training split of the aligned dataset. Table~\ref{tab:first_turn_error_move_ppmi} shows the resulting PPMI values for each student error type and pedagogical move.
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+            \toprule
+            Student error type & Focus & Generic & Probing & Telling \\
+            \midrule
+            Calculation error solvable by a calculator & 0.899 & 0.000 & 0.000 & 0.000 \\
+            Extra or missing quantity                  & 0.000 & 0.050 & 0.000 & 0.468 \\
+            Missing or incorrect factual knowledge     & 0.282 & 0.000 & 0.474 & 1.667 \\
+            Misunderstanding of the question           & 0.000 & 0.075 & 0.000 & 0.000 \\
+            None of the above                          & 0.297 & 0.037 & 0.000 & 0.000 \\
+            Correct solution reached, but continued    & 0.267 & 0.000 & 0.237 & 0.000 \\
+            Unit conversion error                      & 0.000 & 0.057 & 0.179 & 1.179 \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Positive pointwise mutual information (PPMI) between student error types and first-turn pedagogical moves in the training split of the aligned dataset. Values are rounded to three decimal places for display only.}
+        \label{tab:first_turn_error_move_ppmi}
+    \end{table}
+
     % === Expected Utility =====
     \paragraph{Expected Utility}
     In expected utility theory, a utility function assigns to each possible outcome a real number that measures the extent to which that outcome is preferred, or preferable, to the alternatives \parencite{briggs2014normative}. Let \(\mathcal{O}\) denote the set of outcomes. Then,
@@ -1252,8 +1279,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
 
 
 \subsection{Direct Preference Optimization}\label{subsec:dpo}
-
-    DPO trains a model to favor preferred responses over rejected alternatives for the same context. Whereas SFT learns to imitate tutor responses, DPO compares preference pairs to refine the model's behavior according to the criteria reflected in those pairs, without requiring a separate reward model \parencite{rafailov2023direct}. In educational tutoring settings, a prior study showed that preference-optimized models adopted pedagogically sound strategies more often than SFT models \parencite{sonkar2024pedagogical}.
+    DPO trains a model to favor preferred responses over rejected alternatives for the same context. Whereas SFT learns to imitate tutor responses, DPO compares preference pairs to refine the model's behavior according to the criteria reflected in those pairs, without requiring a separate reward model \parencite{rafailov2023direct}. In educational tutoring settings, a prior study showed that preference-optimized models adopted pedagogically sound strategies more often than SFT models \parencite{sonkar2024pedagogical}. 
 
     We apply DPO to different subsets of the preference pairs constructed in Section~\ref{subsec:preference_pair_construction}, where the chosen and rejected responses are determined by the error-conditioned tutor-move scores. Both the trainable policy \(\pi_{\theta}\) and the reference policy \(\pi_{\mathrm{ref}}\) are initialized from the same SFT model from the previous section. Only the LoRA parameters for the policy model are updated, while its base-model weights and all reference-policy parameters remain frozen.
 
@@ -1280,12 +1306,142 @@ This section defines the next-tutor-turn generation task, describes the allocati
      
      % Accordingly, \textit{student-error-conditioned} refers to the relationship between student error types and pedagogical moves that is embedded during the preference pair construction, not an explicit error-type input. As shown in Figure~\ref{fig:dpo_interface_prompt}, SFT, DPO, and final evaluation therefore share a common input schema and prompt template consisting of a math problem and a student-response field, although the content of that field differs between SFT and the other stages.
 
-    \paragraph{Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명, score margin 분포 설명해야함
+     % === Score Margin-Based Preference Pair Selection =====
+    \paragraph{Score Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명, score margin 분포 설명해야함
+    % Margin 에 따라 성능이 달라질 수 있다..  -> https://aclanthology.org/2024.emnlp-main.496.pdf
+    Preference-pair selection involves a potential trade-off between the strength of the preference signal and the amount of training data. Prior work has shown that training on carefully selected subsets of preference pairs can outperform training on the full dataset \parencite{deng2025less, liu2024makes}.  \textcite{yu2024lions} find that training on a substantially larger set of randomly sampled preference pairs can outperform training on smaller, filtered subsets. These findings motivate examining whether the signal encoded by our student-error-conditioned scoring method translates into changes in the model's pedagogical behavior, and how these changes vary with margin-based preference-pair selection. 
     
-    \paragraph{DPO Training Objective and Reference} % policy / reference model 
-    \paragraph{Training Configuration} % parameter 어떤걸 썼고 등등.
+    The full preference dataset contains 24,298 pairs constructed from the 693 training dialogue contexts. We select pairs separately within each error category because the error-conditioned scores are derived from PPMI values (Table~\ref{tab:first_turn_error_move_ppmi}) and are bounded above by the maximum PPMI value for the corresponding error category; the scores have different scales determined by the maximum PPMI values for the corresponding category.
+    
+    For a pair \(j\) associated with error category \(e\), its score margin is defined as
+    \[
+        \Delta_{e,j}
+        = s(r_{e,j}^{+}, e)-s(r_{e,j}^{-}, e).
+    \]
+    This margin measures the separation between the chosen and rejected responses under the error-conditioned tutor-move scoring function. The term "margin" we use here refers to the score margin, and not the reward margin used in DPO.
+
+    We rank preference pairs in descending order of score margin separately within each student error category. For each selection ratio \(\rho\in\{0.1,0.3,0.5\}\), we retain the top $\lfloor\rho N_e\rfloor$ pairs in category \(e\) where \(N_e\) denotes the number of available preference pairs in that category. The resulting subsets contain 2,426, 7,286, and 12,149 preference pairs for the 10\%, 30\%, and 50\% for each selection ratio, respectively. Each subset is divided into training and validation partitions using an 80:20 split stratified by student error category with a random seed of 42. Applying the same selection ratio to each category also approximately preserves the original error-category proportions as shown in Table~\ref{tab:dpo_split}. The resulting pairs are then pooled across categories to form a dataset for a separate DPO model. 
+
+    A smaller selection ratio concentrates training on pairs with larger score margins within each error category, whereas a larger ratio retains more pairs, including those with smaller margins. Comparing the resulting DPO models therefore allows us to examine whether prioritizing greater separation under our scoring function is more beneficial than retaining more training examples. However, a larger margin does not necessarily indicate a more reliable pedagogical preference, since the underlying score is an association-based proxy derived from student error--tutor move co-occurrence. Moreover, because both the margin distribution and dataset size change with the selection ratio, this comparison evaluates their combined effect rather than isolating their individual contributions.
+
+    % \rev{limitations -> external margin & reward margin -> not correlated : Less is More --- here we are just looking at the external margin}
+
+
+    \begin{table}[!t]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.15}
+        \captionsetup{skip=4pt}
+
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr|rrr|rrr|r@{}}
+            \toprule
+            & \multicolumn{3}{c|}{\textbf{10\%}}
+            & \multicolumn{3}{c|}{\textbf{30\%}}
+            & \multicolumn{3}{c|}{\textbf{50\%}}
+            & \textbf{Test} \\
+            \cmidrule(lr){2-4}
+            \cmidrule(lr){5-7}
+            \cmidrule(lr){8-10}
+            \cmidrule(l){11-11}
+
+            Student error type
+            & All & Train & Val.
+            & All & Train & Val.
+            & All & Train & Val.
+            & -- \\
+            \midrule
+
+            Misunderstanding of the question
+            & 696 & 557 & 139
+            & 2,089 & 1,671 & 418
+            & 3,483 & 2,786 & 697
+            & 85 \\
+
+            Extra or missing quantity
+            & 587 & 469 & 118
+            & 1,762 & 1,409 & 353
+            & 2,937 & 2,350 & 587
+            & 71 \\
+
+            Missing or incorrect factual knowledge
+            & 339 & 271 & 68
+            & 1,019 & 815 & 204
+            & 1,699 & 1,359 & 340
+            & 42 \\
+
+            Calculation error solvable by a calculator
+            & 303 & 242 & 61
+            & 909 & 727 & 182
+            & 1,516 & 1,213 & 303
+            & 38 \\
+
+            None of the above
+            & 210 & 168 & 42
+            & 631 & 505 & 126
+            & 1,053 & 842 & 211
+            & 26 \\
+
+            Correct solution reached, but continued
+            & 171 & 137 & 34
+            & 515 & 412 & 103
+            & 859 & 687 & 172
+            & 21 \\
+
+            Unit conversion error
+            & 120 & 96 & 24
+            & 361 & 289 & 72
+            & 602 & 482 & 120
+            & 15 \\
+
+            \midrule
+            \textbf{Total}
+            & \textbf{2,426} & \textbf{1,940} & \textbf{486}
+            & \textbf{7,286} & \textbf{5,828} & \textbf{1,458}
+            & \textbf{12,149} & \textbf{9,719} & \textbf{2,430}
+            & \textbf{298} \\
+
+            Mean normalized score difference
+            & 0.3880 & 0.3864 & 0.3944
+            & 0.2247 & 0.2244 & 0.2257
+            & 0.1582 & 0.1595 & 0.1531
+            & -- \\
+
+            \bottomrule
+        \end{tabularx}
+
+        \caption{Student error-type counts by preference-pair selection ratio for the training, validation, and test sets. \textit{All} is the selected subset before the stratified 80:20 training--validation split; \textit{Val.} is the validation set. The test set is shared across selection ratios. The mean normalized score difference is the mean of \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\) within each split, where \(m\) is a pedagogical tutor move and \(e\) is the student error type of pair \(j\), using the PPMI values in Table~\ref{tab:first_turn_error_move_ppmi}.}
+        \label{tab:dpo_split}
+    \end{table}
+
+    % === DPO Training Objective and Configurations =====   
+    \paragraph{DPO Training Objective and Configurations} % policy / reference model 
+    We use DPO to further align the SFT model with preferred responses selected according to the empirical association between student error types and pedagogical tutor moves. 
+
+    Each training example consists of a dialogue context \(x_i\) with a shared input schema, a chosen tutor response \(r_i^{+}\), and a rejected tutor response \(r_i^{-}\). The trainable policy model \(\pi_{\theta}\) is initialized from the trained SFT LoRA adapter, so that preference optimization starts from a model that already learned tutor-like behaviors. The reference policy model \(\pi_{\mathrm{ref}}\) is a frozen copy of the same SFT adapter. In this way, \(\pi_{\mathrm{ref}}\) regularizes the update so that \(\pi_{\theta}\) does not drift arbitrarily far from the SFT response distribution while learning the preference signal. The standard DPO objective is
+    \[
+        \mathcal{L}_{\mathrm{DPO}}(\theta)
+        =
+        -\mathbb{E}_{(x_i,r_i^{+},r_i^{-})\sim\mathcal{D}_{\rho}}
+        \left[
+            \log\sigma\!\left(
+                \beta
+                \left[
+                    \log\frac{\pi_{\theta}(r_i^{+}\mid x_i)}{\pi_{\mathrm{ref}}(r_i^{+}\mid x_i)}
+                    -
+                    \log\frac{\pi_{\theta}(r_i^{-}\mid x_i)}{\pi_{\mathrm{ref}}(r_i^{-}\mid x_i)}
+                \right]
+            \right)
+        \right],
+    \]
+    where \(\mathcal{D}_{\rho}\) is the DPO training set for selection ratio \(\rho\), formed from the stratified training partition of the preference triples retained after ranking pairs by score margin within each student error category and keeping the top \(\lfloor\rho N_e\rfloor\) pairs in category \(e\); \(\sigma\) is the logistic sigmoid function; and \(\beta\) is a scaling factor that controls how strongly \(\pi_{\theta}\) is constrained toward \(\pi_{\mathrm{ref}}\): larger \(\beta\) keeps \(\pi_{\theta}\) closer to \(\pi_{\mathrm{ref}}\), whereas smaller \(\beta\) allows greater deviation to better match the preference data.
+
+    We train each DPO model in the same Google Colab environmnet as SFT. Training is conducted for three epochs using the AdamW optimizer with a learning rate of \(5\times 10^{-6}\) and a cosine learning-rate schedule. We use a per-device training batch size of 16, a per-device evaluation batch size of 16, and a maximum sequence length of 1024 tokens. We set $\beta$=0.1.
+
 
 \subsection{Automated Pedagogical Evaluation}\label{subsec:automated_pedagogical_evaluation}
+    We evaluate the pedagogical quality of the base, SFT, and DPO models by comparing the next-turn tutor responses they generate on the held-out test split of the aligned dataset. An LLM judge annotates each response according to the eight-dimensional pedagogical taxonomy of \textcite{maurya2025unifying}, and we measure how often these annotations match the responses considered desirable under that taxonomy. The remainder of this subsection specifies the evaluation setup, the judge procedure, the taxonomy, and the resulting match-rate metric.
+
     \paragraph{Evaluation Setup} % test data 
     \paragraph{LLM-as-a-Judge-Based Evaluation}
     \paragraph{Pedagogical Evaluation Taxonomy}
