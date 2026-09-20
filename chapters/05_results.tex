@@ -1,21 +1,283 @@
 % !TeX root = ../main.tex
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
-\chapter{Results}\label{Results}
+\chapter{Results}\label{chapter:results}
+
+This chapter presents the empirical results of the three stages of the proposed pipeline. (1) We compare the tutor-move classifiers across encoder initialization, input representation, and training objective, and identify the classifier used to score generated tutor responses. (2) We examine whether the observed associations between student error types and tutor moves are reflected in the constructed preference pairs, thereby addressing Research Question~1. (3) We compare the pedagogical behavior of the base, supervised-fine-tuned, and preference-optimized models. These comparisons address Research Questions~2 and~3 by examining both overall changes and variation across student error categories. 
+
 % Use with pdfLaTeX and Biber.
 
-\section{Tutor-Turn Pedagogy Classificaion Results}\label{sec:tutor_turn_classification_results}
-\subsection{Classification Task Specific Split}
-\subsection{Performance Comparison}
-    \paragraph{Comparison by Training Objectives}
-    \paragraph{Preformance with and without Domain-Adaptive Pretraining}
-\subsection{Common Confusion Patterns across Classifiers}
+% =========================================================
+% 5.1. Tutor-Move Classification Results
+% =========================================================
+\section{Tutor-Move Classification Results}\label{sec:tutor_turn_classification_results}
+This section reports the results of the 18-configuration classifier grid defined in
+Section~\ref{subsec:evaluation_and_model_selection} and identifies the classifier used
+to estimate the tutor-move posteriors \(p_{\theta}(m\mid r)\) for the error-conditioned
+scoring method described in Section~\ref{subsec:error_conditioned_preference_scoring}. All values
+are computed on the held-out classification test sets reported in
+Table~\ref{tab:classifier_split_by_move}. Because the downstream pipeline operates on
+the complete posterior distribution rather than only the \(\arg\max\) label, we report
+threshold-dependent
+(macro-F1) and threshold-agnostic (macro one-vs-rest ROC-AUC) measures side by side
+throughout. The Matthews correlation coefficient is listed in
+Table~\ref{tab:classifier_results} for completeness, but it is discussed only for the
+selected classifier and is not used to compare configurations.
+
+% =========================================================
+% 5.1.1 — the comparison across all 18 configurations
+% =========================================================
+\subsection{Comparison of Model Configurations}\label{subsec:overall_perf_cls}
+The grid varies three factors: the encoder, the input representation, and the training
+objective. The four paragraphs below take them in that order, beginning with the overall
+picture.
+
+    %==== 5.1.1 Comparison of Model Configurations ==============================
+    \paragraph{Overall Performance}
+    Table~\ref{tab:classifier_results} reports the 18 configurations. Three patterns are visible.
+
+    First, the input representation separates the configurations far more strongly than eithe the encoder or the training objective settings. Every tutor-turn-only configuration reaches a macro-F1 between 0.61 and 0.64, whereas no configuration built on serialized dialogue context exceeds a macro-F1 score of 0.48. The same pattern appears in macro one-vs-rest ROC-AUC: the six tutor-turn-only configurations range from 0.80 to 0.86, whereas the twelve configurations using the preceding-1 and preceding-2 representations range from 0.70 to 0.76.
+     
+    Second, the AUC-maximization objective performed best on average. After averaging performance across all input representations and encoders within each training objective and rounding the resulting values to three decimal places,
+    AUC maximization achieved the highest mean macro-F1 (0.490, against 0.460 for focal
+    loss and 0.448 for weighted cross-entropy) and the highest mean macro one-vs-rest ROC-AUC
+    (0.782, against 0.775 for focal loss and 0.760 for weighted cross-entropy). 
+    However, this aggregate advantage was not consistent across configurations. With RoBERTa-base and preceding-2 representation, weighted cross-entropy objective achieved the highest one-vs-rest ROC-AUC (0.76, against 0.75 for both AUC maximization and focal loss). With domain-adapted RoBERTa and preceding-1 representation, focal loss performed best on both macro-F1 (0.41) and macro one-vs-rest ROC-AUC (0.73), whereas for tutor-turn-only representation, AUC maximization tied for the highest macro one-vs-rest ROC-AUC (0.86) but had a slightly lower macro-F1 (0.61 against 0.62 for weighted cross-entropy and focal loss).
+
+    \begin{table}[!t]
+        \centering
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}lllrrr@{}}
+            \toprule
+            \mbox{Encoder} & \mbox{Input representation} & \mbox{Objective} & \mbox{Macro-F1} & \mbox{Macro-AUC} & \mbox{MCC} \\
+            \midrule
+            \multirow{3}{*}{\mbox{RoBERTa-base}}
+                & \mbox{Preceding-2}         & \mbox{Weighted Cross-Entropy}              & 0.34 & \textit{0.76} & 0.22 \\
+                &                          & \mbox{AUC maximization} & 0.40 & 0.75 & 0.32 \\
+                &                          & \mbox{Focal loss}       & 0.37 & 0.75 & 0.24 \\
+            \cmidrule(lr){2-6}
+            \multirow{3}{*}{} % Empty first column for merged row above
+                & \mbox{Preceding-1}       & \mbox{Weighted Cross-Entropy}              & 0.45 & 0.75 & 0.28 \\
+                &                          & \mbox{AUC maximization} & 0.48 & 0.76 & 0.34 \\
+                &                          & \mbox{Focal loss}       & 0.38 & 0.74 & 0.26 \\
+            \cmidrule(lr){2-6}
+            \multirow{3}{*}{}
+                & \mbox{Tutor turn only}   & \mbox{Weighted Cross-Entropy}              & \underline{0.61} & \underline{0.83} & \underline{0.58} \\
+                &                          & \mbox{\underline{\textbf{AUC maximization}}} & \underline{\textbf{0.64}} & \underline{\textbf{0.86}} & \underline{\textbf{0.62}} \\
+                &                          & \mbox{\underline{Focal loss}}       & \underline{0.61} & \underline{0.85} & \underline{0.58} \\
+            \midrule
+            \multirow{3}{*}{\mbox{Domain-adapted RoBERTa}}
+                & \mbox{Preceding-2}         & \mbox{Weighted Cross-Entropy}              & 0.37 & 0.72 & 0.19 \\
+                &                          & \mbox{AUC maximization} & 0.41 & 0.75 & 0.30 \\
+                &                          & \mbox{Focal loss}       & 0.37 & 0.72 & 0.24 \\
+            \cmidrule(lr){2-6}
+            \multirow{3}{*}{} % Empty first column for merged row above
+                & \mbox{Preceding-1}       & \mbox{Weighted Cross-Entropy}              & 0.30 & 0.70 & 0.18 \\
+                &                          & \mbox{AUC maximization} & 0.40 & 0.71 & 0.27 \\
+                &                          & \mbox{Focal loss}       & \textit{0.41} & \textit{0.73} & 0.23 \\
+            \cmidrule(lr){2-6}
+            \multirow{3}{*}{}
+                & \mbox{Tutor turn only} & \mbox{\underline{Weighted Cross-Entropy}} & \underline{\textit{0.62}} & \underline{0.80} & \underline{0.59} \\
+                &                          & \mbox{\underline{AUC maximization}} & \underline{0.61} & \underline{\textit{0.86}} & \underline{0.59} \\
+                &                          & \mbox{\underline{Focal loss}} & \underline{\textit{0.62}} & \underline{\textit{0.86}} & \underline{0.60} \\
+            \bottomrule
+        \end{tabular}%
+        }
+        \caption{Tutor-move classification results for the 18 configurations on the held-out
+        test sets. Macro-AUC denotes one-vs-rest ROC-AUC. The selected final classifier is highlighted in bold. Tutor-turn-only representations consistently outperform both preceding-1 and preceding-2 representations. Values that deviate from the aggregate performance trend are italicized.}
+        \label{tab:classifier_results}
+    \end{table}
+     
+    Third, domain-adaptive pretraining did not produce a consistent gain. For each of the
+    nine input-representation--training-objective combinations, the domain-adapted
+    RoBERTa is compared with RoBERTa-base under the same combination. Macro-F1 increased
+    under the domain-adapted encoder in five of the nine pairs, decreased in three and was
+    unchanged in one, whereas macro-AUC decreased in six and increased in only one. The
+    highest macro-F1 over all 18 configurations is obtained with the original encoder
+    (0.64 against 0.62), while both encoders reach the same best macro-AUC (0.86).
+    
+    The two primary metrics largely agree on their rankings. Across the 18 configurations, the macro-F1 and one-vs-rest ROC-AUC rankings have a Spearman rank correlation of $r_s=0.79$. The most pronounced discrepancy is observed for RoBERTa-base with the preceding-2 representation and the weighted cross-entropy objective, which ranks 17th of 18 on macro-F1 (0.34) but 7th on macro one-vs-rest ROC-AUC (0.76). 
+    % findings : this is consistent with \textcite{lin2023robust}
+
+
+
+
+    \begin{figure}[b!]
+        \centering
+        \includegraphics[width=0.9\textwidth]{figures/fig_5_2_perclass.pdf}
+        \caption{Per-class F1 (top row) and per-class one-vs-rest ROC-AUC (bottom row) by
+        input representation, for both encoders. Bars show the mean over the three training
+        objectives and whiskers the minimum and maximum across them. \(n\) gives the number of
+        test examples in the Preceding-1/-2 and the tutor-turn-only split respectively.}
+        \label{fig:cls_perclass}
+    \end{figure}
+
+    %==== Effect of Input Representation ==================================
+    \paragraph{Effect of the Input Representation}
+     Across both encoders and all training objectives, the tutor-turn-only representation consistently achieved the highest macro-F1 and macro one-vs-rest ROC-AUC. Adding dialogue context therefore did not improve the tutor-move classifier performance. 
+    
+    % findings: This is consistent with reports that additional dialogue context does not necessarily help utterance-level classification and that its usefulness depends on the task and the dataset \parencite{ganesh2021would, suresh2022fine, ikram2025exploring}.
+
+
+    The per-class decomposition in Figure~\ref{fig:cls_perclass} shows that the gap is carried by two classes.
+    Most of the macro-F1 improvement comes from \textit{Generic}, whose F1 rises from 0.22 under Preceding-2 and 0.33 under Preceding-1 to 0.92 under tutor-turn only. This improvement is accompanied by a substantial difference in the test support, with 15 \textit{Generic} examples in the preceding-1/-2 representation and 164 examples under the tutor-turn only representation. \textit{Telling} accounts for most of the remaining improvement in macro-F1 under the tutor-turn only representation. \textit{Focus} and \textit{Probing} contribute substantially less to the improvement in macro-F1, although both achieve higher one-vs-rest ROC-AUC under tutor-turn only.
+
+    \textit{Generic} improves on both metrics, whereas \textit{Telling} improves only on F1. The per-class ROC-AUC of \textit{Telling} stays between 0.76 and 0.84 across all six combinations with no consistent direction, suggesting that for the minority move the tutor-turn-only representation shifts where the decision boundary falls rather than improving how well the class \textit{Telling} is separated from other classes. Its F1 is in any case computed on 9--13 test examples and is accordingly unstable. 
+
+
+
+    \begin{figure}[b!]
+        \centering
+        \includegraphics[width=0.75\textwidth]{figures/fig_5_3_generic_effect.pdf}
+        \caption{Macro-F1 (top row) and macro one-vs-rest ROC-AUC (bottom row), each computed
+        over all four tutor moves and over the three substantive moves only (\textit{Focus},
+        \textit{Probing}, \textit{Telling}), for both encoders. Excluding \textit{Generic}
+        reduces the absolute differences but preserves the ordering of the input representations
+        under either encoder and either metric. Each bar is the mean over the three training
+        objectives.}
+        \label{fig:cls_generic}
+    \end{figure} 
+    %==== Composition of the \textit{Generic} Class ==============
+    \paragraph{Contribution of the \textit{Generic} Class}
+    The large \textit{Generic} gap is partly a property of the data rather than of the model.
+    As reported in Section~\ref{subsec:preprocessing_data_and_input_rep}, the tutor-turn-only
+    representation uses both tutor turns of each dialogue, whereas Preceding-1 and
+    Preceding-2 representations use only the last tutor turn. Accordingly, \textit{Generic} accounts for 820 of 1,982 examples in the former and for only 72 of 991 in the latter. Each dialogue in the aligned dataset comprises three turns, beginning with a tutor's response to the initial incorrect solution. Many of these initial tutor utterances are formulaic and repetitive dialogue openers. The two settings therefore differ both in the number of examples and in their tutor move composition.
+
+    % .\footnote{In the tutor-turn-only data, \textit{Generic} utterances have a median
+    % length of 9 whitespace-separated tokens against 16--19 for the other moves, and 87\% of
+    % them contain an opening formula such as ``walk me through your solution''; the single most
+    % frequent utterance occurs 64 times.}
+
+    To check that the improvement in macro-F1 and one-vs-rest ROC-AUC is not an artefact of this class, Figure~\ref{fig:cls_generic} recomputes both primary metrics excluding \textit{Generic}. Under the tutor-turn only representation, macro-F1 falls from 0.62 to 0.52 on the RoBERTa-base encoder and from 0.62 to 0.52 on the domain-adapted variant, but the ordering of the three representations is unchanged for both encoders. 
+   
+    
+    On macro one-vs-rest ROC-AUC removing \textit{Generic} examples changes very little. Tutor-turn only representaion falls from 0.85 to 0.82 on the RoBERTa-base model and from 0.84 to 0.80 on the domain-adapted variant, while the 1-/2-preceding representations are essentially unchanged (0.75 to 0.75 and 0.75 to 0.74). Removing \textit{Generic} therefore costs macro-F1 considerably more than it costs macro-AUC.
+
+
+    \begin{figure}[!b]
+        \centering
+        \includegraphics[width=0.75\textwidth]{figures/fig_5_7_minority_objective.pdf}
+        \caption{F1 (top) and one-vs-rest ROC-AUC (bottom) for the minority move \textit{Telling} across all 18 classifier configurations. AUC maximization achieves higher \textit{Telling} F1 than weighted cross-entropy in five of the six combinations of two encoders and three input representations. One-vs-rest ROC-AUC remains between 0.70 and 0.86 across all 18 configurations.}
+        \label{fig:cls_minority}
+    \end{figure}
+
+
+    %=============================================
+    \paragraph{Effect of the Training Objective on the Minority Move}
+    The most consistent effect of the training objective is on the minority move. Figure~\ref{fig:cls_minority} shows F1 and one-vs-rest ROC-AUC for \textit{Telling}, the rarest move (28 training examples under Preceding-1/-2 and 37 under tutor-turn only), for all 18 classifiers.
+
+  
+
+    Using weighted cross-entropy as the baseline objective
+    (Section~\ref{subsec:classifier_training_procedure}), we compared the objectives
+    within each of the six combinations of two encoders and three input
+    representations. AUC maximization achieved higher \textit{Telling} F1 than
+    the weighted cross-entropy in five combinations. Focal loss showed a less consistent pattern, with higher F1 in three combinations than the weighted cross-entropy. The AUC-maximization results are consistent with the expectation from \textcite{lin2023robust} who reported that AUC maximization outperformed (weighted-)  cross-entropy in educational dialogue-act classification under low-resource and imbalanced conditions.
+    
+    Although \textit{Telling} F1 ranges from 0.00 to 0.40 and is zero in five
+    configurations, its one-vs-rest ROC-AUC remains between 0.70 and 0.86. This
+    indicates that the classifiers retain a ranking signal for \textit{Telling}
+    even when it is not selected by the multiclass \(\arg\max\) rule. This
+    distinction is important in the downstream task because the expected-utility score in
+    Section~\ref{subsec:error_conditioned_preference_scoring} uses
+    \(p_{\theta}(m \mid r)\), rather than the predicted hard label.
+
+
+
+    
+    % %==== Effect of Domain-Adaptive Pretraining =============================
+    % \paragraph{Effect of Domain-Adaptive Pretraining}
+    % Domain-adaptive pretraining did not produce a consistent gain. Across the nine
+    % input-representation--training-objective combinations, macro-F1 increased under
+    % the domain-adapted encoder in five cases, decreased in three and was unchanged
+    % in one, whereas macro-AUC decreased in six and increased in only one. The
+    % highest macro-F1 over all 18 configurations is also obtained with the original
+    % encoder (0.64 against 0.62), while the two encoders reach the same best
+    % macro-AUC (0.86). The final classifier therefore uses the original RoBERTa-base
+    % encoder.
+
+
+% =========================================================
+% 5.1.2 — the classifier that goes into the pipeline
+% =========================================================
+\subsection{The Selected Classifier}\label{subsec:selected_classifier}
+    The highest overall performance was obtained by the RoBERTa-base encoder with the tutor-turn-only representation and the AUC-maximization objective, which reached a macro-F1 of 0.64 and a macro one-vs-rest ROC-AUC of 0.86 (Figure~\ref{fig:cls_f1_vs_auc}). We therefore select the RoBERTa-base, tutor-turn-only, AUC-maximization classifier to assign tutor-move posteriors to the generated candidate responses, which also fixes the single tutor utterance as the unit of all downstream targets.
+    
+    \begin{figure}[!b]
+        \centering
+        \includegraphics[width=0.66\textwidth]{figures/fig_5_5_f1_vs_auc.pdf}
+        \caption{Macro-F1 against macro one-vs-rest ROC-AUC for all 18 configurations. The selected classifie (filled circle, AUC maximization) is the maximum on both macro-F1 and one-vs-rest ROC-AUC.}
+        \label{fig:cls_f1_vs_auc}
+    \end{figure}
+ 
+    \paragraph{Per-Class Performance}
+    Figure~\ref{fig:cls_selected} characterises the selected classifier. The multiclass Matthews correlation coefficient (MCC) is 0.62, indicating a substantial positive association between predictions and ground-truth tutor move labels. This suggests that the observed classification performance is not merely a consequence of the imbalanced class distribution.
+
+    Per-class one-vs-rest ROC-AUC ranged from 0.81 to 0.95, with values of 0.81 for \textit{Focus}, 0.95 for \textit{Generic}, 0.87 for \textit{Probing}, and 0.83 for \textit{Telling}. These results suggest reasonable one-vs-rest ranking performance across all four tutor moves, including the minority class. Per-class F1 ranged from 0.40 to 0.93: \textit{Generic} achieved the highest F1 (0.93), followed by \textit{Focus} (0.63), \textit{Probing} (0.61), and \textit{Telling} (0.40). Despite a one-vs-rest ROC-AUC of 0.83, \textit{Telling} had the lowest F1, indicating that its discrimination performance in the one-vs-rest evaluation did not translate into comparably strong multiclass predictions.
+    
+    \begin{figure}[!b]
+        \centering
+        \includegraphics[width=\textwidth]{figures/fig_5_6_selected_model.pdf}
+        \caption{Selected classifier (RoBERTa-base, tutor-turn only, AUC maximization).
+        Left: per-class precision, recall, F1, and one-vs-rest ROC-AUC on the test set.
+        Right: the confusion matrix (count and row percentage)}
+        \label{fig:cls_selected}
+    \end{figure}
+    
+    \paragraph{Confusion Patterns}
+    The right-hand panel of Figure~\ref{fig:cls_selected} shows the confusion matrix.
+    The most prominent confusion occurs between \textit{Probing} and \textit{Focus}.
+    Of the 113 \textit{Probing} utterances, 46 (41\%) are classified as \textit{Focus}, whereas 19 of the 107 \textit{Focus} utterances (18\%) are classified as \textit{Probing}.
+    This confusion pattern is consistent with the reported confusion in MathDial by \textcite{macina2023mathdial}. By contrast, 148 of 164 \textit{Generic} utterances (90\%) are classified correctly, with relatively few instances assigned to other moves.
+    For \textit{Telling}, six of the 13 utterances (46\%) are classified correctly, while five are assigned to \textit{Focus} and two to \textit{Probing}.
+    
+    
+
+
+% \paragraph{Limitations}
+% Three limitations qualify the comparisons above. First, every configuration was trained
+% once with a fixed seed of 42, so no estimate of run-to-run variance is available; the
+% differences between objectives within a representation (at most 0.03 macro-F1 for
+% tutor-turn only) are small enough that they should not be interpreted as reliably ordered.
+% Second, the comparison across input representations is a comparison between complete
+% experimental configurations rather than a controlled estimate of the effect of removing
+% dialogue context, because the tutor-turn-only setting also has twice as many labelled
+% examples and a different label composition; the robustness check in
+% Figure~\ref{fig:cls_generic} addresses the second of these but not the first. Third,
+% \textit{Telling} is evaluated on 9 or 13 test examples depending on the representation, so
+% a single example changes its F1 by several points and the per-class values for this move
+% should be read as indicative only. This sensitivity is visible in the results themselves:
+% \textit{Telling} F1 ranges from 0.00 to 0.40 across configurations while its ROC-AUC stays
+% between 0.70 and 0.86, so the discrete metric for this move is dominated by where the
+% decision boundary happens to fall rather than by how well the move is scored.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Preference Dataset and Error-Conditioned Pedagogical Signals }
+    \subsection{Observed Error-Pedagogy Associations}
+    % PPMI 크기와 해당 관측 빈도를 함께 제시한다. 현재 전체 연관성 검정의 Monte Carlo p≈.100이므로 high PPMI를 통계적으로 유의한 association 또는 최적 교육전략의 증거와 혼동하지 않는다. 각 범주에서 최대인 PPMI가 모든 범주에서 절대적으로 큰 PPMI라는 뜻도 아니다.
+    \subsection{Reflection of Error-Associated Pedagogy in Chosen Responses}
+
+\section{Pedagogical Evaluation of SFT and DPO models}
+    \subsection{Overall Comparison}
+    \subsection{Comparision by Student Error Types}
+
+
+
+% === Effect of Input Representation =====
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Error-Conditioned Pedagogical Signals in the Constructed Preference Dataset}
 
 
 \subsection{Observed Error-Pedagogy Associations in the Source Dataset}  
-    \paragraph{Co-occurence and PPMI Patterns}
+    \paragraph{Co-occurrence and PPMI Patterns}
     \paragraph{Strength and Support of the Associations}
 
 \subsection{Examining Error-Pedagogy Association in Chosen Responses}

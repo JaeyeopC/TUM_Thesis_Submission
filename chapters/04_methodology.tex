@@ -764,8 +764,8 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
     The experimental grid comprises 18 classifiers: two encoder models (RoBERTa-base and its domain-adapted variant), three input representations (Tutor-turn only, Preceding-1, and Preceding-2), and three learning objectives (weighted cross-entropy, focal loss, and AUC maximization). This section describes the final model selection criteria and how the final classifier is used as an interface in the error-conditioned preference scoring method in Section~\ref{subsec:error_conditioned_preference_scoring}.
 
     % === Model Selection Criteria =====
-    \paragraph{Model Selection Criteria}
-    \textcite{nguyen2023auc,lin2023robust} show that optimizing models with an AUC-maximization objective may improve F1 in low-resource and class-imbalance settings, and may increase recall without compromising precision. We therefore use macro-F1 and macro one-vs-rest ROC-AUC as our primary evaluation metrics. Macro-F1 serves as a criterion for comparing the correctness of discrete tutor-move predictions, while macro one-vs-rest ROC-AUC provides a threshold-agnostic measure of class separability. We additionally report the multiclass Matthews correlation coefficient (MCC) as an auxiliary measure of overall agreement between predicted and ground-truth tutor-move labels.
+    \paragraph{valuation Metrics and Comparative Analysis}
+    \textcite{nguyen2023auc,lin2023robust} show that optimizing models with an AUC-maximization objective may improve F1 in low-resource and class-imbalance settings, and may increase recall without compromising precision. We therefore use macro-F1 and macro one-vs-rest ROC-AUC as our primary evaluation metrics. Macro-F1 serves as a criterion for comparing the correctness of discrete tutor-move predictions, while macro one-vs-rest ROC-AUC provides a threshold-agnostic measure of class separability. We additionally report the multiclass Matthews correlation coefficient (MCC) as an auxiliary measure of overall agreement between predicted and ground-truth tutor-move labels. 
 
     \begin{itemize}
         \setlength{\itemsep}{0.9em}
@@ -824,14 +824,23 @@ The error-conditioned scoring method described later in Section~\ref{subsec:erro
                 }
             },
         \]
-        where \(N\) is the number of evaluated examples, and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are defined as for macro-F1. Equivalently, multiclass MCC can be written as the correlation between the true and predicted labels \parencite{jurman2012comparison}.
+        where \(N\) is the number of evaluated examples, and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are defined as for macro-F1. For each class \(m\), true-negative counts are determined by \(\mathrm{TN}_m = N-\mathrm{TP}_m-\mathrm{FP}_m-\mathrm{FN}_m\). Thus, MCC provides a complementary evaluation by accounting for the entire confusion matrix. Equivalently, multiclass MCC can be written as the correlation between the true and predicted labels \parencite{jurman2012comparison}.
     \end{itemize}
+
+    Following \textcite{lin2023robust}, we further compute Spearman's rank correlation coefficient between macro-F1 and macro one-vs-rest ROC-AUC across the 18 classifier configurations to quantify the rank-based association between the two metrics. Spearman's rank correlation is a nonparametric measure equivalent to the Pearson correlation between the ranked values of the two variables. Thus, in our analysis,
+    \[
+        r_s = \operatorname{corr}\!\left(
+            \operatorname{rank}(\mathrm{F1}_{\mathrm{macro}}),
+            \operatorname{rank}(\mathrm{AUC}_{\mathrm{macro}}^{\mathrm{OvR}})
+        \right),
+    \]
+    Spearman's rank correlation ranges from \(-1\) to \(1\). A value of \(1\) indicates identical rankings, \(0\) indicates no rank-based association, and \(-1\) indicates exactly reversed rankings; thus, values closer to \(1\) indicate greater agreement between the orderings produced by the two metrics.
 
 
     \paragraph{Downstream Input Representation}
-    The input representation of the classifier selected according to the criteria above is retained throughout the downstream pipeline. Candidate responses are formatted according to the selected representation before classifier inference. The same response unit is then used to construct the chosen and rejected responses in the preference dataset and the target outputs in the supervised fine-tuning and DPO datasets. As reported in \rev{Section~}, the selected classifier uses the \textit{Tutor-turn only} representation. Consequently, all downstream targets consist of a single tutor response.
+    The input representation of the classifier selected according to the criteria above is retained throughout the downstream pipeline. Candidate responses are formatted according to the selected representation before classifier inference. The same response unit is then used to construct the chosen and rejected responses in the preference dataset and the target outputs in the supervised fine-tuning and DPO datasets. As reported in Section~\ref{subsec:overall_perf_cls}, the selected classifier uses the \textit{Tutor-turn only} representation. Consequently, all downstream targets consist of a single tutor response.
 
-    \rev{the commented paragraph below goes to the result section. check the editor again}
+    % \rev{the commented paragraph below goes to the result section. check the editor again}
     % \paragraph{Final Classifier Selection}
     % Among the evaluated configurations, the best-performing classifier used
     % the \textit{Tutor-turn only} input representation. We therefore selected
@@ -1618,7 +1627,8 @@ This section defines the next-tutor-turn generation task, describes the allocati
     % We also compute the model- and dimension-specific rates separately within each student-error category. Comparing the resulting DAMR profiles of the base, SFT, and three DPO variants over the complete test set addresses Research Question~2, whereas the category-conditioned comparison addresses Research Question~3 by examining whether the pedagogical changes associated with DPO differ across student-error types. Because the dimensions represent distinct and potentially competing pedagogical properties, we retain the complete eight-dimensional DAMR profile for each model rather than collapsing it into a single aggregate score.
 
     \paragraph{LLM-as-a-Judge Evaluation Setup} % test data 
-    We use \path{gpt-4.1-mini} as the LLM-as-a-Judge model and set its temperature to 0 to reduce sampling variability. For each model variant, the judge evaluates the 298 tutor responses generated for the test split of the algined dataset, resulting in 1,490 evaluated responses across the five variants. Each response is evaluated together with its corresponding mathematics problem, the student's initial incorrect solution, and the reference solution. The judge annotates each generated response independently according to the eight dimensions of the pedagogical evaluation taxonomy presented in Table~\ref{tab:pedagogical_evaluation_taxonomy}. The evaluation prompt instructs the judge not to propagate a failure in one dimension to another, to select only from the predefined labels, and to use the intermediate label \textit{To some extent} only when the evidence is genuinely partial or ambiguous. For each dimension, the judge returns a structured output containing one label and a one-sentence justification. All model variants are evaluated with the same judge model, prompt, taxonomy, and decoding configuration.
+    We use \path{gpt-4.1-mini} as the LLM-as-a-Judge model and set its temperature to 0 to reduce sampling variability. For each model variant, the judge evaluates the 298 tutor responses generated for the test split of the algined dataset, resulting in 1,490 evaluated responses across the five variants. 
+    Each response is evaluated together with its corresponding mathematics problem, the student's initial incorrect solution, and the reference solution. The judge annotates each generated response independently according to the eight dimensions of the pedagogical evaluation taxonomy in Table~\ref{tab:pedagogical_evaluation_taxonomy}. The evaluation prompt instructs the judge not to propagate a failure in one dimension to another, to select only from the predefined labels, and to use the intermediate label \textit{To some extent} only when the evidence is genuinely partial or ambiguous. For each dimension, the judge returns a structured output containing one label and a one-sentence justification. All model variants are evaluated with the same judge model, prompt, and taxonomy. The evaluation prompt is shown in Figure~\ref{fig:llm_judge_evaluation_prompt}.
 
 
     \begin{table}[!t]
