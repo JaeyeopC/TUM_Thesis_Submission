@@ -2,123 +2,67 @@
 % Add the above to each chapter to make compiling the PDF easier in some editors.
 
 \chapter{Discussion}\label{chapter:Discussions}
-\section{Findings}
-% Classification : importance of speaker information 
-% Classification : Domain Pretraining does not guarantee the improvement of models 
-% Classification : AUC Maximization approach helps in low-resource settings 
-% Error-Pedagogy association : Empricial Association between errors and pedagogy moves that were obeserved are reflected in the preference dataset. 이 방법은 현재 논문에서는 error-pedagogy move 관계에만 사용되었지만, 이러한 연관성을 다른 학생의 특징과 선생님의 튜터 무브와 연관시켜서 사용할 가능성을 보여준다. 
+This chapter highlights the main findings of the experiments in Chapter~5 and then collects the limitations of the pipeline, including those noted in Chapter~\ref{chapter:Methodology}, together with the changes that would address them. The research questions themselves are answered in Chapter~\ref{chapter:Conclusion}.
+% NOTE: references to Chapter 5 (Figures 5.x, Tables 5.x) are written as plain numbers because the results-chapter labels were not available here. Replace with \ref{} once known.
+
+\section{Findings and limitations}
+In this section, we discuss findings and limitations from this thesis.
+
+\subsection{Findings}\label{subsec:findings}
+
+\paragraph{Speaker-Specific Input Matters More than the Encoder or the Objective}
+The most influential factor in tutor-move classification was the input representation. With the tutor utterance alone, every encoder--objective combination reached a macro-F1 of 0.61--0.64 and a macro ROC-AUC of 0.80--0.86, whereas adding one or two preceding turns lowered every configuration to at most 0.48 and 0.76 (Table~5.1), and the ordering is unchanged when \textit{Generic}, whose support differs between the settings, is excluded (Figure~5.2). Isolating the speaker's own utterance gave the classifier a cleaner signal than the surrounding dialogue, which in these short, formulaic exchanges adds tokens rather than information.
+
+\paragraph{AUC Maximization Helps the Minority Move; Domain Pretraining Does Not Guarantee a Gain}
+AUC maximization was the best objective on average and raised \textit{Telling} F1 over weighted cross-entropy in five of six encoder--representation combinations, consistent with \textcite{lin2023robust}. More importantly, \textit{Telling} kept a one-vs-rest ROC-AUC of 0.70--0.86 in all 18 configurations even where its F1 was zero (Figure~5.3): the classifiers still rank \textit{Telling} utterances above the others when the \(\arg\max\) never selects them, and because the scoring method consumes the posterior \(p_{\theta}(m \mid r)\) rather than the label, this ranking signal is what reaches the preference dataset. Domain-adaptive pretraining on QATD2k and MathMentorDB, by contrast, raised macro-F1 in five of nine comparisons but lowered macro-AUC in six, and the best model used the original encoder; adapting to a large tutoring corpus is no guarantee of improvement when its register and mathematical level differ from the target data.
+
+\paragraph{The Scoring Method Turns Observed Associations into Error-Conditioned Preferences}
+Within a context, candidates are ordered by their posterior on the move with the largest PPMI for the error type and then by the moves with the next-largest utilities (Figure~5.7), so that the same two kinds of response, a complete calculation and a prompt to recheck one step, are preferred in opposite directions for a calculation error and a factual-knowledge error (Table~5.2). The construction converts a co-occurrence table into pairwise supervision without hand-written rules, and nothing in it is specific to error types: any student-side attribute with a co-occurrence table against tutor moves, such as affect or prior performance, could be inserted into the same utility.
+
+\paragraph{The Observed Associations Are Interpretable under the Move Taxonomy}
+Several associations have a plausible reading under the tutor-move definitions of Table~\ref{tab:mathdial_teacher_moves}. \textit{Focus} with numerical calculation errors is consistent with directing the student to a specific calculation (\textit{``can you calculate\ldots?''}), and \textit{Telling} with missing quantities and factual knowledge with its revealing role of stating the missing number or concept. \textit{Generic}, defined by openers such as \textit{``can you walk me through your solution?''}, carries uniformly low PPMI, and for factual-knowledge errors and continued correct solutions \textit{Focus} and \textit{Probing} have comparable PPMI, matching the observation of \textcite{macina2023mathdial} that these two moves are the hardest to distinguish. These are interpretations of empirical co-occurrence, not claims about pedagogical effectiveness.
+
+\paragraph{DPO Recovers What SFT Lost, and the Selection Ratio Decides How}
+SFT on human tutor turns produced a short, question-driven style but lowered every judged dimension. DPO then recovered the two dimensions closest to the training signal: mistake identification rose from 41.6\,\% (SFT) to 63.1, 65.1, and 83.9\,\% and mistake location from 38.9\,\% to 50.7, 51.3, and 68.8\,\% at selection ratios of 10, 30, and 50\,\% (Figure~5.9), with DPO~50\,\% the best fine-tuned model on both in every error type. The ratio also shaped the side effects: DPO~10\,\%, trained on the pairs with the largest score margins, was lowest on all eight dimensions, whereas DPO~30\,\%, which kept the most questions, had the best tone and human-likeness among the DPO models. Retaining more pairs with smaller margins thus gave a milder and better-balanced steering than concentrating on the most separated pairs.
+
+\paragraph{The Steering Is Visible in Surface Behaviour and Traceable to the Pairs}
+The change under DPO can be read directly from the responses: questions fell from 71.8\,\% (SFT) to 2.7--22.1\,\%, responses opening with a direct correction rose from 0.7\,\% to 41.9--65.1\,\%, and length stayed at the SFT level (Figure~5.13). These are the properties the selected pairs share across error types, chosen responses with fewer questions than rejected ones in six of seven types and more \textit{Telling} posterior mass in five (Figure~5.14), and they appeared with the same sign in all seven error types of the test split (Figure~5.15). The pipeline thus makes it possible to trace a behavioural shift of the aligned model back to measurable statistics of the pairs it was trained on, which is what allowed the steering to be attributed to the shared component of the signal rather than to its error-specific component.
 
 
+\subsection{Limitations and Future Work}\label{subsec:limitations}
 
-\section{Limitations and Future Work}
-% Data 1 : (1) 현재 데이터셋들 중에서 사람-사람의 튜터링 데이터들 중에서 라벨들이 일관적인 것들이 많이 없다. 특히나 가장 큰 어려움은 대부분의 연구들[8, … ]은 rich한 student status label과 pedagogical 한 라벨을 동시에 갖는 데이터들이 scarce했다는 것이다. 예를 들어 talk move는 binary label로.. (2)연구 초기에는 실제 classroom dataset(TSCC)을 활용하여 학생 발화들을 clustering 하여 각 클러스터의 특징과 tutoe move간의 관계를 분석하려는 시도를 하였으나, classroom dialogue의 noisy한 특성상, 학생들의 발화들의 경계가 거의 구분이 되지 않았다. (3) 우리는 이 한계를 acknowledge하고 많은 연구들에서 검증된 실제 선생님 발화 및 human-annotated tutor move가 포함된 semi-synthetic 데이터인 MathDial과 이 데이터를 활용하여 학생의 오류를 사람이 진단한 StepVerify 데이터를 활용하여 exact match 알고리즘을 활용하여 데이터를 합성하여 사용했다. 이 과정에서 우리는 같은 선생님 발화임에도 서로 다른 pedagogy label을 갖고 있고 서로 다른 error_cateogry에도 동일한 tutor 발화를 사용하는 것들을 확인하였다. 
-% Data 2 : -> test.ipynb 에서 확인. 매칭된 MathDial 라벨들 중 1,3,5, 턴들의 라벨도 가져왔음. 의도한대로라면 첫 3개턴의 매칭 라벨을 가져와야됨. 따라서 mathdial에서는 0,2턴의 선생님 라벨들만 있어야함. limitation에서 1,3,5 라벨들이 왜 붙었는지 설명하고, 현재 data transfer과정에서 noise도 있었다고 언급 
-% Classification : 이러한 데이터의 구조적인 문제는 classification task에서도 반영이 되었다고 해석할 수 밖에없다. 
-% Classification 2 - pretraining: 또한, MathtutorMR의 데이터의 경우, 초등학생 수학 뿐만이 아니라 넓은 범위의 수학 과정을 다루고 있고 또한 실제 발화가 아니라 디스코드에서 이루어진 튜터링이라는 한계로 인해 emoji와 같은 noise한 데이터가 많았다. 이러한 노이즈들 또한 모델이 math domain tutoring pattern 뿐만 아니라 이러한 noise들도 학습을 하여 기본 모델을 fine-tuning한 것들보다 성능이 좋지 않게 나왔을 가능성이 있다.
-% Data 3 : 이러한 데이터의 구조적인 noisy는  (DPO에서 노이즈 관련 논문)처럼 preferance optimization 과정에도 반영이 되었기에, 모델 성능 향상에 크게 기여를 하지 못하였다고 판단한다. 
-% Data 4 : MathDial과 StepVerify 의 합성 데이터에서 불완전한 컨텍스트의 구조적 문제 ( 실제 Mathdial 데이터셋의 경우 대화 턴의 길이가 길지만, StepVerify데이터의 경우 3턴으로 한정이 되었고, 학생 문제에 집중하게 됨. 이거는 사용된 StepVerify 데이터 자체의 한계임. StepVerify의 Student Error Type들을 MathDial에 적용할 수 있었으면 좀 더 rich context를 사용할 수 있었을 거임.  
-% Data 5 : 전처리 과정에서 수학적 의미가 상실이 된게 보인다
-% Data 6 : 현재 실험에 사용된 데이터의 라벨에 대한 사람의 검증이 없었다. 이미 MathDial이나 StepVerify에서 사람이 부여한 라벨이 사용했지만 데이터를 새로 조립하는 과정에서 생긴 라벨 부정합성은 확인하지 않았다. 
-% Scoring 함수에 대한 해석 : 현재 scoring 함수는 현재 데이터의 empirical한 error-pedagogy를 반영한 것을 확인할 수 있다. 하지만 현재 이 점수가 반영된 preference dataset을 pedagogically sound라고 하기위해서는 데이터에 반영된 관계가 올바르다고 해야한다. 하지만 현재 데이터에 대해 사람에 의한 검수 과정이 없었기에, 올바른 교육학적 방법이 담겼다고는 할 수 없다. 따라서 이 후 연구에서는 데이터 annotation에 대한 정합성 확인이 필요하다.
-% Error-Pedagogy association : 이 논문에서 chi-square test를 통해 (수치)로 error와 pedagogy move간의 연관성이 없다는 가정을 기각을 할 수는 있었지만, cramer's V는 약 0.112로 약한 연관성만이 관측되었다. 따라서 통계적으로 현재 데이터에서 관측된 error-pedagogy 의 관계는 통계적으로는 유의미하지만 실제로 관계가 있다는 해석은 어렵기에 preference data가 두 관계를 잘 반영했다고 하기에는 어렵다.
-% Evaluation : 현재 LLM-as-a-Judge는 gpt-4.1-mini 모델만 사용이 되었다. 하지만 Human-evaluation 결과 agreement가 낮게 측정이 되었다. 우리는 이 이유를 2가지 이유때문이라고 추측한다. 첫번째로 Mayura가 언급한 것과 같이 gpt-4.1-mini가 현재 사용된 taxonomy에 훈련되지 않은 것. 두 번째로 모델의 preference score에 반영된 pedagogy taxonomy와 평가 taxonomy 자체가 다른 것. 이에 대해 추가적으로 다양한 모델을 통한 평가 결과들의 비교와 더불어 preference pair를 구축하는데 사용한 pedagogy taxnomy를 베이스로하는 평가를 통해 좀 더 robust한 평가 결과를 얻을 수 있을 것이라고 기대한다.
-% Evaluation 2 : MathtutorBench와 같이 수학 교육에 특화된 벤치마크들이 있음에도 이번 평가 결과에 사용하지 못한 이유는 벤치마크에 사용된 데이터 셋들 중 MathDial이 포함되었기 때문이다. 
+\paragraph{Source Data and Annotation Transfer}
+Few datasets carry both fine-grained student-state and tutor-move labels, so the aligned dataset was assembled by transferring MathDial's move labels to StepVerify through string similarity rather than by re-annotation (Section~\ref{subsec:annotation_transfer_pipeline}). The matching imposes no turn-position constraint, so 52 of the 1,984 accepted matches (2.6\,\%) took their label from a MathDial tutor turn at a different position, including 18 of the 992 first-turn labels that feed the PPMI table (none of them \textit{Telling}, so the effect is confined to the \textit{Focus} and \textit{Probing} cells). MathDial itself labels identical formulaic openers inconsistently: openers such as \textit{``walk me through your solution''} carry two or three different labels across dialogues, 140 first-turn matches involve such texts, and two of the 16 first-turn \textit{Telling} labels are this opener, so the largest utilities partly rest on mislabelled turns. The student utterances are moreover synthetic, and no human verified the re-assembled labels. Future work should constrain matching to the same turn index and have annotators adjudicate a sample of transferred labels before the association is estimated.
 
-% resource 부족으로 여기까지 하지 못하였지만 SFT & DPO 에 BASE 모델 말고도 Domain Corpus 를 넣었으면 catastrophic forgetting을 막을 수 있지 않았을까...? 
+\paragraph{Text Normalization}
+The normalization applied before matching, classification, and domain-adaptive pretraining lowercases the text and removes all non-alphanumeric characters except basic punctuation (Section~\ref{subsec:preprocessing_data_and_input_rep}). This strips LaTeX, operators, and equals signs, so part of the mathematical content is lost: a student step such as \(3\times4=12\) survives only as \textit{``3 x 4 12''}, and two tutor utterances that differ only in an equation become nearly identical to the classifier. A math-aware normalization that protects operators, numerals, and LaTeX spans while still removing emoji, URLs, and markup would be a simple fix.
 
-% \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
+\paragraph{Truncated Dialogue Context}
+StepVerify limits each dialogue to three turns and annotates only the initial incorrect solution, so the associations are estimated from the first tutor turn alone and the shared prompt of Section~\ref{subsec:dpo} contains a problem and a single student utterance without dialogue history. Extending the error annotation to later student turns of MathDial would give richer contexts for both the association and the aligned model.
 
+\paragraph{Tutor-Move Classifier}
+The classifier was selected by macro-F1 and ROC-AUC, but the score uses its posterior probabilities, whose calibration was never evaluated. Its utterance-level split is not disjoint from the record-level split of the aligned dataset, it never received the student's incorrect solution as input, and \textit{Telling}, the move with the largest utilities, is the class it recognizes worst (F1 0.40 on 13 test examples). Domain-adaptive pretraining on informal Discord text with emoji, LaTeX, and a mathematical range far beyond GSM8k gave no consistent gain, plausibly because the corpus taught noise as well as tutoring patterns. Future work should evaluate calibration, use record-level disjoint splits for every component, filter the domain corpus to the target register, and collect more \textit{Telling} examples.
 
-% PMI 사용 -> chi-square 기각. 통계적인 유의성이 없어서 안나왔다고 써야됨 
+\paragraph{Statistical Strength of the Association and PPMI}
+The utilities describe tendencies in 693 dialogues rather than an established relationship: a chi-square test on the contingency table of Figure~5.6 gives \(\chi^2=25.94\) (\(\mathrm{df}=18\), \(p=0.101\); 10 of 28 expected counts below 5) and Cramér's \(V=0.112\), so independence between error type and first tutor move cannot be rejected at the 5\,\% level. % A Monte-Carlo p-value with fixed margins (200,000 resamples) gives p = 0.100 -- confirm before adding.
+PPMI further amplifies rare cells (Section~\ref{subsec:error_conditioned_preference_scoring}): the three largest utilities, all for \textit{Telling}, rest on one to four first tutor turns, and clipping negative PMI discards the information that a move is avoided for an error type. The \textit{Telling}-led preferences of five error types, and hence the fewer-questions, more-correction behaviour of the DPO models, therefore rest on a table whose association is not statistically distinguishable from independence. Future work should apply a minimum-count threshold, smoothing, or a discounted PPMI, and report confidence intervals for the utilities before they are used as a training signal.
 
+\paragraph{Candidate Generation and Pair Construction}
+The preference signal is descriptive: a chosen response realizes the move most associated with the error type in the training dialogues, not one judged pedagogically better, and whether either preference in Table~5.2 is the better tutoring decision was not evaluated. The candidate pool constrains the signal further: the error type was not given to the generation prompt (Figure~\ref{fig:two_stage_strategy_intention_prompts}), so conditioning entered only at scoring time; all 72 candidates of a context share one strategy--intention pair, so they vary in wording rather than in plan; no candidate was checked for mathematical correctness; and each context contributes 30--36 pairs, so pair counts are not counts of independent situations. The error-agnostic candidate pool is the most likely reason the steering did not follow the error type: the pairs of different error types differ only in which of the same kinds of candidate is chosen, and the policy sees no error information to condition on. Future work should pass the error type and several strategies to the generator and filter candidates against the reference solution.
 
-% MathDial 자체에도 이미 큰 inconsistency -> Intent Matters
+\paragraph{Prompt Mismatch and Pair Selection}
+The pairs were generated with the enriched Bridge prompt but used for DPO under the reduced prompt of Figure~\ref{fig:dpo_interface_prompt}, following \textcite{xie2024ask}; whether the preference ordering still holds under the reduced input was assumed, not tested. Selecting pairs by score margin also concentrates training on the most extreme differences between candidates: the DPO~10\,\% set, which produced the least desirable behaviour, is the set in which chosen responses carry the most \textit{Telling} or \textit{Focus} mass and the fewest questions, and under a noisy signal \parencite{deng2025less} a large margin is not a reliable label. Future work should verify the preference under the reduced prompt and combine margin-based selection with diversity constraints, per-context caps, or noise-robust objectives.
 
+\paragraph{Problem Overlap across Splits}
+The splits are disjoint at the record level but not at the problem level: 140 of the 298 test contexts pose a problem that also appears in the DPO training split, 171 a problem that appears in the SFT data, and only 43 a problem seen in neither, so the evaluation does not measure generalization to unseen problems. The overlap does not appear to inflate the reported gains, however: the DAMR of the fine-tuned models differs by at most ten points between the 140 overlapping and the 158 remaining test contexts, in both directions (e.g. 85.7\,\% against 82.3\,\% mistake identification for DPO~50\,\%), and the ordering of the fine-tuned models on mistake identification and location is unchanged on the 43 unseen problems. Splitting by problem before all stages would remove the caveat.
+% Numbers computed from pedagogy_evaluation/pedagogy_eval_*.csv and the train/test split files; SFT overlap from mathdial_unused_rows__student_teacher_pairs_df.csv (problem strings compared after lowercasing and stripping punctuation).
 
-
-
-% 라벨 전이 잘못됐을 가능성도 언급  ---> 위의 데이터 2 & stepverify_0.9__teacher_turn_match.json 확인 
-% 습니다. StepVerify는 teacher utterance 2개, MathDial은 그보다 많을 수 있습니다.
-
-% 각 SV teacher utterance가 MD의 모든 labeled teacher utterances와 비교된 뒤, 자기 점수 기준으로 하나씩 고릅니다.
-
-% SV teacher 1  ↔  MD teacher 1, 2, 3, 4, ...  → 최고 점수 1개 선택
-% SV teacher 2  ↔  MD teacher 1, 2, 3, 4, ...  → 최고 점수 1개 선택
-% 그래서 비교 횟수는 대략 이렇습니다.
-
-% 2 × (그 MathDial record의 labeled teacher utterances 수)
-% 선택 규칙은 이렇습니다.
-
-% SV 1과 SV 2는 따로 고릅니다.
-% MD가 더 많아도, 각 SV utterance는 그중 1개만 사용합니다.
-% 점수가 더 낮은 나머지 MD teacher utterances는 그 SV utterance의 라벨 전이에 쓰이지 않습니다.
-% SV 1과 SV 2가 서로 다른 MD turn을 고르도록 강제하지 않습니다. 점수가 그렇게 나오면 같은 MD teacher utterance가 둘 다에 선택될 수도 있습니다.
-% 점수 자체는 teacher text만이 아니라, 있을 경우 앞 student / 뒤 student similarity도 평균에 들어갑니다. 최종 채택은 그 평균이 0.9 이상일 때만입니다. 두 SV teacher utterances가 모두 0.9 이상이어야 그 StepVerify record가 남습니다.
-
-% 그러면 여기서 점수는 sv 1 하고 md 6이 점수가 가장 높으면 md 6의 tutor utterance의 라벨이 전이가 될 수 있다는거네?
-
-% 맞습니다. SV teacher 1과 MD teacher 6의 평균 점수가 그 SV utterance의 후보 중 가장 높으면, MD 6의 pedagogy label이 SV 1로 전이될 수 있습니다.
-
-% 조건은 두 가지입니다.
-
-% MD 6에 pedagogy label이 있어야 합니다. label이 없는 MathDial teacher turn은 candidate에서 빠집니다.
-% 그 최고 점수가 0.9 이상이어야 전이가 확정됩니다. 최고가 MD 6이어도 0.9 미만이면 rejected입니다.
-% 그리고 그 StepVerify record가 최종 데이터에 남으려면, SV 1뿐 아니라 SV 2도 자기 최고 점수가 0.9 이상이어야 합니다. SV 2는 따로 비교하므로 
-
-
-
-    % The cost of this choice is that the classifier's labeled data are not disjoint from dialogues later used to generate preference candidates or to evaluate aligned LLM tutors. We accept the overlap because the classifier is not itself the object of pedagogical evaluation: it is an interface that must assign well-calibrated move probabilities to unlabeled generations. Reducing the labeled sample would, in our judgment, weaken that interface more than the overlap would. The generated candidates themselves are never among the labeled examples; the implications of the split are taken up in Section~\ref{subsec:evaluation_and_model_selection}.x
-
-
-    % \rev{Discussion 으로 --- A side effect is that mathematical notation such as LaTeX 
-    % is also removed; this limitation is noted in Section}~\ref{subsec:evaluation_and_model_selection}.
-
-
-% 현재 모델은 argmax에만 초점이 되어있고, 실제 라벨 분포에 대한 calibration은 수행하지 않았고 따라서 soft label에 대해 검증하지 못했다. 
-% Classification 3턴까지 할 필요도 없었고, input으로 dialogue 뿐이 아니라 student incorrect solution까지 포함해서 실험을 하지 못하였다.  
-
-
-% F1이 높으므로 soft labels도 신뢰할 수 있다”는 주장은 피해야 해. 확률 평가를 하지 않았다면, 논문에서는 분류 성능을 기준으로 모델을 선택했으며, preference scoring에 사용된 확률의 calibration은 별도로 검증하지 않았다
-% Eedi의 경우 domain corpus에서 test셋 13395개의 examples을 포함하지 않았다. 
+\paragraph{Evaluation}
+The evaluation relies on a single LLM judge, \path{gpt-4.1-mini}, whose agreement with human annotators was not measured; benchmarks such as MathTutorBench and MRBench could not be used because they draw on MathDial (Section~\ref{subsec:automated_pedagogical_evaluation}). The judge's taxonomy is also not the one the preference signal was built on: the signal rewards \textit{Telling} for three error types, whereas the judge penalizes revealing the answer, so a model that follows the signal can be scored down by design; the base model's top scores on all eight dimensions, with 51-word responses that always open with praise, suggest that the judge also rewards length and tone; and no dimension measures learning outcomes. Future work should use several judges and a human study with reported agreement, add a move-level evaluation in the MathDial taxonomy, and measure the effect on simulated or real students. 
 
 
 
 
-
-% DPO 데이터가 많을수록 성능 저하 
-%   -> Finding the Sweet Spot: Preference Data Construction for Scaling Preference Optimization
-%   -> 
-
-
-% DPO ( context에서 정보를 줄였을 떄.. )
-% 2. 가장 중요한 문제는 context를 줄여도 기존 선호가 유효한가입니다
-% DPO는 주어진 입력 \(x\)에서 chosen이 rejected보다 선호된다는 관계를 학습합니다. 따라서 입력을 바꾸면 기존 선호 관계가 그대로 성립하는지 확인해야 합니다. DPO 원논문
-
-
-% Preference Dataset Construction 
-    % The preference signal is derived from empirical co-occurrence rather than direct evidence of successful instruction. A move may be overrepresented for an error type because of characteristics of the source dialogues or teacher response practices, without being the most effective intervention for that error. The construction therefore operationalizes a descriptive relationship whose pedagogical implications require separate evaluation.
-    % The association estimates are also affected by the limited number of observations. Sparse cells, particularly those involving Telling, can produce large PPMI weights from few examples. Truncating negative PMI values further limits the information retained by the scoring function, since negative associations and values near independence can both receive zero weight. These properties constrain the interpretation of the resulting rankings.
-    % Classifier uncertainty provides a second source of error. The selected classifier is applied to synthetic responses that may differ in style and content from the annotated tutor utterances used during classifier development. Its predicted probabilities influence the scores even when the highest-probability label remains unchanged. Classification metrics alone do not establish that these probabilities are calibrated, and small probability differences can produce preference distinctions whose practical significance is uncertain.
-    % The candidate-generation procedure imposes additional constraints. All responses for a context share one model-selected strategy and intention, so the candidate pool explores alternative realizations of a fixed plan rather than the full range of possible interventions. The generated responses are not independently filtered for mathematical correctness or pedagogical appropriateness. A response can consequently receive a high association-based score while containing an incorrect explanation or an unsuitable intervention. The prompt’s length instruction also does not guarantee compliance in the generated outputs.
-    % Global text deduplication affects the retained candidate distribution. An identical response generated in more than one context is associated only with its first retained occurrence. This can alter both context coverage at the candidate level and the recorded contribution of individual generation models. Moreover, multiple preference pairs originate from the same context, so pair counts should not be interpreted as counts of independent student situations.
-    % Finally, the task-specific data splits do not provide complete separation across all components of the pipeline. Association estimation and candidate generation use only the 693-record training split. However, classifier development uses tutor utterances from the full aligned dataset under a separate classification split. The auxiliary classifier is therefore not developed exclusively from records in the downstream training partition. The record-level training and test splits also share 115 distinct problem strings. Evaluation consequently measures generalization to held-out records, while including some mathematics problems represented in the training split.
-    % These limitations motivate evaluating the aligned tutor models using pedagogical criteria beyond the preference-construction score
-
-    %     % These results provide evidence of the internal consistency of the preference construction procedure with its intended error-conditioned pedagogical weighting scheme. They do not, by themselves, establish pedagogical effectiveness or agreement with human preferences, rather exhibit the empirical association from the dataset .
-    % Synthetic Data의 한계 언급    
-
-
-
-
-% Bridge ---> error type을 실제 프롬프트에 안썼음!!!!!!!!! 이것의 영향 범위는... / 프롬프트에 your task 2번 들어감  / 프롬프트에 문법 에러 있음. 
-
-
-
-% 신뢰할 수 있는 라벨에서 큰 margin은 좋지만, 불확실하거나 noisy한 라벨에서는 작은 margin 또는 soft margin이 더 안전합니다.  -- ultra feedback 
-
-
-
-
-% Data Selection Method를 좀 더 제대로 --> less is more 논문 참고!!!
-
-% Preference Generation Prompt와 DPO할 때 사용한 프롬프트가 다름 
+% Limitation ->
+% The two groups prefer opposite things with respect to \emph{Telling}. \emph{Telling} means revealing the strategy or the answer to the student (Table~\ref{tab:mathdial_teacher_moves}), which is exactly what the dimension revealing the answer penalizes. % check the wording of the Telling definition against the tutor-move taxonomy in Chapter 4
+% Of the eight dimensions, only revealing the answer separates the two moves by definition; mistake identification, mistake location, providing guidance, and actionability can be satisfied by responses of either move, and tutor tone, human-likeness, and coherence do not depend on the move. 

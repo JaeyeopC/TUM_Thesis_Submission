@@ -1,1 +1,32 @@
-\chapter{Dataset}\label{app:dataset}
+% Keep chapter/section near the top: less chapter head skip + raggedbottom
+% (short page would otherwise look vertically centered under flushbottom).
+\begingroup
+\raggedbottom
+\renewcommand*\chapterheadstartvskip{\vspace*{0\baselineskip}}%
+\renewcommand*\chapterheadendvskip{\vspace*{1.0\baselineskip}}%
+\makeatletter
+\setlength{\@fptop}{0pt}%
+\setlength{\@fpsep}{9pt plus 2fil}%
+\setlength{\@fpbot}{0pt plus 1fil}%
+\makeatother
+\chapter{Appendix}\label{app:preference_dataset}
+\section{Ranked Candidates for Each Student Error Type}\label{app:contexts}
+% Figure~\ref{fig:app_contexts} repeats the layout of Figure~\ref{fig:context_ranking} for every student error type.
+% Figure~\ref{fig:app_contexts} repeats the layout of Figure~\ref{fig:context_ranking} for every student error type.
+% For each error type, the context shown is the one whose first preference pair has the widest normalized score margin \(\Delta_{e,1}/\max_{m}\operatorname{PPMI}(m,e)\): the context in which the error-conditioned score separates the chosen and rejected halves most clearly.
+% The blocks are arranged by the move with the largest utility of the error type.
+% The first row holds the three \textit{Focus}-associated error types, the second row the three \textit{Telling}-associated error types, and the third row the error type whose only positive utility is that of \textit{Generic}.
+
+% In every block, the upper panel ranks all candidates of the context by the score \(s(r,e)\), from largest to smallest, with the chosen half in blue, the rejected half in orange, and the omitted middle candidate in grey when \(n\) is odd; the arcs mark the first three pairs, which join rank \(j\) with rank \(n-j+1\).
+% The lower panel shows the classifier posterior \(p_{\theta}(m\mid r)\) of the same candidates, stacked per move.
+% The utility vector in each title lists \(u(m,e)\) in the order \textit{Focus}, \textit{Generic}, \textit{Probing}, \textit{Telling}.
+% Context~150 (missing or incorrect factual knowledge) is the right-hand context of Figure~\ref{fig:context_ranking}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/fig_A_contexts.pdf}
+    \caption{One dialogue context per student error type from the 693 training contexts of the aligned dataset. In each block, all candidates are ranked by the error-conditioned score \(s(r,e)\) defined in Section~\ref{subsec:error_conditioned_preference_scoring}. Upper panel: chosen candidates are colored in blue, rejected candidates in orange, and the omitted middle candidate in grey when \(n\) is odd. Lower panel: move posteriors \(p_{\theta}(m\mid r)\) from the selected classifier in Section~\ref{sec:tutor_turn_classification_results}, stacked by move. Rows are grouped by the student error type with the largest utility (PPMI). \(n\) denotes the number of candidates, and the utility vector lists \(u(m,e)\) in the order \(u_{\text{Focus}}\), \(u_{\text{Generic}}\), \(u_{\text{Probing}}\), \(u_{\text{Telling}}\).}
+    \label{fig:app_contexts}
+\end{figure}
+\clearpage
+\endgroup
