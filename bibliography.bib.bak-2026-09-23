@@ -1,0 +1,1134 @@
+@book{latex,
+  title = {LaTeX : A Documentation Preparation System User's Guide and Reference Manual},
+  publisher = {Addison-Wesley Professional},
+  year = {1994},
+  author = {Leslie Lamport}
+}
+
+
+
+% =========================================================
+% 4.2. Dataset Construction
+%     (MathDial / StepVerify annotation transfer)
+% =========================================================
+
+% MathDial
+@inproceedings{macina2023mathdial,
+  title={Mathdial: A dialogue tutoring dataset with rich pedagogical properties grounded in math reasoning problems},
+  author={Macina, Jakub and Daheim, Nico and Chowdhury, Sankalan and Sinha, Tanmay and Kapur, Manu and Gurevych, Iryna and Sachan, Mrinmaya},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2023},
+  pages={5602--5621},
+  year={2023}
+}
+
+% StepVerify
+@inproceedings{daheim2024stepwise,
+  title={Stepwise verification and remediation of student reasoning errors with large language model tutors},
+  author={Daheim, Nico and Macina, Jakub and Kapur, Manu and Gurevych, Iryna and Sachan, Mrinmaya},
+  booktitle={Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},
+  pages={8386--8411},
+  year={2024}
+}
+
+% GSM8K
+@article{cobbe2021training,
+  title={Training verifiers to solve math word problems},
+  author={Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, Lukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and others},
+  journal={arXiv preprint arXiv:2110.14168},
+  year={2021}
+}
+
+
+
+% =========================================================
+% 4.3. Tutor-Turn Pedagogy Move Classification
+%      for Preference Scoring
+% =========================================================
+
+% --- 4.3.1. Training Dataset and Input Representation ---
+
+% Example Introduction 
+@inproceedings{buckley2008classification,
+  title={A classification of dialogue actions in tutorial dialogue},
+  author={Buckley, Mark and Wolska, Magdalena},
+  booktitle={Proceedings of the 22nd International Conference on Computational Linguistics (Coling 2008)},
+  pages={73--80},
+  year={2008}
+}
+
+% Example Introduction 
+@article{he2026automated,
+  title={Automated Classification of Tutors' Dialogue Acts Using Generative AI},
+  author={He, Liqun and Xu, Jiaqi},
+  journal={Reflecting Digital Learning},
+  volume={1},
+  number={1},
+  year={2026},
+  publisher={University College London (UCL)}
+}
+
+% Example Introduction 
+@inproceedings{suresh2022fine,
+  title={Fine-tuning Transformers with Additional Context to Classify Discursive Moves in Mathematics Classrooms},
+  author={Suresh, Abhijit and Jacobs, Jennifer and Perkoff, Margaret and Martin, James H. and Sumner, Tamara},
+  booktitle={Proceedings of the 17th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2022)},
+  pages={71--81},
+  year={2022}
+}
+
+% Example Introduction 
+@inproceedings{ghosal2021exploring,
+  title={Exploring the Role of Context in Utterance-level Emotion, Act and Intent Classification in Conversations: An Empirical Study},
+  author={Ghosal, Deepanway and Majumder, Navonil and Mihalcea, Rada and Poria, Soujanya},
+  booktitle={Findings of the Association for Computational Linguistics: {ACL}-{IJCNLP} 2021},
+  pages={1435--1449},
+  year={2021}
+}
+
+% Example Introduction 
+@inproceedings{ikram2025exploring,
+  title={Exploring LLMs for predicting tutor strategy and student outcomes in dialogues},
+  author={Ikram, Fareya and Scarlatos, Alexander and Lan, Andrew},
+  booktitle={Proceedings of the 20th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2025)},
+  pages={765--779},
+  year={2025}
+}
+
+% Example Introduction 
+@article{kim2021emoberta,
+  title={Emoberta: Speaker-aware emotion recognition in conversation with roberta},
+  author={Kim, Taewoon and Vossen, Piek},
+  journal={arXiv preprint arXiv:2108.12009},
+  year={2021}
+}
+ 
+
+
+% Example Introduction 
+@inproceedings{ganesh2021would,
+  title={What would a teacher do? Predicting future talk moves},
+  author={Ganesh, Ananya and Palmer, Martha and von der Wense, Katharina},
+  booktitle={Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021},
+  pages={4739--4751},
+  year={2021}
+}
+
+@inproceedings{cao2025enhancing,
+  title={Enhancing Talk Moves Analysis in Mathematics Tutoring through Classroom Teaching Discourse},
+  author={Cao, Jie and Suresh, Abhijit and Jacobs, Jennifer and Clevenger, Charis and Howard, Amanda and Brown, Chelsea and Milne, Brent and Fischaber, Tom and Sumner, Tamara and Martin, James H.},
+  booktitle={Proceedings of the 31st International Conference on Computational Linguistics},
+  pages={7671--7684},
+  year={2025}
+}
+
+
+
+% --- 4.3.2. Base Model and Domain-Adaptive Pretraining ---
+
+
+@article{liu2019roberta,
+  title={{RoBERTa}: A Robustly Optimized {BERT} Pretraining Approach},
+  author={Liu, Yinhan and Ott, Myle and Goyal, Naman and Du, Jingfei and Joshi, Mandar and Chen, Danqi and Levy, Omer and Lewis, Mike and Zettlemoyer, Luke and Stoyanov, Veselin},
+  journal={arXiv preprint arXiv:1907.11692},
+  year={2019}
+}
+
+@inproceedings{gururangan2020dont,
+  title={Don't Stop Pretraining: Adapt Language Models to Domains and Tasks},
+  author={Gururangan, Suchin and Marasovi{\'c}, Ana and Swayamdipta, Swabha and Lo, Kyle and Beltagy, Iz and Downey, Doug and Smith, Noah A.},
+  booktitle={Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages={8342--8360},
+  year={2020}
+}
+
+% DAPT example 
+@article{shen2021mathbert,
+  title={Mathbert: A pre-trained language model for general nlp tasks in mathematics education},
+  author={Shen, Jia Tracy and Yamashita, Michiharu and Prihar, Ethan and Heffernan, Neil and Wu, Xintao and Graff, Ben and Lee, Dongwon},
+  journal={arXiv preprint arXiv:2106.07340},
+  year={2021}
+}
+
+% DAPT example 
+@article{clavie2019edubert,
+  title={Edubert: Pretrained deep language models for learning analytics},
+  author={Clavi{\'e}, Benjamin and Gal, Kobi},
+  journal={arXiv preprint arXiv:1912.00690},
+  year={2019}
+}
+
+
+
+@inproceedings{wu2020todbert,
+  title={{TOD}-{BERT}: Pre-trained Natural Language Understanding for Task-Oriented Dialogue},
+  author={Wu, Chien-Sheng and Hoi, Steven C. H. and Socher, Richard and Xiong, Caiming},
+  booktitle={Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing},
+  pages={917--929},
+  year={2020}
+}
+
+% QATD2k / Eedi
+@inproceedings{zent2025piivot,
+  title={Piivot: A lightweight nlp anonymization framework for question-anchored tutoring dialogues},
+  author={Zent, Matthew and Smith, Digory and Woodhead, Simon},
+  booktitle={Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages={27467--27476},
+  year={2025}
+}
+
+@inproceedings{moreau2024classifying,
+  title={Classifying tutor discursive moves at scale in mathematics classrooms with large language models},
+  author={Moreau-Pernet, Baptiste and Tian, Yu and Sawaya, Sandra and Foltz, Peter and Cao, Jie and Milne, Brent and Christie, Thomas},
+  booktitle={Proceedings of the eleventh ACM conference on Learning at Scale},
+  pages={361--365},
+  year={2024}
+}
+
+% MathMentorDB dataset paper (ACL ARR 2026 August)
+@unpublished{ion2026mathmentordb,
+  title={{MathMentorDB}: A Massive Dataset of Authentic Online Mathematics Tutoring Dialogues},
+  author={Ion, Michael},
+  year={2026},
+  note={ACL Rolling Review, under review},
+  url={https://openreview.net/forum?id=hw76uAXOgg}
+}
+
+% Uses MathMentorDB as a source, not the dataset paper.
+% Skipped: ion2026measuring, Measuring Simulation Fidelity via Statistical Detectability.
+
+% --- 4.3.3. Classifier Training Procedure ---
+%     (class imbalance, loss functions)
+
+
+
+@inproceedings{rosu2025archaeology,
+  title={Archaeology at {BEA} 2025 Shared Task: Are Simple Baselines Good Enough?},
+  author={Ro{\c{s}}u, Ana and Ispas, Jany-Gabriel and Nisioi, Sergiu},
+  booktitle={Proceedings of the 20th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2025)},
+  pages={1224--1241},
+  year={2025}
+}
+
+% Cross Entropy Loss is a popular... 
+@inproceedings{mao2023cross,
+  title={Cross-entropy loss functions: Theoretical analysis and applications},
+  author={Mao, Anqi and Mohri, Mehryar and Zhong, Yutao},
+  booktitle={International conference on Machine learning},
+  pages={23803--23828},
+  year={2023},
+  organization={pmlr}
+}
+
+@inproceedings{lin2017focal,
+  title={Focal Loss for Dense Object Detection},
+  author={Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and He, Kaiming and Doll{\'a}r, Piotr},
+  booktitle={Proceedings of the {IEEE} International Conference on Computer Vision},
+  pages={2980--2988},
+  year={2017}
+}
+
+% AUC maximization; skipped gao2015consistency.
+
+ % AUC maximization
+@inproceedings{yuan2021large,
+  title={Large-scale Robust Deep {AUC} Maximization: A New Surrogate Loss and Empirical Studies on Medical Image Classification},
+  author={Yuan, Zhuoning and Yan, Yan and Sonka, Milan and Yang, Tianbao},
+  booktitle={Proceedings of the {IEEE/CVF} International Conference on Computer Vision},
+  pages={3040--3049},
+  year={2021}
+}
+
+% AUC as Mann-Whitney / Wilcoxon ranking statistic
+@article{hanley1982meaning,
+  title={The meaning and use of the area under a receiver operating characteristic ({ROC}) curve},
+  author={Hanley, James A. and McNeil, Barbara J.},
+  journal={Radiology},
+  volume={143},
+  number={1},
+  pages={29--36},
+  year={1982},
+  doi={10.1148/radiology.143.1.7063747}
+}
+
+% Multiclass Matthews correlation coefficient
+@article{gorodkin2004comparing,
+  title={Comparing two {K}-category assignments by a {K}-category correlation coefficient},
+  author={Gorodkin, Jan},
+  journal={Computational Biology and Chemistry},
+  volume={28},
+  number={5--6},
+  pages={367--374},
+  year={2004},
+  publisher={Elsevier}
+}
+
+@article{jurman2012comparison,
+  title={A Comparison of {MCC} and {CEN} Error Measures in Multi-Class Prediction},
+  author={Jurman, Giuseppe and Riccadonna, Samantha and Furlanello, Cesare},
+  journal={PLoS ONE},
+  volume={7},
+  number={8},
+  pages={e41882},
+  year={2012},
+  publisher={Public Library of Science},
+  doi={10.1371/journal.pone.0041882}
+}
+
+% AUC maximization improves F1
+@inproceedings{lin2023robust,
+  title={Robust Educational Dialogue Act Classifiers with Low-Resource and Imbalanced Datasets},
+  author={Lin, Jionghao and Tan, Wei and Nguyen, Ngoc Dang and Lang, David and Du, Lan and Buntine, Wray and Beare, Richard and Chen, Guanliang and Ga{\v{s}}evi{\'c}, Dragan},
+  booktitle={Artificial Intelligence in Education},
+  pages={114--125},
+  year={2023},
+  publisher={Springer}
+}
+
+% AUC maximization improves F1
+@inproceedings{nguyen2023auc,
+  title={Auc maximization for low-resource named entity recognition},
+  author={Nguyen, Ngoc Dang and Tan, Wei and Du, Lan and Buntine, Wray and Beare, Richard and Chen, Changyou},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume={37},
+  number={11},
+  pages={13389--13399},
+  year={2023}
+}
+
+
+% focal loss example / focal 이 낮음; skipped bueno2026exploring.
+
+% focal loss example
+@inproceedings{cao2019observing,
+  title={Observing dialogue in therapy: Categorizing and forecasting behavioral codes},
+  author={Cao, Jie and Tanana, Michael and Imel, Zac and Poitras, Eric and Atkins, David and Srikumar, Vivek},
+  booktitle={Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages={5599--5611},
+  year={2019}
+}
+
+
+% =========================================================
+% 4.5. Tutor Response Generation and
+%      Preference Dataset Construction
+% =========================================================
+
+% --- 4.5.1 Candidate Tutor Response Generation 
+% Preference Quality 
+@article{pan2025matters,
+  title={What Matters in Data for {DPO}?},
+  author={Pan, Yu and Cai, Zhongze and Zhong, Huaiyang and Chen, Guanting and Wang, Chonghuan},
+  journal={Advances in Neural Information Processing Systems},
+  volume={38},
+  pages={44689--44716},
+  year={2025},
+  url={https://proceedings.neurips.cc/paper_files/paper/2025/hash/3f37b8fbd43303106dd141a602838ad5-Abstract-Conference.html}
+}
+
+% Preference Quality 
+@article{deng2025less,
+  title={Less Is More: Improving {LLM} Alignment via Preference Data Selection},
+  author={Deng, Xun and Zhong, Han and Ai, Rui and Feng, Fuli and Wang, Zheng and He, Xiangnan},
+  journal={Advances in Neural Information Processing Systems},
+  volume={38},
+  pages={161259--161285},
+  year={2025},
+  url={https://proceedings.neurips.cc/paper_files/paper/2025/hash/ebf95a6f3c575322da15d4fd0fc2b3c8-Abstract-Conference.html}
+}
+
+
+% larger margein
+@inproceedings{kim2024margin,
+  title={Margin matching preference optimization: Enhanced model alignment with granular feedback},
+  author={Kim, Kyuyoung and Seo, Ah Jeong and Liu, Hao and Shin, Jinwoo and Lee, Kimin},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages={13554--13570},
+  year={2024}
+} 
+
+% Direct Preference Optimization
+@inproceedings{rafailov2023direct,
+  title={Direct Preference Optimization: Your Language Model Is Secretly a Reward Model},
+  author={Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Manning, Christopher D. and Ermon, Stefano and Finn, Chelsea},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={36},
+  pages={53728--53741},
+  year={2023},
+  url={https://proceedings.neurips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract.html}
+}
+
+% Pedagogical Gemini / LearnLM (motivation for Gemini candidate generator)
+@article{team2024learnlm,
+  title={{LearnLM}: Improving {Gemini} for Learning},
+  author={{LearnLM Team}},
+  journal={arXiv preprint arXiv:2412.16429},
+  year={2024}
+}
+
+% LearnLM is integrated into gemini
+@article{team2025evaluating,
+  title={Evaluating Gemini in an arena for learning},
+  author={{LearnLM Team}},
+  journal={arXiv preprint arXiv:2505.24477},
+  year={2025}
+}
+
+% 2 stage strategy
+@inproceedings{wang2024bridging,
+  title={Bridging the novice-expert gap via models of decision-making: A case study on remediating math mistakes},
+  author={Wang, Rose and Zhang, Qingyang and Robinson, Carly and Loeb, Susanna and Demszky, Dorottya},
+  booktitle={Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages={2174--2199},
+  year={2024}
+}
+
+% --- 4.5.2. Error-Conditioned Tutor-Move Scoring Method ---
+
+@article{church1990word,
+  title={Word association norms, mutual information, and lexicography},
+  author={Church, Kenneth Ward and Hanks, Patrick},
+  journal={Computational Linguistics},
+  volume={16},
+  number={1},
+  pages={22--29},
+  year={1990}
+}
+
+@book{manning1999foundations,
+  title={Foundations of Statistical Natural Language Processing},
+  author={Manning, Christopher D. and Sch{\"u}tze, Hinrich},
+  year={1999},
+  publisher={MIT Press},
+  address={Cambridge, MA}
+}
+
+@inproceedings{roder2015exploring,
+  title={Exploring the space of topic coherence measures},
+  author={R{\"o}der, Michael and Both, Andreas and Hinneburg, Alexander},
+  booktitle={Proceedings of the Eighth ACM International Conference on Web Search and Data Mining},
+  pages={399--408},
+  year={2015}
+}
+
+% @book{vonneumann1944theory,
+%   title={Theory of Games and Economic Behavior},
+%   author={von Neumann, John and Morgenstern, Oskar},
+%   year={1944},
+%   publisher={Princeton University Press},
+%   address={Princeton, NJ}
+% }
+
+@article{briggs2014normative,
+  title={Normative theories of rational choice: Expected utility},
+  author={Briggs, Rachael A},
+  year={2014}
+}
+
+% --- 4.5.3. Preference Pair Construction ---
+
+@inproceedings{scarlatos2025training,
+  title={Training llm-based tutors to improve student learning outcomes in dialogues},
+  author={Scarlatos, Alexander and Liu, Naiming and Lee, Jaewook and Baraniuk, Richard and Lan, Andrew},
+  booktitle={International Conference on Artificial Intelligence in Education},
+  pages={251--266},
+  year={2025},
+  organization={Springer}
+}
+
+@inproceedings{scarlatos2024improving,
+  title={Improving the Validity of Automatically Generated Feedback via Reinforcement Learning},
+  author={Scarlatos, Alexander and Smith, Digory and Woodhead, Simon and Lan, Andrew},
+  booktitle={Artificial Intelligence in Education},
+  pages={280--294},
+  year={2024},
+  publisher={Springer Nature Switzerland},
+  address={Cham},
+  doi={10.1007/978-3-031-64302-6_20},
+  url={https://doi.org/10.1007/978-3-031-64302-6_20}
+}
+
+@inproceedings{sonkar2024pedagogical,
+  title={Pedagogical alignment of large language models},
+  author={Sonkar, Shashank and Ni, Kangqi and Chaudhary, Sapana and Baraniuk, Richard},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages={13641--13650},
+  year={2024}
+}
+
+
+
+% Interface to Downstream Preference Optimization 
+@inproceedings{xie2024ask,
+  title={Ask again, then fail: Large language models’ vacillations in judgment},
+  author={Xie, Qiming and Wang, Zengzhi and Feng, Yi and Xia, Rui},
+  booktitle={Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages={10709--10745},
+  year={2024}
+}
+% context distillation
+@article{snell2022learning,
+  title={Learning by distilling context},
+  author={Snell, Charlie and Klein, Dan and Zhong, Ruiqi},
+  journal={arXiv preprint arXiv:2209.15189},
+  year={2022}
+}
+
+
+% =========================================================
+% 4.6. Pedagogical Alignment and Evaluation of LLM Tutors
+% =========================================================
+% intro
+@inproceedings{petukhova2026towards,
+  title={Towards Pedagogically Aligned {LLM} Tutors for Math Mistake Remediation},
+  author={Petukhova, Kseniia and Nguyen, Tien Dat and Kochmar, Ekaterina},
+  booktitle={Proceedings of the 21st Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2026)},
+  pages={118--140},
+  year={2026},
+  address={San Diego, California, USA},
+  publisher={Association for Computational Linguistics},
+  doi={10.18653/v1/2026.bea-1.10},
+  note={Preprint: arXiv:2606.21502}
+}
+
+% llama-3b-instruct
+@article{grattafiori2024llama,
+  title={The llama 3 herd of models},
+  author={Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and Pandey, Abhinav and Kadian, Abhishek and Al-Dahle, Ahmad and Letman, Aiesha and Mathur, Akhil and Schelten, Alan and Vaughan, Alex and others},
+  journal={arXiv preprint arXiv:2407.21783},
+  year={2024}
+}
+
+% --- 4.6.1--4.6.3. SFT / DPO alignment ---
+
+@inproceedings{zhou2023lima,
+  title={{LIMA}: Less Is More for Alignment},
+  author={Zhou, Chunting and Liu, Pengfei and Xu, Puxin and Iyer, Srinivasan and Sun, Jiao and Mao, Yuning and Ma, Xuezhe and Efrat, Avia and Yu, Ping and Yu, Lili and Zhang, Susan and Ghosh, Gargi and Lewis, Mike and Zettlemoyer, Luke and Levy, Omer},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={36},
+  pages={55006--55021},
+  year={2023}
+}
+
+@inproceedings{petukhova2025intent,
+  title={Intent Matters: Enhancing {AI} Tutoring with Fine-Grained Pedagogical Intent Annotation},
+  author={Petukhova, Kseniia and Kochmar, Ekaterina},
+  booktitle={Proceedings of the 20th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2025)},
+  pages={860--872},
+  year={2025},
+  publisher={Association for Computational Linguistics},
+  doi={10.18653/v1/2025.bea-1.63},
+  url={https://aclanthology.org/2025.bea-1.63/}
+}
+
+@inproceedings{hu2022lora,
+  title={{LoRA}: Low-Rank Adaptation of Large Language Models},
+  author={Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  booktitle={International Conference on Learning Representations},
+  year={2022},
+  url={https://openreview.net/forum?id=nZeVKeeFYf9}
+}
+
+% --- DPO margin based : big -> small
+@inproceedings{yu2024lions,
+  title={Lions: An empirically optimized approach to align language models},
+  author={Yu, Xiao and Wu, Qingyang and Li, Yu and Yu, Zhou},
+  booktitle={Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},
+  pages={8732--8753},
+  year={2024}
+}
+
+% --- DPO margin based 
+@inproceedings{liu2024makes,
+  title={What makes good data for alignment? a comprehensive study of automatic data selection in instruction tuning},
+  author={Liu, Wei and Zeng, Weihao and He, Keqing and Jiang, Yong and He, Junxian},
+  booktitle={International Conference on Learning Representations},
+  volume={2024},
+  pages={22353--22373},
+  year={2024}
+}
+
+% --- DPO margin based 
+@article{pan2026matters,
+  title={What Matters in Data for DPO?},
+  author={Pan, Yu and Cai, Zhongze and Zhong, Huaiyang and Chen, Guanting and Wang, Chonghuan},
+  journal={Advances in Neural Information Processing Systems},
+  volume={38},
+  pages={44689--44716},
+  year={2026}
+}
+
+% --- DPO margin based 
+@inproceedings{pattnaik2024enhancing,
+  title={Enhancing alignment using curriculum learning \& ranked preferences},
+  author={Pattnaik, Pulkit and Maheshwary, Rishabh and Ogueji, Kelechi and Yadav, Vikas and Madhusudhan, Sathwik Tejaswi},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages={12891--12907},
+  year={2024}
+}
+
+% --- 4.6.4. Automated Pedagogical Evaluation ---
+
+@inproceedings{macina2025mathtutorbench,
+  title={Mathtutorbench: A benchmark for measuring open-ended pedagogical capabilities of llm tutors},
+  author={Macina, Jakub and Daheim, Nico and Hakimi, Ido and Kapur, Manu and Gurevych, Iryna and Sachan, Mrinmaya},
+  booktitle={Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages={204--221},
+  year={2025}
+}
+
+
+@inproceedings{maurya2025unifying,
+  title={Unifying AI tutor evaluation: An evaluation taxonomy for pedagogical ability assessment of LLM-powered AI tutors},
+  author={Maurya, Kaushal Kumar and Srivatsa, Kv Aditya and Petukhova, Kseniia and Kochmar, Ekaterina},
+  booktitle={Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages={1234--1251},
+  year={2025}
+}
+
+% BLEU, example
+@inproceedings{papineni2002bleu,
+  title={Bleu: a method for automatic evaluation of machine translation},
+  author={Papineni, Kishore and Roukos, Salim and Ward, Todd and Zhu, Wei-Jing},
+  booktitle={Proceedings of the 40th annual meeting of the Association for Computational Linguistics},
+  pages={311--318},
+  year={2002}
+}
+
+% BERT Score, example
+@article{zhang2019bertscore,
+  title={Bertscore: Evaluating text generation with bert},
+  author={Zhang, Tianyi and Kishore, Varsha and Wu, Felix and Weinberger, Kilian Q and Artzi, Yoav},
+  journal={arXiv preprint arXiv:1904.09675},
+  year={2019}
+}
+
+
+@article{jurenka2024towards,
+  title={Towards responsible development of generative AI for education: An evaluation-driven approach},
+  author={Jurenka, Irina and Kunesch, Markus and McKee, Kevin R and Gillick, Daniel and Zhu, Shaojian and Wiltberger, Sara and Phal, Shubham Milind and Hermann, Katherine and Kasenberg, Daniel and Bhoopchand, Avishkar and others},
+  journal={arXiv preprint arXiv:2407.12687},
+  year={2024}
+}
+
+% Tutorbench
+@article{srinivasa2025tutorbench,
+  title={Tutorbench: a benchmark to assess tutoring capabilities of large language models},
+  author={Srinivasa, Rakshith S and Che, Zora and Zhang, Chen Bo Calvin and Mares, Diego and Hernandez, Ernesto and Park, Jayeon and Lee, Dean and Mangialardi, Guillermo and Ng, Charmaine and Cardona, Ed-Yeremai Hernandez and others},
+  journal={arXiv preprint arXiv:2510.02663},
+  year={2025}
+}
+
+% Bradley Terry
+@inproceedings{bradley1952,
+  author    = {R. A. Bradley and M. E. Terry},
+  year      = {1952},
+  title     = {RANK ANALYSIS OF INCOMPLETE BLOCK DESIGNS},
+  doi       = {10.1093/biomet/41.3-4.502},
+}
+
+% =========================================================
+% Chapter 2. Background and Related Work
+%   (entries verified against publisher / ACL Anthology / arXiv pages, Sept 2026)
+% =========================================================
+
+% --- 2.1.1 Learning sciences and ITS -----------------------------------------
+@article{bloom1984sigma,
+  author  = {Bloom, Benjamin S.},
+  title   = {The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring},
+  journal = {Educational Researcher},
+  year    = {1984},
+  volume  = {13},
+  number  = {6},
+  pages   = {4--16},
+  doi     = {10.3102/0013189X013006004}
+}
+
+@article{vanlehn2011relative,
+  author  = {VanLehn, Kurt},
+  title   = {The Relative Effectiveness of Human Tutoring, Intelligent Tutoring Systems, and Other Tutoring Systems},
+  journal = {Educational Psychologist},
+  year    = {2011},
+  volume  = {46},
+  number  = {4},
+  pages   = {197--221},
+  doi     = {10.1080/00461520.2011.611369}
+}
+
+@article{chi2001learning,
+  author  = {Chi, Michelene T. H. and Siler, Stephanie A. and Jeong, Heisawn and Yamauchi, Takashi and Hausmann, Robert G. M.},
+  title   = {Learning from Human Tutoring},
+  journal = {Cognitive Science},
+  year    = {2001},
+  volume  = {25},
+  number  = {4},
+  pages   = {471--533},
+  doi     = {10.1207/s15516709cog2504_1}
+}
+
+@article{wood1976role,
+  author  = {Wood, David and Bruner, Jerome S. and Ross, Gail},
+  title   = {The Role of Tutoring in Problem Solving},
+  journal = {Journal of Child Psychology and Psychiatry},
+  year    = {1976},
+  volume  = {17},
+  number  = {2},
+  pages   = {89--100},
+  doi     = {10.1111/j.1469-7610.1976.tb00381.x}
+}
+
+@article{hattie2007power,
+  author  = {Hattie, John and Timperley, Helen},
+  title   = {The Power of Feedback},
+  journal = {Review of Educational Research},
+  year    = {2007},
+  volume  = {77},
+  number  = {1},
+  pages   = {81--112},
+  doi     = {10.3102/003465430298487}
+}
+
+@article{graesser1995collaborative,
+  author  = {Graesser, Arthur C. and Person, Natalie K. and Magliano, Joseph P.},
+  title   = {Collaborative Dialogue Patterns in Naturalistic One-to-One Tutoring},
+  journal = {Applied Cognitive Psychology},
+  year    = {1995},
+  volume  = {9},
+  number  = {6},
+  pages   = {495--522},
+  doi     = {10.1002/acp.2350090604}
+}
+
+@article{koedinger2007exploring,
+  author  = {Koedinger, Kenneth R. and Aleven, Vincent},
+  title   = {Exploring the Assistance Dilemma in Experiments with Cognitive Tutors},
+  journal = {Educational Psychology Review},
+  year    = {2007},
+  volume  = {19},
+  number  = {3},
+  pages   = {239--264},
+  doi     = {10.1007/s10648-007-9049-0}
+}
+
+@article{nwana1990intelligent,
+  author  = {Nwana, Hyacinth S.},
+  title   = {Intelligent Tutoring Systems: An Overview},
+  journal = {Artificial Intelligence Review},
+  year    = {1990},
+  volume  = {4},
+  number  = {4},
+  pages   = {251--277},
+  doi     = {10.1007/BF00168958}
+}
+
+@article{anderson1995cognitive,
+  author  = {Anderson, John R. and Corbett, Albert T. and Koedinger, Kenneth R. and Pelletier, Ray},
+  title   = {Cognitive Tutors: Lessons Learned},
+  journal = {The Journal of the Learning Sciences},
+  year    = {1995},
+  volume  = {4},
+  number  = {2},
+  pages   = {167--207},
+  doi     = {10.1207/s15327809jls0402_2}
+}
+
+@article{brown1978diagnostic,
+  author  = {Brown, John Seely and Burton, Richard R.},
+  title   = {Diagnostic Models for Procedural Bugs in Basic Mathematical Skills},
+  journal = {Cognitive Science},
+  year    = {1978},
+  volume  = {2},
+  number  = {2},
+  pages   = {155--192},
+  doi     = {10.1207/s15516709cog0202_4}
+}
+
+@article{radatz1979error,
+  author  = {Radatz, Hendrik},
+  title   = {Error Analysis in Mathematics Education},
+  journal = {Journal for Research in Mathematics Education},
+  year    = {1979},
+  volume  = {10},
+  number  = {3},
+  pages   = {163--172},
+  doi     = {10.5951/jresematheduc.10.3.0163}
+}
+
+@article{corbett1994knowledge,
+  author  = {Corbett, Albert T. and Anderson, John R.},
+  title   = {Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge},
+  journal = {User Modeling and User-Adapted Interaction},
+  year    = {1994},
+  volume  = {4},
+  number  = {4},
+  pages   = {253--278},
+  doi     = {10.1007/BF01099821}
+}
+
+% --- 2.1.2 Conversational tutoring and generative AI tutors -------------------
+@article{graesser2004autotutor,
+  author  = {Graesser, Arthur C. and Lu, Shulan and Jackson, George Tanner and Mitchell, Heather Hite and Ventura, Mathew and Olney, Andrew and Louwerse, Max M.},
+  title   = {{AutoTutor}: A Tutor with Dialogue in Natural Language},
+  journal = {Behavior Research Methods, Instruments, \& Computers},
+  year    = {2004},
+  volume  = {36},
+  number  = {2},
+  pages   = {180--192},
+  doi     = {10.3758/BF03195563}
+}
+
+@article{nye2014autotutor,
+  author  = {Nye, Benjamin D. and Graesser, Arthur C. and Hu, Xiangen},
+  title   = {{AutoTutor} and Family: A Review of 17 Years of Natural Language Tutoring},
+  journal = {International Journal of Artificial Intelligence in Education},
+  year    = {2014},
+  volume  = {24},
+  number  = {4},
+  pages   = {427--469},
+  doi     = {10.1007/s40593-014-0029-5}
+}
+
+@article{rus2013recent,
+  author  = {Rus, Vasile and D'Mello, Sidney and Hu, Xiangen and Graesser, Arthur},
+  title   = {Recent Advances in Conversational Intelligent Tutoring Systems},
+  journal = {AI Magazine},
+  year    = {2013},
+  volume  = {34},
+  number  = {3},
+  pages   = {42--54},
+  doi     = {10.1609/aimag.v34i3.2485}
+}
+
+@article{wollny2021are,
+  author  = {Wollny, Sebastian and Schneider, Jan and Di Mitri, Daniele and Weidlich, Joshua and Rittberger, Marc and Drachsler, Hendrik},
+  title   = {Are We There Yet? -- {A} Systematic Literature Review on Chatbots in Education},
+  journal = {Frontiers in Artificial Intelligence},
+  year    = {2021},
+  volume  = {4},
+  pages   = {654924},
+  doi     = {10.3389/frai.2021.654924}
+}
+
+@article{kasneci2023chatgpt,
+  author  = {Kasneci, Enkelejda and Sessler, Kathrin and K{\"u}chemann, Stefan and Bannert, Maria and Dementieva, Daryna and Fischer, Frank and Gasser, Urs and Groh, Georg and G{\"u}nnemann, Stephan and H{\"u}llermeier, Eyke and Krusche, Stephan and Kutyniok, Gitta and Michaeli, Tilman and Nerdel, Claudia and Pfeffer, J{\"u}rgen and Poquet, Oleksandra and Sailer, Michael and Schmidt, Albrecht and Seidel, Tina and Stadler, Matthias and Weller, Jochen and Kuhn, Jochen and Kasneci, Gjergji},
+  title   = {{ChatGPT} for Good? {On} Opportunities and Challenges of Large Language Models for Education},
+  journal = {Learning and Individual Differences},
+  year    = {2023},
+  volume  = {103},
+  pages   = {102274},
+  doi     = {10.1016/j.lindif.2023.102274}
+}
+
+@inproceedings{macina2023opportunities,
+  author    = {Macina, Jakub and Daheim, Nico and Wang, Lingzhi and Sinha, Tanmay and Kapur, Manu and Gurevych, Iryna and Sachan, Mrinmaya},
+  title     = {Opportunities and Challenges in Neural Dialog Tutoring},
+  booktitle = {Proceedings of the 17th Conference of the European Chapter of the Association for Computational Linguistics},
+  year      = {2023},
+  address   = {Dubrovnik, Croatia},
+  publisher = {Association for Computational Linguistics},
+  pages     = {2357--2372},
+  doi       = {10.18653/v1/2023.eacl-main.173}
+}
+
+@inproceedings{tack2022ai,
+  author    = {Tack, Ana{\"i}s and Piech, Chris},
+  title     = {The {AI} Teacher Test: Measuring the Pedagogical Ability of {Blender} and {GPT-3} in Educational Dialogues},
+  booktitle = {Proceedings of the 15th International Conference on Educational Data Mining ({EDM} 2022)},
+  year      = {2022},
+  address   = {Durham, United Kingdom},
+  publisher = {International Educational Data Mining Society},
+  pages     = {522--529},
+  doi       = {10.5281/zenodo.6853187}
+}
+
+@inproceedings{sonkar2023class,
+  author    = {Sonkar, Shashank and Liu, Naiming and Mallick, Debshila and Baraniuk, Richard},
+  title     = {{CLASS}: A Design Framework for Building Intelligent Tutoring Systems Based on Learning Science Principles},
+  booktitle = {Findings of the Association for Computational Linguistics: {EMNLP} 2023},
+  year      = {2023},
+  address   = {Singapore},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1941--1961},
+  doi       = {10.18653/v1/2023.findings-emnlp.130}
+}
+
+% --- 2.2.1 Classroom discourse vs. tutoring -----------------------------------
+@article{michaels2008deliberative,
+  author  = {Michaels, Sarah and O'Connor, Catherine and Resnick, Lauren B.},
+  title   = {Deliberative Discourse Idealized and Realized: Accountable Talk in the Classroom and in Civic Life},
+  journal = {Studies in Philosophy and Education},
+  year    = {2008},
+  volume  = {27},
+  number  = {4},
+  pages   = {283--297},
+  doi     = {10.1007/s11217-007-9071-1}
+}
+
+@inproceedings{suresh2022talkmoves,
+  author    = {Suresh, Abhijit and Jacobs, Jennifer and Harty, Charis and Perkoff, Margaret and Martin, James H. and Sumner, Tamara},
+  title     = {The {TalkMoves} Dataset: {K-12} Mathematics Lesson Transcripts Annotated for Teacher and Student Discursive Moves},
+  booktitle = {Proceedings of the Thirteenth Language Resources and Evaluation Conference},
+  year      = {2022},
+  address   = {Marseille, France},
+  publisher = {European Language Resources Association},
+  pages     = {4654--4662},
+  url       = {https://aclanthology.org/2022.lrec-1.497/}
+}
+
+@inproceedings{demszky2023ncte,
+  author    = {Demszky, Dorottya and Hill, Heather},
+  title     = {The {NCTE} Transcripts: A Dataset of Elementary Math Classroom Transcripts},
+  booktitle = {Proceedings of the 18th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2023)},
+  year      = {2023},
+  address   = {Toronto, Canada},
+  publisher = {Association for Computational Linguistics},
+  pages     = {528--538},
+  doi       = {10.18653/v1/2023.bea-1.44}
+}
+
+% --- 2.2.2 Tutoring dialogue datasets ------------------------------------------
+@inproceedings{caines2020teacher,
+  author    = {Caines, Andrew and Yannakoudakis, Helen and Edmondson, Helena and Allen, Helen and P{\'e}rez-Paredes, Pascual and Byrne, Bill and Buttery, Paula},
+  title     = {The Teacher-Student Chatroom Corpus},
+  booktitle = {Proceedings of the 9th Workshop on {NLP} for Computer Assisted Language Learning},
+  year      = {2020},
+  address   = {Gothenburg, Sweden},
+  publisher = {LiU Electronic Press},
+  pages     = {10--20},
+  url       = {https://aclanthology.org/2020.nlp4call-1.2/}
+}
+
+@inproceedings{stasaski2020cima,
+  author    = {Stasaski, Katherine and Kao, Kimberly and Hearst, Marti A.},
+  title     = {{CIMA}: A Large Open Access Dialogue Dataset for Tutoring},
+  booktitle = {Proceedings of the Fifteenth Workshop on Innovative Use of {NLP} for Building Educational Applications},
+  year      = {2020},
+  address   = {Seattle, WA, USA (Online)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {52--64},
+  doi       = {10.18653/v1/2020.bea-1.5}
+}
+
+@article{calhoun2010nxt,
+  author  = {Calhoun, Sasha and Carletta, Jean and Brenier, Jason M. and Mayo, Neil and Jurafsky, Dan and Steedman, Mark and Beaver, David},
+  title   = {The {NXT}-Format {Switchboard} Corpus: A Rich Resource for Investigating the Syntax, Semantics, Pragmatics and Prosody of Dialogue},
+  journal = {Language Resources and Evaluation},
+  year    = {2010},
+  volume  = {44},
+  number  = {4},
+  pages   = {387--419},
+  doi     = {10.1007/s10579-010-9120-1}
+}
+
+% --- 2.2.3 Dialogue acts, tutor strategies, classification --------------------
+@article{stolcke2000dialogue,
+  author  = {Stolcke, Andreas and Ries, Klaus and Coccaro, Noah and Shriberg, Elizabeth and Bates, Rebecca and Jurafsky, Daniel and Taylor, Paul and Martin, Rachel and Van Ess-Dykema, Carol and Meteer, Marie},
+  title   = {Dialogue Act Modeling for Automatic Tagging and Recognition of Conversational Speech},
+  journal = {Computational Linguistics},
+  year    = {2000},
+  volume  = {26},
+  number  = {3},
+  pages   = {339--373},
+  doi     = {10.1162/089120100561737}
+}
+
+@inproceedings{core1997coding,
+  author    = {Core, Mark G. and Allen, James F.},
+  title     = {Coding Dialogs with the {DAMSL} Annotation Scheme},
+  booktitle = {Working Notes of the {AAAI} Fall Symposium on Communicative Action in Humans and Machines},
+  year      = {1997},
+  address   = {Cambridge, MA},
+  pages     = {28--35}
+}
+
+@inproceedings{boyer2010dialogue,
+  author    = {Boyer, Kristy and Ha, Eun Y. and Phillips, Robert and Wallis, Michael and Vouk, Mladen and Lester, James},
+  title     = {Dialogue Act Modeling in a Complex Task-Oriented Domain},
+  booktitle = {Proceedings of the {SIGDIAL} 2010 Conference},
+  year      = {2010},
+  address   = {Tokyo, Japan},
+  publisher = {Association for Computational Linguistics},
+  pages     = {297--305},
+  url       = {https://aclanthology.org/W10-4356}
+}
+
+@inproceedings{vail2014identifying,
+  author    = {Vail, Alexandria Katarina and Boyer, Kristy Elizabeth},
+  title     = {Identifying Effective Moves in Tutoring: On the Refinement of Dialogue Act Annotation Schemes},
+  booktitle = {Intelligent Tutoring Systems ({ITS} 2014)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8474},
+  year      = {2014},
+  publisher = {Springer},
+  address   = {Cham},
+  pages     = {199--209},
+  doi       = {10.1007/978-3-319-07221-0_24}
+}
+
+@inproceedings{liu2017using,
+  author    = {Liu, Yang and Han, Kun and Tan, Zhao and Lei, Yun},
+  title     = {Using Context Information for Dialog Act Classification in {DNN} Framework},
+  booktitle = {Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2017},
+  address   = {Copenhagen, Denmark},
+  publisher = {Association for Computational Linguistics},
+  pages     = {2170--2178},
+  doi       = {10.18653/v1/D17-1231}
+}
+
+@inproceedings{abdelshiheed2024aligning,
+  author    = {Abdelshiheed, Mark and Jacobs, Jennifer K. and D'Mello, Sidney K.},
+  title     = {Aligning Tutor Discourse Supporting Rigorous Thinking with Tutee Content Mastery for Predicting Math Achievement},
+  booktitle = {Artificial Intelligence in Education ({AIED} 2024)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {14830},
+  year      = {2024},
+  publisher = {Springer},
+  address   = {Cham},
+  pages     = {150--164},
+  doi       = {10.1007/978-3-031-64299-9_11}
+}
+
+@article{chi2011empirically,
+  author  = {Chi, Min and VanLehn, Kurt and Litman, Diane and Jordan, Pamela},
+  title   = {Empirically Evaluating the Application of Reinforcement Learning to the Induction of Effective and Adaptive Pedagogical Strategies},
+  journal = {User Modeling and User-Adapted Interaction},
+  year    = {2011},
+  volume  = {21},
+  number  = {1--2},
+  pages   = {137--180},
+  doi     = {10.1007/s11257-010-9093-1}
+}
+
+% --- 2.3 Pedagogical alignment ------------------------------------------------
+@inproceedings{ouyang2022training,
+  author    = {Ouyang, Long and Wu, Jeffrey and Jiang, Xu and Almeida, Diogo and Wainwright, Carroll L. and Mishkin, Pamela and Zhang, Chong and Agarwal, Sandhini and Slama, Katarina and Ray, Alex and Schulman, John and Hilton, Jacob and Kelton, Fraser and Miller, Luke and Simens, Maddie and Askell, Amanda and Welinder, Peter and Christiano, Paul F. and Leike, Jan and Lowe, Ryan},
+  title     = {Training Language Models to Follow Instructions with Human Feedback},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  year      = {2022},
+  pages     = {27730--27744},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/b1efde53be364a73914f58805a001731-Abstract-Conference.html}
+}
+
+@article{mollick2023assigning,
+  author  = {Mollick, Ethan and Mollick, Lilach},
+  title   = {Assigning {AI}: Seven Approaches for Students, with Prompts},
+  journal = {arXiv preprint arXiv:2306.10052},
+  year    = {2023},
+  url     = {https://arxiv.org/abs/2306.10052}
+}
+
+@article{mollick2024instructors,
+  author  = {Mollick, Ethan and Mollick, Lilach},
+  title   = {Instructors as Innovators: A Future-Focused Approach to New {AI} Learning Opportunities, with Prompts},
+  journal = {arXiv preprint arXiv:2407.05181},
+  year    = {2024},
+  url     = {https://arxiv.org/abs/2407.05181}
+}
+
+@article{kestin2025ai,
+  author  = {Kestin, Greg and Miller, Kelly and Klales, Anna and Milbourne, Timothy and Ponti, Gregorio},
+  title   = {{AI} Tutoring Outperforms In-Class Active Learning: An {RCT} Introducing a Novel Research-Based Design in an Authentic Educational Setting},
+  journal = {Scientific Reports},
+  year    = {2025},
+  volume  = {15},
+  pages   = {17458},
+  doi     = {10.1038/s41598-025-97652-6}
+}
+
+@article{bastani2025generative,
+  author  = {Bastani, Hamsa and Bastani, Osbert and Sungu, Alp and Ge, Haosen and Kabak{\c{c}}{\i}, {\"O}zge and Mariman, Rei},
+  title   = {Generative {AI} without Guardrails Can Harm Learning: Evidence from High School Mathematics},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2025},
+  volume  = {122},
+  number  = {26},
+  pages   = {e2422633122},
+  doi     = {10.1073/pnas.2422633122}
+}
+
+@inproceedings{liu2024socraticlm,
+  author    = {Liu, Jiayu and Huang, Zhenya and Xiao, Tong and Sha, Jing and Wu, Jinze and Liu, Qi and Wang, Shijin and Chen, Enhong},
+  title     = {{SocraticLM}: Exploring {Socratic} Personalized Teaching with Large Language Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  year      = {2024},
+  pages     = {85693--85721},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/9bae399d1f34b8650351c1bd3692aeae-Abstract-Conference.html}
+}
+
+@inproceedings{dinucujianu2025from,
+  author    = {Dinucu-Jianu, David and Macina, Jakub and Daheim, Nico and Hakimi, Ido and Gurevych, Iryna and Sachan, Mrinmaya},
+  title     = {From Problem-Solving to Teaching Problem-Solving: Aligning {LLM}s with Pedagogy Using Reinforcement Learning},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2025},
+  address   = {Suzhou, China},
+  publisher = {Association for Computational Linguistics},
+  pages     = {272--292},
+  doi       = {10.18653/v1/2025.emnlp-main.15}
+}
+
+@article{chang2026pearl,
+  author  = {Chang, Qikai and Zhang, Zhenrong and Chen, Linbo and Hu, Pengfei and Zhang, Jianshu and Guo, Youhui and Du, Jun},
+  title   = {{PEARL}: Training {Socratic} Tutors with Pedagogically Aligned Reinforcement Learning},
+  journal = {arXiv preprint arXiv:2605.29582},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2605.29582}
+}
+
+@inproceedings{seo2025feat,
+  author    = {Seo, Hyein and Hwang, Taewook and Lee, Yohan and Jung, Sangkeun},
+  title     = {{FEAT}: A Preference Feedback Dataset through a Cost-Effective Auto-Generation and Labeling Framework for {English} {AI} Tutoring},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  pages     = {575--589},
+  doi       = {10.18653/v1/2025.acl-short.45}
+}
+
+% --- 2.4 Evaluation -----------------------------------------------------------
+@inproceedings{tack2023bea,
+  author    = {Tack, Ana{\"i}s and Kochmar, Ekaterina and Yuan, Zheng and Bibauw, Serge and Piech, Chris},
+  title     = {The {BEA} 2023 Shared Task on Generating {AI} Teacher Responses in Educational Dialogues},
+  booktitle = {Proceedings of the 18th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2023)},
+  year      = {2023},
+  address   = {Toronto, Canada},
+  publisher = {Association for Computational Linguistics},
+  pages     = {785--795},
+  doi       = {10.18653/v1/2023.bea-1.64}
+}
+
+@inproceedings{kochmar2025findings,
+  author    = {Kochmar, Ekaterina and Maurya, Kaushal Kumar and Petukhova, Kseniia and Srivatsa, KV Aditya and Tack, Ana{\"i}s and Vasselli, Justin},
+  title     = {Findings of the {BEA} 2025 Shared Task on Pedagogical Ability Assessment of {AI}-Powered Tutors},
+  booktitle = {Proceedings of the 20th Workshop on Innovative Use of {NLP} for Building Educational Applications ({BEA} 2025)},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1011--1033},
+  doi       = {10.18653/v1/2025.bea-1.77}
+}
+
+@inproceedings{zheng2023judging,
+  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and {Chatbot Arena}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  year      = {2023},
+  pages     = {46595--46623},
+  url       = {https://papers.nips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html}
+}
+
+@inproceedings{maurya2025pedagogy,
+  author    = {Maurya, Kaushal Kumar and Kochmar, Ekaterina},
+  title     = {Pedagogy-Driven Evaluation of Generative {AI}-Powered Intelligent Tutoring Systems},
+  booktitle = {Artificial Intelligence in Education. Posters and Late Breaking Results, Workshops and Tutorials, Industry and Innovation Tracks, Practitioners, Doctoral Consortium, Blue Sky, and {WideAIED} ({AIED} 2025)},
+  series    = {Communications in Computer and Information Science},
+  volume    = {2590},
+  year      = {2025},
+  publisher = {Springer},
+  address   = {Cham},
+  pages     = {32--46},
+  doi       = {10.1007/978-3-031-99261-2_3}
+}

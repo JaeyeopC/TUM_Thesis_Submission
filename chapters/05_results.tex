@@ -206,7 +206,7 @@ picture.
     
     \begin{figure}[!b]
         \centering
-        \includegraphics[width=0.66\textwidth]{figures/fig_5_5_f1_vs_auc.pdf}
+        \includegraphics[width=0.7\textwidth]{figures/fig_5_5_f1_vs_auc.pdf}
         \caption{Macro-F1 against macro one-vs-rest ROC-AUC for all 18 configurations. The selected classifier (filled circle, AUC maximization) is the maximum on both macro-F1 and one-vs-rest ROC-AUC.}
         \label{fig:cls_f1_vs_auc}
     \end{figure}
@@ -285,7 +285,7 @@ This subsection examines the co-occurrence counts behind the PPMI table of Secti
 This subsection shows how the error-conditioned scoring method of Sections~\ref{subsec:error_conditioned_preference_scoring} and~\ref{subsec:preference_pair_construction} ranks candidate tutor responses and forms preference pairs, and whether the associations from Section~\ref{subsec:observed_associations} appear in the chosen and rejected sides.
  
     \paragraph{Scoring of a Preference Pair}
-    We illustrate how the preference pairs are scored using two preference pairs from different contexts; one from \textit{numerical calculation error} (with 69 generated candidate tutor utterances and only with positive PPMI for \textit{Focus}) and another from \textit{missing or incorrect factual knowledge} (with 72 generated candidate tutor utterances and PPMI of \{0.28, 0.00, 0.47, 0.16\} for \textit{Focus}, \textit{Generic}, \textit{Probing}, and \textit{Telling}). The construction process is shown in Figure~\ref{fig:context_ranking}. The lower panels show the posterior of every candidate and the upper panels show the resulting preference scores for each generated candidate. 
+    We illustrate how the preference pairs are scored using two preference pairs from different contexts; one from \textit{numerical calculation error} (with 69 generated candidate tutor utterances and only with positive PPMI for \textit{Focus}) and another from \textit{missing or incorrect factual knowledge} (with 72 generated candidate tutor utterances and PPMI of \{0.28, 0.00, 0.47, 1.67\} for \textit{Focus}, \textit{Generic}, \textit{Probing}, and \textit{Telling}). The construction process is shown in Figure~\ref{fig:context_ranking}. The lower panels show the posterior of every candidate and the upper panels show the resulting preference scores for each generated candidate. 
     
     For the \textit{numerical calculation error}, the PPMI values for \textit{Generic}, \textit{Probing}, and \textit{Telling} are 0, so the score is determined by 0.90 $\times$ \textit{Focus} posterior from the selected classifier from Section~\ref{sec:tutor_turn_classification_results}; the top 34 chosen candidates all have high \textit{Focus} posterior (above 0.87, preference scores 0.79--0.84). The last 10 candidates that are rejected are dominated by the \textit{Telling} posterior.
     
@@ -306,48 +306,45 @@ This subsection shows how the error-conditioned scoring method of Sections~\ref{
 
 
 
-    \paragraph{Illustration of a Preference Pair}
-    Table~\ref{tab:example_pairs} illustrates two preference pairs ($j=2$) from the same dialogue contexts shown in Figure~\ref{fig:context_ranking}.
-    In each context, one response gives the complete calculation and the other asks the student to recheck a single step.
-    The scoring puts the complete calculation on the rejected side for the \textit{numerical calculation error} (score 0.24 against 0.83 for the rechecking prompt) and on the chosen side for \textit{missing or incorrect factual knowledge} (1.48 against 0.31).
-    The same two kinds of response thus receive opposite preferences under the two error types, which is the intended behavior of the utility \(u(m,e)\).
+%     \paragraph{Illustration of a Preference Pair}
+%     Table~\ref{tab:example_pairs} illustrates two preference pairs ($j=2$) from the same dialogue contexts shown in Figure~\ref{fig:context_ranking}.
+%     In each context, one response gives the complete calculation and the other asks the student to recheck a single step.
+%     The scoring puts the complete calculation on the rejected side for the \textit{numerical calculation error} (score 0.24 against 0.83 for the rechecking prompt) and on the chosen side for \textit{missing or incorrect factual knowledge} (1.48 against 0.31).
+%     The same two kinds of response thus receive opposite preferences under the two error types, which is the intended behavior of the utility \(u(m,e)\).
  
-    \begin{table}[!b]
-        \centering
-        \footnotesize
-        \setlength{\tabcolsep}{3pt}
-        \renewcommand{\arraystretch}{1.15}
-        \captionsetup{skip=4pt}
-        \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xlr@{}}
-            \toprule
-            Side & Tutor response (generation model) & \mbox{$p_{\theta}(m \mid r)$} & \mbox{$s(r, e)$} \\
-            \midrule
-            \multicolumn{4}{@{}l}{\textit{Numerical calculation error} (context 609), $u(m, e)$ = (0.90, 0, 0, 0)} \\
-            Chosen & let's look closely at the bridge trolls: the problem says "6 less than four times that number," which means we need to multiply first before subtracting 6. can you try calculating the bridge trolls again using that rule? (gemini-3.5-flash-lite) & \mbox{(0.93, 0.00, 0.05, 0.02)} & 0.83 \\
-            Rejected & “6 less than four times 6” means \(4 \times 6 - 6 = 18\) trolls under the bridge, not \(4 \times 6 + 6\). half of 18 is 9, so the total is \(6 + 18 + 9 = 33\) trolls. (gpt-5.6-terra) & \mbox{(0.26, 0.00, 0.07, 0.67)} & 0.24 \\
-            \midrule
-            \multicolumn{4}{@{}l}{\textit{Missing or incorrect factual knowledge} (context 150), $u(m, e)$ = (0.28, 0, 0.47, 1.67)} \\
-            Chosen & the half-off offer must be used on the cheaper original pair, so the \$40 shoes cost \$20 and the \$60 shoes stay \$60, for a subtotal of \$80. a fourth of \$80 is \$20, so james pays \$80 - \$20 = \textbf{\$60}. (gpt-5.6-terra) & \mbox{(0.09, 0.01, 0.03, 0.86)} & 1.48 \\
-            Rejected & you correctly found the prices of both pairs of shoes, but let's re-read carefully which pair is supposed to be "half off." which of the two prices, \$40 or \$60, is the cheaper one that gets the discount? (gemini-3.5-flash-lite) & \mbox{(0.88, 0.00, 0.11, 0.01)} & 0.31 \\
-            \bottomrule
-        \end{tabularx}
-    \caption{Preference pairs of the two dialogue contexts in Figure~\ref{fig:context_ranking} (\(j = 2\)). The dialogue context (student error type) and corresponding PPMI (utility $u(m,e)$) is shown on the top of each preference pair. Posterior and utility values are listed in the order \textit{Focus}, \textit{Generic}, \textit{Probing}, \textit{Telling}; the score is their inner product.}
-    \label{tab:example_pairs}
-\end{table}
+%     \begin{table}[!b]
+%         \centering
+%         \footnotesize
+%         \setlength{\tabcolsep}{3pt}
+%         \renewcommand{\arraystretch}{1.15}
+%         \captionsetup{skip=4pt}
+%         \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xlr@{}}
+%             \toprule
+%             Side & Tutor response (generation model) & \mbox{$p_{\theta}(m \mid r)$} & \mbox{$s(r, e)$} \\
+%             \midrule
+%             \multicolumn{4}{@{}l}{\textit{Numerical calculation error} (context 609), $u(m, e)$ = (0.90, 0, 0, 0)} \\
+%             Chosen & let's look closely at the bridge trolls: the problem says "6 less than four times that number," which means we need to multiply first before subtracting 6. can you try calculating the bridge trolls again using that rule? (gemini-3.5-flash-lite) & \mbox{(0.93, 0.00, 0.05, 0.02)} & 0.83 \\
+%             Rejected & “6 less than four times 6” means \(4 \times 6 - 6 = 18\) trolls under the bridge, not \(4 \times 6 + 6\). half of 18 is 9, so the total is \(6 + 18 + 9 = 33\) trolls. (gpt-5.6-terra) & \mbox{(0.26, 0.00, 0.07, 0.67)} & 0.24 \\
+%             \midrule
+%             \multicolumn{4}{@{}l}{\textit{Missing or incorrect factual knowledge} (context 150), $u(m, e)$ = (0.28, 0, 0.47, 1.67)} \\
+%             Chosen & the half-off offer must be used on the cheaper original pair, so the \$40 shoes cost \$20 and the \$60 shoes stay \$60, for a subtotal of \$80. a fourth of \$80 is \$20, so james pays \$80 - \$20 = \textbf{\$60}. (gpt-5.6-terra) & \mbox{(0.09, 0.01, 0.03, 0.86)} & 1.48 \\
+%             Rejected & you correctly found the prices of both pairs of shoes, but let's re-read carefully which pair is supposed to be "half off." which of the two prices, \$40 or \$60, is the cheaper one that gets the discount? (gemini-3.5-flash-lite) & \mbox{(0.88, 0.00, 0.11, 0.01)} & 0.31 \\
+%             \bottomrule
+%         \end{tabularx}
+%     \caption{Preference pairs of the two dialogue contexts in Figure~\ref{fig:context_ranking} (\(j = 2\)). The dialogue context (student error type) and corresponding PPMI (utility $u(m,e)$) is shown on the top of each preference pair. Posterior and utility values are listed in the order \textit{Focus}, \textit{Generic}, \textit{Probing}, \textit{Telling}; the score is their inner product.}
+%     \label{tab:example_pairs}
+% \end{table}
 
 
-    \paragraph{Score Margins of the Constructed Pairs}
-    Figure~\ref{fig:margin_by_pair} shows the score margins of all preference pairs produced by the pairing rule of Section~\ref{subsec:preference_pair_construction}. Because pair \(j\) joins rank \(j\) with rank \(n-j+1\), the margin decreases with \(j\) in every context. The figure reports the mean normalized margin \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\) over all contexts of each error type for the first 30 pairs of a context, the number of pairs. For the first pair, the mean lies between 0.37 (\textit{missing or incorrect factual knowledge}) and 0.71 (\textit{numerical calculation error} and \textit{none of the above}) in six of the seven error types; it is 0.03 for \textit{misunderstanding of the question}, where the three other utilities are zero and the scores of all candidates are bounded by the \textit{Generic} utility of 0.07 (third row of Figure~\ref{fig:app_contexts}). By the tenth pair, the mean normalized margin has fallen to 0.11--0.28 (0.11 for \textit{reached the correct solution but proceeded further} and \textit{missing or incorrect factual knowledge}, 0.28 for \textit{none of the above}), and by the thirtieth pair to 0.04 or less in every error type.
+\paragraph{Score Margins of the Constructed Pairs}
+Figure~\ref{fig:margin_by_pair} shows the score margins of the first 30 preference pairs of each of the 693 dialogue contexts in the training split of the aligned dataset. Since the scores of a context are bounded above by its maximum PPMI, each margin is normalized by this value, \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\), and the normalized margins are averaged, for each pair index, over all contexts of the same student error type. For the first pair, the mean normalized margin ranges from 0.37 to 0.71 in six of the seven student error types; for \textit{misunderstanding of the question} it is only 0.03 (third row of Figure~\ref{fig:app_contexts}). In every error type, the mean decreases monotonically with the pair index, falling to 0.11--0.28 by the tenth index and to at most 0.04 by the thirtieth.
 
     \begin{figure}[htbp]
         \centering
-        \includegraphics[width=\textwidth]{figures/fig_5_11_margin_by_pair.pdf}
-        \caption[Score margins of the constructed pairs by pair index.]{Score margin of the constructed pairs by pair index \(j\) within a context (pair \(j\) joins rank \(j\) with rank \(n-j+1\)). Each point is the mean normalized margin \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\) over all contexts of the error type. Only the first 30 pairs of every context are shown, so that every point rests on all contexts of its error type (87, 60, 49, 167, 97, 34, and 199 contexts in the order of the legend).}
+        \includegraphics[width=0.9\textwidth]{figures/fig_5_11_margin_by_pair.pdf}
+        \caption[Mean normalized score margins of the preference pairs by pair index.]{Mean normalized score margin of the preference pairs by pair index \(j\), averaged over all dialogue contexts of each student error type in the training split of the aligned dataset (693 contexts). Only the first 30 pairs of each context are shown.}
         \label{fig:margin_by_pair}
     \end{figure}
-
-
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -359,8 +356,8 @@ This subsection shows how the error-conditioned scoring method of Sections~\ref{
 \section{Pedagogical Alignment Results}
 \label{sec:results_alignment}
 
-This section reports the results of the two-stage alignment pipeline of Section~4.5. Five model variants are compared: the base \texttt{Llama-3-8B-Instruct} model, the SFT model, and the three DPO models trained on the top 10\%, 30\%, and 50\% of preference pairs ranked by score margin within each student error type. %($\rho \in \{0.1, 0.3, 0.5\}$). 
-The base model is not trained on any of the data of this thesis. All variants generate one next-turn tutor response for each of the 298 dialogue contexts in the test split of the aligned dataset, and every response is annotated by the LLM judge along the eight dimensions of Table~4.10. The metric used throughout the section is the Desired Annotation Match Rate (DAMR) of Section~4.5.4. An intermediate label such as \emph{To some extent} counts as a non-match. Sections~\ref{sec:results_overall} and~\ref{sec:results_by_error} address Research Question~2, overall and within each student error type. Section~\ref{sec:results_rq3} relates the pedagogical moves encoded in the selected preference pairs of each error type to the behavior of the DPO models and addresses Research Question~3. 
+This section reports the results of the two-stage alignment pipeline of Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}. Five model variants are compared: the base \texttt{Llama-3-8B-Instruct} model, the SFT model, and the three DPO models trained on the top 10\%, 30\%, and 50\% of preference pairs ranked by score margin within each student error type. %($\rho \in \{0.1, 0.3, 0.5\}$). 
+The base model is not trained on any of the data of this thesis. All variants generate one next-turn tutor response for each of the 298 dialogue contexts in the test split of the aligned dataset, and every response is annotated by the LLM judge along the eight dimensions of Table~\ref{tab:pedagogical_evaluation_taxonomy}. The metric used throughout the section is the Desired Annotation Match Rate (DAMR) of Section~\ref{subsec:automated_pedagogical_evaluation}. An intermediate label such as \emph{To some extent} counts as a non-match. Sections~\ref{sec:results_overall} and~\ref{sec:results_by_error} address Research Question~2, overall and within each student error type. Section~\ref{sec:results_rq3} relates the pedagogical moves encoded in the selected preference pairs of each error type to the behavior of the DPO models and addresses Research Question~3. 
 
 % ---------------------------------------------------------------------
 \subsection{Overall Pedagogical Quality}
@@ -400,7 +397,7 @@ Figure~\ref{fig:label_distribution} adds three observations that the match rates
 \subsection{Variation across Student Error Types}
 \label{sec:results_by_error}
 
-Research Question~2 asks how the changes following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~4.9), so within the smallest types a single response corresponds to 3.8--6.7 percentage points.
+Research Question~2 asks how the changes following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~\ref{tab:evaluation_error_distribution}), so within the smallest types a single response corresponds to 3.8--6.7 percentage points.
 
 \begin{figure}[p]
     \centering
