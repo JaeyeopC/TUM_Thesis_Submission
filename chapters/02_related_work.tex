@@ -1,405 +1,292 @@
-% % !TeX root = ../main.tex
-% % Add the above to each chapter to make compiling the PDF easier in some editors.
-
-
-% % https://nlp.stanford.edu/pubs/calhoun.pdf?utm_source=chatgpt.com 라벨 전이 영감을 받았다. 
-
-% \chapter{Background and Related Work}\label{chapter:related_work}
-% % 여기서 우리는 논문에서 사용된 methodology에 대한 theoretical background 및 methodology 선택에 대한 기반 근거 및 일반적인 방법론들을 Education 관점에서 설명한다.  
-
-% % =========================================================
-% % 2.1. Large Language Model-based Intelligent Tutoring Systems
-% % =========================================================
-% \section{From Intelligent Tutoring Systems to LLM-based Tutors} % Pedagogy 
-% % 여기서 우리의 아이디어에 대한 theoretical Background를 설명한다.
-% \subsection{Learning Sciences and Intelligent Tutoring Systems}
-% % 좋은 튜터링이란? 그리고 Scaffolding 등 교육 용어 정의, Rule-based 
-% % https://journals.sagepub.com/doi/10.3102/003465430298487 power of Feedback 
-% % https://aclanthology.org/2023.findings-emnlp.130.pdf class framework
-% % Formative
-
-% % https://aclanthology.org/2025.naacl-long.57.pdf - Gounding the Taxonomy in the Learning Science Principles
-% \subsection{Conversational Tutoring and Generative AI Tutors} 
-% % Rule-based 시스템에서 conversational 시스템으로 발전한 것을 쓰고, 왜 Gen AI가 교육에 적합하고 어떻게 발전하고, 어떤 예제들이 있는지 밝힌다.
-
-% % =========================================================
-% % 2.2. Educational Dialogue Analysis
-% % =========================================================
-% \vspace{2ex}
-% \section{Educational Dialogue Analysis}
-
-% % 2.2.1 
-% \subsection{Classroom Discourse vs Tutoring Dialogues}  % 논문의 scope를 tutoring으로 정한 이유 (오타 수정: Tuorting → Tutoring)
-% % Classroom -> Accountable Talk Move 
-% % 2.2.2
-% \subsection{Tutoring Dialogue Datasets and Annotation Schemes}
-% % 어떤 데이터들이 있고 데이터들의 한계점 및 왜 이러한 데이터를 썼는지. 전체 데이터셋이 아니라 내가 확인해보았던 데이터셋들
-%     \paragraph{Dataset...1,2,3,4, }
-%     \paragraph{Summary } 
-%         % 이런 이런 데이터셋들이 있는데, 이러이러한 이유로 수학 데이터에서 mathdial & stepverify를 사용했다...
-%     \paragraph{Limitations of Tutoring Datasets} 
-%         % towards responsible development of Generative AI for educations에 논문들 언급 및 MathDial 등등 논문들이 언급을 하고 있음 -> 4.2에서 사용
-
-% \subsection{Educational Dialogue Acts and Tutor Strategies}  % https://student-journals.ucl.ac.uk/rdl/article/id/1699/ 
-% % Dialogue Act 개념을 이야기하고, 왜 필요한지 그리고 이거를 왜 하는지 설명. 학생의 outcome이나 튜터의 move 등을
-%     % Traditional Approach (Machine Learning Algorithm - RNN & LSTM)
-%     % LLM-Based Approach (Prompting, Fine-Tuning 등  - Transformer Based  )
-
-%     \paragraph{Learner-State Signals and Tutor Strategies}  % 왜 분류기를 해야 하는지 이유 1 - Student Error 기준으로
-%         % Aligning Tutor Discourse Supporting Rigorous Thinking with Tutee Content Mastery for Predicting Math Achievement. 
-
-%     \paragraph{Tutor Strategies and Learner Outcomes} % 왜 분류기를 해야 하는지 이유 2 - 
-%         % Exploring LLMs for Predicting Tutor Strategy and Student Outcomes in Dialogues
-%         % TRAINING LLM-BASED TUTORS TO IMPROVE STUDENT LEARNING OUTCOMES IN DIALOGUES
-
-%     \paragraph{Dialogue Act Classification Paradigm}
-%         % https://rhr0916.tistory.com/406
-
-%     \paragraph{Tutor-Move Classification} % -- 없어도 될듯?
-%         % Review automatic classification approaches
-%         % Briefly discuss context, domain adaptaion (e.g., LearnLM), and limited annotation 
-
-%     \paragraph{Adaptive Tutor Move Selection and Tutor Policy} % Tutor Move Classification과 Tutor Policy를 구분해야 한다. 
-%         % 선생님의 strategy는 학생의 영향을 받으면서도 학생의 learning outcome에 영향을 준다....  우리의 연구에서   
-%         % Tutor policy (Dialogue Act Policy) -> Turn Level, Context  
-%         % Speaker TUrn Level Control...
-  
-
-% % =========================================================
-% % 2.3. Towards Pedagogically Aligned LLMs
-% % =========================================================
-% \vspace{2ex}
-% \section{Pedagogical Alignment of LLM-Based Tutors}
-% % https://arxiv.org/pdf/2606.21502 -> related work 확인
-
-% \subsection{Explicit Pedagogical Instructions via Prompting}
-% % Instructors as Innovators: A future-focused approach to new AI learning opportunities, with prompts
-% % Assigning AI: Seven Approaches for Students, with Prompts
-
-% \subsection{Supervised Fine-Tuning}  % -> 한계 
-% \subsection{Domain Adaptation}
-% \subsection{Preference Optimization}
-%     \paragraph{Preference Scoring}
-%     % Towards Pedagogically Aligned LLM Tutors for Math Mistake Remediation.
-%     % TRAINING LLM-BASED TUTORS TO IMPROVE STUDENT LEARNING OUTCOMES IN DIALOGUES
-%     % Less is more에 있는 backgroudn ( RLHF + Preference Opimization 추가)
-% % \paragraph{Limitations} % 오타 수정: limitations → Limitations, Catastrophic Forgetting 오타 수정
-
-% % https://arxiv.org/pdf/2605.29582v2 PEARL: Training Socratic Tutors with Pedagogically Aligned Reinforcement Learning
-
-
-% % =========================================================
-% % 2.4. Pedagogical Evaluation of LLMs
-% % =========================================================
-% \vspace{2ex}
-% \section{Pedagogical Evaluation of LLMs}
-
-% % https://arxiv.org/pdf/2510.22581
-% % https://arxiv.org/pdf/2305.18290
-% % https://arxiv.org/pdf/2306.05685
-% % https://arxiv.org/pdf/2009.06978 
-% % https://storage.googleapis.com/deepmind-media/LearnLM/LearnLM_paper.pdf
-% % https://aclanthology.org/2025.emnlp-main.11.pdf
-% % https://arxiv.org/pdf/2205.07540 
-% % https://chatgpt.com/share/6aacf929-418c-83eb-9c10-fb975e8d0c98
-%     \subsection{Human-Centric Evaluation}
-
-%     \subsection{Automatic Evaluation}
-
-%     \subsection{Rubric-Based LLM-as-a-Judge}
-
-%     \subsection{Benchmark-Based Evaluation}
-
-  
-
-
-
-
-% % % =========================================================
-% % % 
-% % % =========================================================
-% % \vspace{2ex}
-% % \section{Towards pedagogically Aligned LLMs}
-% % \subsection{Prompt Based}
-% % \subsection{Fine-Tuning and Policy-Based Approaches}
-% % \subsection{}
-
-
-
-
-
-
-
-% % See~\autoref{tab:sample}, \autoref{fig:sample-drawing}, \autoref{fig:sample-plot}, \autoref{fig:sample-listing}, \autoref{fig:tum}, \autoref{fig:tumslide}.
-
-
-% % \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
-
-% % \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
-
-% % \done{Nevertheless, celebrate it when it is done!}
-
-
-% % Data for LLM Alignmen Part - https://arxiv.org/pdf/2310.01377
-
-
-% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %% %
-
-
-% ------------------------------------------------------------------
-% Background and Related Work -- LaTeX version of the restructured
-% background notes ("From Teacher-Student Interaction to Pedagogical
-% Alignment: Verified Background Notes on Learning Science, Tutoring
-% Dialogue, Tutoring Corpora, and LLM Tutor Alignment").
-%
-% Requirements in the preamble of the thesis:
-%   \usepackage{longtable}   % the two tables may break across pages
-%   \usepackage{booktabs}
-%   \usepackage{array}       % ragged-right table columns
-%   \usepackage[style=apa,backend=biber]{biblatex}   % or any author-year style
-%   \addbibresource{background_v3.bib}
-% Citations use \parencite{} -> (Name, Year) and \textcite{} -> Name (Year).
-% ------------------------------------------------------------------
 
 \chapter{Background and Related Work}
-\label{chap:background}
+\label{chap:related-work}
 
-% This chapter reviews the work on which the study builds. Section~\ref{sec:human-to-llm} traces the line from human tutoring to LLM-based tutors. Section~\ref{sec:learning-science} presents the learning-science concepts that later tutoring work cites most often, and Section~\ref{sec:conversational-tutoring} follows the dialogue-based intelligent tutoring systems into generative AI tutors. Section~\ref{sec:dialogue-analysis} turns to educational dialogue analysis: the classroom and tutoring traditions, the tutoring corpora that are publicly available and what they label about the student and the tutor, and the use of dialogue acts to model learner signals and tutor strategies. Section~\ref{sec:alignment} reviews how LLM tutors have been pedagogically aligned and where pedagogical knowledge enters each method. Section~\ref{sec:evaluation} reviews how such alignment has been evaluated. Section~\ref{sec:student-tutor} collects the works that model both the student side and the tutor side of a tutoring dialogue.
+This chapter provides the background for the thesis and reviews the work it builds on. It moves from the general to the specific. Section~\ref{sec:learning-science} summarizes the learning-science theories that describe how a tutor should respond to a learner, and in particular to a learner's error. Sections~\ref{sec:its} and~\ref{sec:llm-tutors} show how these theories were operationalized in Intelligent Tutoring Systems (ITS) and how ITS evolved into today's tutors based on large language models (LLMs). Section~\ref{sec:data} reviews educational dialogue data, the settings in which it is collected, and the publicly available datasets. Section~\ref{sec:dialogue-acts} explains why dialogue acts are the central unit of analysis for such data, and Sections~\ref{sec:student}--\ref{sec:joint} review how prior work models the student side, the tutor side, and both sides jointly. Section~\ref{sec:alignment} reviews how LLMs have been steered towards pedagogically desirable behavior through prompting, supervised fine-tuning, and preference optimization. Section~\ref{sec:summary} summarizes the chapter and identifies the research gap.
 
-\section{From Human Tutoring to LLM-Based Tutors}
-\label{sec:human-to-llm}
+\section{Learning-Science Foundations}
+\label{sec:learning-science}
 
-This section traces the line from human tutoring to LLM-based tutors. Section~\ref{sec:learning-science} presents the learning-science concepts on which tutoring research rests, and Section~\ref{sec:conversational-tutoring} follows the dialogue-based intelligent tutoring systems that sought to reproduce human tutoring into generative AI tutors.
+Research on tutoring systems rests on a small number of learning theories. This section introduces only those that later matter for tutoring dialogue, and states for each what it implies for the way a tutor should react to a student.
 
-    \subsection{Learning-Science Foundations}
-    \label{sec:learning-science}
-    \textcite{bloom1984sigma} compared conventional classroom instruction with individual turoing combined with mastery learning and foudn that the performance of tutored sutdents was about two standard deviation above the average sutdent from the conventional settings, which he calls the `\emph{2 sigma problem}. \emph{Scaffolding} offers an explanation of how tutoring can support the learner's performance without impeding their autonomy \textcite{wood1976role}. They described six tutor functions: recruiting interest, reducing degrees of freedom, maintaining direction, marking critical features, controlling frustration, and demonstrating. Scaffolding is commonly understood to operate within the \emph{Zone of Proximal Development} (ZPD), which is the distance between what a learner can do alone and what the learner can do under guidance \parencite{vygotsky1978mind}. 
+\paragraph{From Behaviorism to Cognitive Theories}
 
-    \textcite{vandepol2010scaffolding} specified three key characteristics that scaffolding requires of the tutor: \emph{contingency}, \emph{fading}, and \emph{transfer of responsibility}. \emph{Contingency} means that support is adapted to the learner's current performance. \emph{Fading} means that support decreases over time. \emph{Transfer of responsibility} means that responsibility for the task passes to the learner. \citeauthor{vandepol2010scaffolding} claim that the measurement of scaffolding, especially its contingency, remains a central challenge for effectiveness research. \textcite{reiser2004scaffolding} distinguished two mechanisms through which scaffolding works. \textcite{reiser2004scaffolding} distinguished two mechanisms through which scaffolded tools can support learners. \emph{Structuring} guides the learner through the components of a task. \emph{Problematizing} makes the task harder in the short term by forcing the learner to engage with disciplinary content. 
-    
-    However, when should a tutor intervene? In every learning environment, tutors must decide when to give information and when not to.  \textcite{koedinger2007assistance} called this decision the \emph{assistance dilemma} and concluded that the optimal balance remains an open empricial question. \path{Feedback} is among the strongest influences on achievement, but its effect can be positive or negative depending on the type of feedback and the way it is given \parencite{hattie2007power}.
+Behaviorism views learning as a change in observable behavior that is shaped by reinforcement. Skinner's teaching machines and programmed instruction translated this view into instructional design: material is split into small steps, the learner responds to each step, and feedback follows immediately~\parencite{skinner1954}. This design is an important intellectual precursor to computer-assisted instruction, and its implication for tutoring is simple: learner errors should be detected and addressed promptly.
 
-    The effectiveness of tutoring depends not only on what tutors say but also on how learners construct understanding in response to tutor support. \textcite{chi2001learning} tested three explanations of this effect: a tutor-centered explanation, a student-centered explanation, and an interactive explanation. In their second study, tutors were prevented from giving explanations and feedback and were asked to prompt students instead. Students achieved comparable learning gains even when tutors were restricted to prompting rather than explaining or providing feedback. They later characterizes this effect within the ICAP framework, which orders engagement by the learner's observable behavior as passive, active, constructive, and interactive \parencite{chi2014icap}. Under this framework, interactive engagement requires both partners to build on each other's contributions.
+Cognitive theories shifted attention from observable behavior to the mental representations underlying it. Anderson’s ACT-R theory describes skill acquisition as the gradual compilation of declarative knowledge into procedural production rules. In model-based tutoring, this allows both a skill and a learner’s deviation from it to be represented at the level of individual rules~\parencite{anderson1995}. Cognitive Load Theory further emphasizes that working memory is limited and that instruction should avoid imposing unnecessary processing demands~\parencite{sweller1988}. Together, these perspectives suggest that feedback on an error should focus on the specific step or knowledge component involved rather than restating the entire solution.
 
-    Finally, research on naturalistic tutoring shows what tutors actually do. \textcite{graesser1995collaborative} identified a common five-step tutoring frame; The tutor asks a question, the student answers, the tutor gives short feedback, the two improve the answer together, and the tutor assesses understanding. However, untrained tutors rarely diagnose misconceptions or use Socratic strategies. On the other hand, \textcite{lepper2002wisdom} found that exptert tutors adopt a Socratic and indirect approach. They summarized effeictive tutoring in the INSPIRE model, which desribes tutors as intelligent, nurturant, Socratic, progressive, indirect, reflective, and encouraing. A system that emerely imitates tutoring transcripts may therefore reproduce typical practices of untrained tutors rather than the strategies of expert tutors.
-    
-    
-    \subsection{Conversational Tutoring and Generative AI Tutors}
-    \label{sec:conversational-tutoring}
-    
-    The classical architecture of an intelligent tutoring system (ITS) consists of four components: a domain model, a student model, a tutoring model, and a user-interface model \parencite{nkambou2010introduction}. \textcite{vanlehn2006behavior} characterizes the behavior of ITS in terms of an \textit{inner loop} and an \textit{outer loop}. The inner loop operates on each step a student takes while solving a task and can provide step-level feedback and hints; it can also assess the student's evolving competence and update the student model. Building on this tradition of step-level adaptive support, this subsection examines the dialogue-based branch of ITS research and its extension into generative AI tutors.
-    
-    Dialogue-based ITS were strongly informed by descriptive studies of human tutoring dialogue. AutoTutor operationalized the five-step tutoring frame identified in naturalistic tutoring research \parencite{graesser1995collaborative} through \emph{expectation-and-misconception-tailored dialogue} (EMT) \parencite{graesser2004autotutor,graesser2005autotutor}. Each question carries a list of expected answer components and a list of anticipated misconceptions. The tutor selects its next move from a small set: short feedback, pump, prompt, hint, assertion, correction, answer, and summary. Across evaluations in several domains, AutoTutor produced substantial learning gains relative to non-interactive instructional controls.
-    
-    The benefit of tutorial dialogue depended on whether the instructional material matched students' prior knowledge. \textcite{vanlehn2007dialogues} tested the interaction hypothesis by comparing students who learned conceptual physics through tutorial dialogue with students who learned the same content by reading text. Across seven expeiments, they found that tutorial dialogue outperformed reading only when novices studied material written for more advanced students.
+\paragraph{Constructivism, the Zone of Proximal Development, and Scaffolding}
+
+Constructivist theories hold that learners actively build knowledge rather than receiving it. \citeauthor{vygotsky1978}'s social constructivism locates learning in interaction with a more knowledgeable other and defines the Zone of Proximal Development (ZPD) as the distance between what a learner can do alone and what that learner can do with guidance~\parencite{vygotsky1978}. \textcite{wood1976} introduced the term \emph{scaffolding} for the support a tutor gives within this zone: the tutor reduces the degrees of freedom of the task, keeps the learner oriented towards the goal, marks critical features, and withdraws support as the learner's competence grows~\parencite{wood1976}. Scaffolding is \emph{contingent}: the amount of help depends on what the learner has just done. The implication for responding to errors is that the tutor should increase support step by step and should not hand over the answer if a smaller intervention can still succeed.
+
+\paragraph{Mastery Learning and the Two-Sigma Problem}
+
+\textcite{bloom1984} reported that students who received one-to-one tutoring combined with mastery learning performed substantially better than students in conventional classrooms and framed the search for scalable methods with a comparable effect as the \emph{two-sigma problem}~\parencite{bloom1984}. This result has motivated the development of tutoring systems for four decades. However, later evidence has suggested more moderate effects. \citeauthor{vanlehn2011}'s review found that both human tutoring and step-based ITS produced substantial benefits relative to no tutoring, but concluded that Bloom's two-sigma result was not confirmed~\parencite{vanlehn2011}. 
+
+\paragraph{Feedback and Errors as Learning Opportunities}
+
+Effective feedback is specific and focuses on the task and process rather than on the learner as a person~\parencite{hattie2007}. It also gives learners clear guidance on how to improve or proceed~\parencite{hattie2007}. A related tradition treats errors as diagnostic information. \textcite{brownburton1978} showed with BUGGY that many wrong answers in arithmetic are not random but follow from systematic bugs in an otherwise correct procedure~\parencite{brownburton1978}, and \citeauthor{vanlehn1990}'s repair theory explained how such bugs arise~\parencite{vanlehn1990}. In mathematics education, \textcite{radatz1979} classified errors by their cause, for example language difficulties, deficient prerequisite skills, or the rigid application of a familiar rule~\parencite{radatz1979}. Research on learning from errors suggests that generating errors and receiving corrective feedback can support learning more effectively than attempting to avoid errors altogether~\parencite{metcalfe2017}. Taken together, these literatures imply that the type of error carries information about what help is needed.
+
+\paragraph{Human Tutoring and Classroom Discourse}
+
+Empirical studies of human tutors describe what effective responses look like in practice. \textcite{graesser1995} found that naturalistic tutoring follows a recurring five-step frame in which the tutor asks a question, the student answers, the tutor gives short feedback, both collaboratively improve the answer, and the tutor assesses understanding~\parencite{graesser1995}. \textcite{chi2001} showed that learning in tutoring depends on the student's own constructive activity and on the interaction, and not only on the tutor's explanations~\parencite{chi2001}; the ICAP framework generalizes this into the claim that interactive and constructive engagement produce more learning than active or passive engagement~\parencite{chiwylie2014}. 
+
+Classroom research developed its own vocabulary. \textcite{sinclair1975} described the dominant Initiation--Response--Feedback (IRF) exchange, in which a teacher initiates an exchange, a student responds, and the teacher provides feedback. \textcite{mehan1979} described the closely related Initiation--Response--Evaluation (IRE) exchange, in which the teacher's third turn evaluates the student's response rather than extending or building on it~\parencite{sinclair1975,mehan1979}. Work on dialogic instruction argued that learning benefits when teachers ask authentic questions and take up students' ideas~\parencite{nystrand1997}. Building on these principles, the Accountable Talk framework specified concrete teacher moves, such as revoicing and pressing for reasoning, that make students' thinking public~\parencite{michaels2008}. 
 
 
-      BEETLE II generated natural-language feedback with deep language understanding \parencite{dzikovska2014beetle}. Its curriculum produced large gains over no training, but the generated feedback could not be shown to beat a simpler feedback condition. A review of seventeen years of AutoTutor research reached a consistent conclusion \parencite{nye2014autotutor}. Co-constructed explanation, feedback, conversational scaffolding, and content produced deep learning, whereas the surface features of the animated agent did not.
-    
-    By the end of this era, step-based systems had been found to be nearly as effective as human tutors \parencite{vanlehn2011relative}. Every conversational system, however, depended on hand-authored expectations, misconceptions, and scripts for each topic. This dependence confined the systems to the domains for which authoring had been done.
-    
-    Large language models removed the authoring limit \parencite{kasneci2023chatgpt}. They did not remove the tutoring problem. Neural dialogue tutors imitated tutoring only in constrained scenarios with few concepts and few strategies, and expert annotators found reasoning errors in a large share of their conversations \parencite{macina2023opportunities}. ChatGPT asked to tutor revealed the solution in most MathDial dialogues and often gave incorrect feedback \parencite{macina2023mathdial}.
-    
-    These failures showed that pedagogical ability is not the same as conversational ability. The AI Teacher Test compares an agent's reply with a human teacher's reply to the same student turn \parencite{tack2022aiteacher}. It separates three abilities: speaking like a teacher, understanding the student, and helping the student. Blender and GPT-3 did well on conversational uptake but fell short of teachers on helpfulness. The BEA 2023 shared task on generating teacher responses concluded that reference-based metrics cannot reward pedagogical skill \parencite{tack2023bea}.
-    
-    Field evidence with real students shows that the outcome depends on the tutoring model. \textcite{bastani2025generative} ran a field experiment with high-school mathematics students. An unconstrained GPT-4 tutor improved performance during practice but lowered performance on a later exam taken without the tool. A version that gave hints instead of answers largely removed this harm. \textcite{kestin2025tutoring} ran a randomized trial in a university physics course. A GPT-4 tutor built on learning-science principles produced more learning than an active-learning class, and it did so in less time. The LLM era has therefore solved the interface and much of the domain model of the classical architecture. It has reopened the tutoring model under the name \emph{pedagogical alignment} (Section~\ref{sec:alignment}).
-    
-    \section{Educational Dialogue Analysis}
-    \label{sec:dialogue-analysis}
-    
-    The systems in Section~\ref{sec:conversational-tutoring} all rest on two representations: a description of the student's state and a description of the tutor's move. This section reviews how educational dialogue research has produced those representations. Section~\ref{sec:classroom-vs-tutoring} contrasts the classroom tradition with the tutoring tradition. Section~\ref{sec:tutoring-corpora} lists the publicly available tutoring corpora and records what each of them labels on the student side and on the tutor side. Section~\ref{sec:dialogue-acts} reviews how dialogue acts have been used to model learner signals and tutor strategies and how those signals relate to learning outcomes. Section~\ref{sec:move-classification} reviews why tutor moves have to be classified automatically and which methods are used.
-    
-    \subsection{Classroom Discourse vs.\ Tutoring Dialogues}
-    \label{sec:classroom-vs-tutoring}
-    
-    Research on educational dialogue falls into two traditions that rarely cite each other. The classroom tradition begins with the structure of whole-class talk. That structure was first described as the initiation--response--feedback exchange \parencite{sinclair1975towards} and as the initiation--reply--evaluation sequence \parencite{mehan1979learning}. \textcite{nystrand1997opening} operationalized dialogic instruction with two markers. An \emph{authentic question} is a question without a prespecified answer. \emph{Uptake} occurs when the teacher builds a question on a student's answer. A large observational study of secondary classes found that these markers predicted discussion but occurred rarely \parencite{nystrand2003questions}. \emph{Accountable Talk} \parencite{michaels2008deliberative} became the talk-move taxonomy of the TalkMoves dataset, which annotates teacher and student moves in K--12 mathematics transcripts \parencite{suresh2022talkmoves}. \textcite{demszky2021uptake} formalized uptake as a divergence measure between two utterances. In this tradition the unit of analysis is the move, and the concern is how talk is organized among many participants.
-    
-    The tutoring tradition studies dyads instead \parencite{graesser1995collaborative,chi2001learning}. It describes the student side as a learner state, such as correctness, confusion, or knowledge. It describes the tutor side as a strategy chosen for that learner. AutoTutor's expectation-and-misconception-tailored dialogue is the canonical implementation (Section~\ref{sec:conversational-tutoring}).
-    
-    Transfer between the two traditions is partial. \textcite{cao2025enhancing} pretrained a talk-move classifier on classroom data and fine-tuned it on tutoring data. Classroom pretraining, longer context, and speaker information improved tutoring talk-move classification. Most tutor utterances in the tutoring corpus nevertheless received no talk-move label, a larger share than in classroom data. The Accountable Talk scheme therefore does not encode what a one-to-one setting makes salient, namely the learner's state and the tutor's response to it. The remainder of this chapter is scoped to one-to-one tutoring.
-    
-    \subsection{Tutoring Dialogue Datasets and Annotation Schemes}
-    \label{sec:tutoring-corpora}
-    
-    Two design decisions determine what a corpus can support. The first is whether the student and the tutor are real people or simulated. This decision determines how authentic the learner behavior and the pedagogy are. The second is whether the annotation covers the student side, the tutor side, or both. This decision determines whether the relationship between the two sides can be studied. Table~\ref{tab:corpora} lists the corpora verified for this chapter. Classroom corpora are included for contrast.
-    
-    \begingroup
+
+
+\section{From Learning Theory to Intelligent Tutoring Systems}
+\label{sec:its}
+
+Intelligent tutoring systems (ITSs) are computer systems that adapt instruction to individual learners. A conventional description distinguishes four components~\parencite{woolf2009}: a domain model that represents the knowledge to be taught, a student model that estimates what the learner knows, a tutoring (or pedagogical) model that selects instructional actions, and a user interface through which the learner and system interact. The theories discussed in Section~\ref{sec:learning-science} map onto these components.
+
+\paragraph{Cognitive Tutors} A canonical example is the Cognitive Tutor approach, which is grounded in ACT-R and represents procedural knowledge as production rules~\parencite{anderson1995}. Its cognitive model encodes correct solution procedures and may also include buggy production rules representing common errors or misconceptions. Model tracing relates each student step to actions that can be generated by the cognitive model, enabling immediate feedback and, when a recognized buggy production matches the step, an error-specific message. The tutor estimates learners' developing knowledge to individualize problem selection and support progression toward mastery. Help is available on demand, with multiple levels providing increasingly detailed assistance as needed.
+
+\paragraph{Constraint-Based Tutors} Constraint-based modeling represents domain knowledge as constraints that every correct solution must satisfy. When a student solution violates a relevant constraint, the tutor diagnoses an error and delivers feedback associated with that constraint, without requiring an explicit model of every valid solution path~\parencite{mitrovic1999}.
+
+\paragraph{Inner and Outer Loops} \textcite{vanlehn2006} described tutoring systems as having two loops. The outer loop selects the next task, whereas the inner loop operates on steps within a task. The inner loop can provide minimal or error-specific feedback and hints, assess the learner's evolving knowledge, and update the student model used by the outer loop to select an appropriate next task. \textcite{vanlehn2011} later distinguished tutoring systems by the granularity of their interaction and found that step-based ITSs were substantially more effective than no tutoring and nearly as effective as human tutoring.
+
+{\emergencystretch=3em
+\paragraph{Dialogue-Based Tutors} Unlike tutoring systems that provide step-level guidance through structured problem-solving models, dialogue-based tutoring systems implement tutoring strategies through natural-language interaction. AutoTutor guides learners through a natural-language dialogue organized around expectations (components of a good answer) and misconceptions. It progresses from a pump to a hint, a prompt, and finally an assertion until an expectation is covered, and it corrects misconceptions when they are detected~\parencite{nye2014}. Why2-Atlas analyzes student essays in qualitative physics to identify misconceptions and missing ideas, then engages the learner in a dialogue to address them~\parencite{vanlehn2002}; ITSPOKE adds a spoken interface to this system~\parencite{litman2004}; Affective AutoTutor extended AutoTutor by adapting tutorial dialogue to learners' affective states~\parencite{dmello2012}.
+\par}
+
+\paragraph{Effectiveness} Meta-analyses generally report positive effects of ITS~\parencite{ma2014,kulik2016}. ITS outperform teacher-led group instruction, non-adaptive computer-based instruction, and textbooks, and do not differ significantly from individualized human tutoring~\parencite{ma2014}. A review of fifty controlled evaluations likewise found positive effects overall~\parencite{kulik2016}. Evidence for K--12 mathematics is more mixed, suggesting no negative and perhaps very small positive effects~\parencite{steenbergen2013}.
+
+
+
+
+
+\section{From Intelligent Tutoring Systems to LLM-Based Tutors}
+\label{sec:llm-tutors}
+
+Traditional ITS achieved fine-grained adaptation through hand-authored domain, student, and pedagogical models, but this approach was costly to scale across domains~\parencite{murray2003overview}. Subsequent work increasingly incorporated data-driven, neural, and language-model-based components.
+% Table~\ref{tab:history} summarizes the development from early computer-assisted instruction to LLM-based tutors.
+
+\paragraph{Data-Driven ITS} As interaction logs became more widely available, hand-authored student models were increasingly complemented by models learned from data. Deep Knowledge Tracing introduced recurrent neural networks for knowledge tracing, learning a representation of students' latent knowledge states from sequences of interactions~\parencite{piech2015}. Reinforcement learning was also used to learn pedagogical policies, which map student states to tutor actions, directly from interaction data~\parencite{chi2011}.
+
+
+\paragraph{Neural Dialogue Tutoring} Neural response generation reduced reliance on scripted dialogue, but raised the question of whether generated responses are pedagogically sound. \textcite{tack2022aiteacher} proposed the AI Teacher Test, which compares model responses with real teacher responses on three abilities: speaking like a teacher, understanding the student, and helping the student. They found that Blender and GPT-3 performed significantly worse than teachers, especially on helping the student~\parencite{tack2022aiteacher}. The BEA 2023 shared task extended this evaluation to a broader range of systems~\parencite{tack2023bea}. \textcite{macina2023opportunities} identified limited and low-quality tutoring data, along with inadequate modeling of student understanding and pedagogical strategies, as central obstacles for neural dialogue tutoring~\parencite{macina2023opportunities}.
+
+\paragraph{LLM-Based Tutors} Large language models made fluent, open-ended tutoring dialogue possible across a broader range of domains. Deployed systems such as Khanmigo rely on carefully engineered prompts\parencite{khanmigo}; research systems combine prompting with learning-science design principles~\parencite{schmucker2024,sonkar2023class}, combine an LLM with an AutoTutor-style dialogue structure and guardrails~\parencite{palchowdhury2024}, apply pedagogy-informed post-training or fine-tuning to improve tutoring behavior~\parencite{learnlm2024,liu2024socraticlm}, or assist human tutors in real time~\parencite{wang2024tutorcopilot}.
+
+\paragraph{Why Alignment Is Needed} General-purpose LLMs are trained to be helpful assistants, which can conflict with tutoring strategies that require withholding answers and guiding students through productive struggle. In MathDial, ChatGPT prompted to act as a teacher often revealed solutions directly and provided incorrect feedback~\parencite{macina2023mathdial}. A field experiment with high-school students found that access to a standard GPT-4 interface improved practice performance but reduced performance on a later unassisted exam, whereas a version with teacher-designed safeguards largely avoided this harm~\parencite{bastani2025}. In contrast, a randomized controlled trial at university level found that a carefully designed AI tutor led to larger learning gains in less time than in-class active learning~\parencite{kestin2025}. Together, these findings suggest that the educational value of an LLM tutor depends substantially on how its behavior is designed and constrained for learning. 
+
+
+
+
+\section{Educational Dialogue Data}
+\label{sec:data}
+
+\subsection{Settings: Classroom Discourse and Tutoring Dialogue} \label{sec:settings}
+While this distinction is only mentioned in a few papers \parencite{cao2025enhancing}, we noticed that  educational dialogue are commonly distinguished in two settings. \emph{Classroom discourse} involves whole-class interaction between one teacher and multiple students and is typically derived from recorded classroom lessons that are subsequently transcribed~\parencite{demszky2023ncte,suresh2022talkmoves}. \emph{Tutoring dialogues} involve one-to-one, and sometimes small-group, interaction between a tutor and a learner \parencite{caines2020tscc,macina2023mathdial,stasaski2020cima,wang2024bridge, han2024recipe4u}. The contrast is useful for interpreting the meaning of annotations, but it does not capture the full range of educational dialogue. In addition, recent work has used LLMs to generate partly or fully synthetic tutoring dialogues, for example in MathDial, CLASS, and SocraticLM~\parencite{macina2023mathdial,sonkar2023class,liu2024socraticlm}.
+
+\subsection{Differences Between the Two Settings} \label{sec:setting-differences}
+The two settings differ in ways that shape what can be annotated and modeled. In classroom discourse, a teacher interacts with multiple students, and interaction often follows initiation--response--feedback (IRF) sequences. Teachers must also manage participation across the class. Consequently, analyses often focus on the quality of teacher talk, including discourse moves, uptake of student ideas, and question types, and may relate these measures to instructional-observation scores or class-level learning outcomes \parencite{demszky2023ncte, suresh2022talkmoves, zent2025piivot}. Because individual students may contribute only a small number of turns in whole-class recordings or interact with class peers, tracing a particular student's errors and the teacher's subsequent response is difficult. 
+
+The two settings also pose different data-collection constraints. To our best knowledge, the publicly available classroom corpora are frequently derived from audio or video recordings and subsequent transcripts of naturally occurring lessons, which can contain transcription noise and require careful privacy protection, particularly when minors are recorded. Tutoring corpora are often smaller and more text-based, but can provide denser evidence about a learner's reasoning and a tutor's targeted response. Because this thesis investigates how a tutor should respond to a specific student error, tutoring dialogue is the more directly relevant setting.
+
+
+
+\begin{table}[t]
+    \centering
     \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \renewcommand{\arraystretch}{1.15}
-    \setlength{\LTcapwidth}{\linewidth}
-    \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
-    \caption{Publicly available tutoring corpora and what they label on the student side and on the tutor side. Classroom corpora are included for contrast.}
-    \label{tab:corpora} \\
+    \begin{tabularx}{\textwidth}{@{}L{2.4cm}cL{2.6cm}L{2.6cm}YL{1.5cm}@{}}
     \toprule
-    \textbf{Corpus} & \textbf{Setting} & \textbf{Student; tutor} & \textbf{Domain; size} & \textbf{Student-side labels} & \textbf{Tutor-side labels} \\
+    Dataset & Set. & Domain & Size & Participants & Access \\
     \midrule
-    \endfirsthead
-    \multicolumn{6}{@{}l}{\emph{Table~\ref{tab:corpora} continued}} \\
-    \toprule
-    \textbf{Corpus} & \textbf{Setting} & \textbf{Student; tutor} & \textbf{Domain; size} & \textbf{Student-side labels} & \textbf{Tutor-side labels} \\
-    \midrule
-    \endhead
+    NCTE~\parencite{demszky2023ncte} & C & Math, grades 4--5 & 1,660 lesson transcripts & Real classes & Request form \\
+    TalkMoves~\parencite{suresh2022talkmoves} & C & K--12 math & 567 lesson transcripts & Real classes & Open \\
+    CIMA~\parencite{stasaski2020cima} & T & Italian for English speakers & 391 dialogues & Crowdworkers (role-play) & Open \\
+    TSCC~\parencite{caines2020tscc,caines2022tscc} & T & English as a second language & 260 chat lessons (v2) & Real teachers and learners & Request form \\
+    MathDial~\parencite{macina2023mathdial} & T & Math word problems & ca.~3k dialogues & Human teachers, LLM student & Open \\
+    StepVerify~\parencite{daheim2024stepwise} & T & K--12 math word problems & 1,002 solutions (612 problems) & Teachers; LLM solutions from MathDial & Open \\
+    Bridge~\parencite{wang2024bridge} & T & Elementary math & 700 conversation excerpts & Real tutoring sessions & Open \\
     \bottomrule
-    \endfoot
-    \endlastfoot
-    Bridge \parencite{wang2024bridge} & real; real & elementary-school students; human tutors, expert annotation & mathematics; 700 conversations & expert diagnosis of the student's misunderstanding & strategy, intention, expert rewrite \\
-    TSCC \parencite{caines2020tscc} & real; real & learners of English; teachers & English as a second language; 102 lessons & grammatical error corrections, proficiency level & teaching focus, sequence type \\
-    CS1QA \parencite{lee2022cs1qa} & real; real & students; teaching assistants & programming; 9,237 question--answer pairs & question type, relevant code & --- (answer retrieval) \\
-    SAGA22 \parencite{cao2025enhancing} & real; real & high-dosage tutoring; remote tutors & mathematics; 121 sessions & student talk moves & tutor talk moves \\
-    QATD\_2k \parencite{zent2025piivot} & real; real & secondary students; expert tutors & mathematics; largest open real-world tutoring set of its kind & --- & talk moves assigned automatically (per release) \\
-    TalkMoves \parencite{suresh2022talkmoves}, classroom & real; real & K--12 classes & mathematics; 567 transcripts & student talk moves & teacher talk moves; general dialogue acts \\
-    NCTE \parencite{demszky2023ncte}, classroom & real; real & elementary classes & mathematics; 1,660 transcripts & student reasoning (subset) & dialogic moves; observation scores; test scores \\
-    MathDial \parencite{macina2023mathdial} & simulated; real & LLM student with misconception profiles; human teachers & mathematics; 2,861 dialogues & initial incorrect solution, teacher-described confusion, dialogue-level success & pedagogical move per teacher turn \\
-    StepVerify \parencite{daheim2024stepwise} & simulated; real & LLM solutions; teacher annotators & mathematics; 1,002 solutions & teacher annotation of the student's solution steps & --- \\
-    MRBench / BEA 2025 \parencite{maurya2025unifying,kochmar2025findings} & simulated; mixed & MathDial and Bridge contexts; LLM and human tutors & mathematics; 192 conversations, 1,596 responses & inherited from the source contexts & eight pedagogical dimensions \\
-    ITSPOKE corpora \parencite{litman2006correlations} & real; real and computer & students; human tutor or spoken ITS & qualitative physics & student dialogue acts & tutor dialogue acts \\
-    CIMA \parencite{stasaski2020cima} & simulated; simulated & crowdworkers role-playing both sides & second-language exercises & student actions & tutor action strategies \\
-    CLASS data \parencite{sonkar2023class,sonkar2024pedagogical} & simulated; simulated & GPT-4 student and tutor agents & biology & evaluation of the student response & action field, subproblem state \\
-    SocraTeach \parencite{liu2024socraticlm} & simulated; simulated & multi-agent LLM pipeline; several simulated student types & mathematics; 35K dialogues & partial (student type) & partial (Socratic dialogue) \\
-    Book2Dial \parencite{wang2024book2dial} & simulated; simulated & LLM-generated from textbooks & textbook subjects & --- & --- \\
-    \end{longtable}
-    \endgroup
-    
-    The corpora divide into human-authored and synthetic data. Human-authored corpora, in which both the student and the tutor are real people, are the most authentic, but they rarely label both sides. Bridge is the only verified public corpus in which a learner-side diagnosis and a tutor move are human-labeled on the same turn, and it reports the expert's decision chain without statistics that relate the two sides \parencite{wang2024bridge}. The other human-authored corpora label one side only, or they label the student with something other than a conceptual misunderstanding, such as grammatical errors in TSCC \parencite{caines2020tscc} or question types in CS1QA \parencite{lee2022cs1qa}. Synthetic corpora, in which an LLM plays the student, the tutor, or both, trade authenticity for scale. Those with real tutors hold most of the available tutor-move annotation: MathDial labels every teacher turn but describes the student only at the dialogue level \parencite{macina2023mathdial}, StepVerify adds a teacher-annotated student-side layer for the same problem pool without tutor moves \parencite{daheim2024stepwise}, and MRBench and the BEA 2025 data label the tutor response only \parencite{maurya2025unifying,kochmar2025findings}. Those with simulated tutors, such as CIMA, the CLASS data, SocraTeach, and Book2Dial, are the largest, but they describe what a strong LLM, or a person playing a role, believes tutoring looks like, and apart from CIMA and CLASS they carry at most partial labels.
-    
-    Whether human-authored data yields better tutors than synthetic data has not been tested directly. No verified study compares tutors trained on real-student data with tutors trained on simulated-student data under otherwise matched conditions. The indirect evidence favors human-authored data. \textcite{scarlatos2026simulated} formally defined the student-simulation task and benchmarked simulation methods against a real mathematics tutoring corpus on linguistic, behavioral, and cognitive metrics. Prompted simulations performed poorly. Fine-tuning and preference optimization on real dialogues improved the simulations substantially but still left them clearly short of real students. Teachers who tutored LLM-simulated students reported problems of authenticity, language complexity, emotional flatness, unnatural attentiveness, and logical inconsistency \parencite{martynova2025simulate}. Neural tutors that handled constrained role-play data well performed poorly on real teacher--student dialogues \parencite{macina2023opportunities}. Synthetic textbook-grounded dialogues helped fine-tuning but suffered from hallucination and repetition \parencite{wang2024book2dial}. Two further limitations apply to the corpora in Table~\ref{tab:corpora}. None of them records a measured learning gain for a tutor move, so the studies that use them judge pedagogical quality by proxies such as dialogue-level success \parencite{macina2023mathdial}, human preference \parencite{wang2024bridge}, or rubric dimensions \parencite{maurya2025unifying}. Annotation schemes also differ from corpus to corpus, as Table~\ref{tab:corpora} shows, and the labels are noisy: agreement on MathDial's tutor moves was only moderate and improved when two of its categories were merged \parencite{macina2023mathdial}, and move distributions are heavily imbalanced, with most tutoring utterances carrying no talk move and some moves occurring rarely \parencite{cao2025enhancing,moreaupernet2024classifying,lin2023robust}.
-    
-    \subsection{Educational Dialogue Acts and Tutor Strategies}
-    \label{sec:dialogue-acts}
-    
-    A dialogue act labels an utterance by its communicative function rather than by its surface form \parencite{stolcke2000dialogue}. General-purpose inventories are too coarse for tutoring, because a hint, a probing question, and a direct explanation are all statements or questions in such inventories. Educational corpora therefore define their own schemes, and the granularity of a scheme matters. Refining a coarse tutoring scheme into a fine-grained one raised annotator agreement and exposed associations between act sequences and learning that the coarse scheme had hidden \parencite{vail2014identifying}.
-    
-    \paragraph{Student side}
-    
-    The value of a tutor move depends on the learner's state, as contingency predicts (Section~\ref{sec:learning-science}). Dialogue-act bigrams confirmed this dependence. \textcite{litman2006correlations} found that learning correlated with joint tutor--student act patterns, and the same tutor act correlated positively or negatively depending on the corpus and on the preceding student act. In a Java tutoring corpus, positive feedback after a student's confirmation question was the only bigram positively correlated with learning gain, whereas consecutive tutor directives were negatively correlated \parencite{vail2014identifying}. Intelligent tutoring systems maintained an explicit model of the learner for this reason. Model tracing matched each student action against correct and incorrect production rules \parencite{anderson1995cognitive}. Knowledge tracing maintained a probability that the student had learned each skill and updated it after every step \parencite{corbett1995knowledge}. Constraint-based modeling diagnosed a solution by the constraints it violated \parencite{ohlsson1992constraint}.
-    
-    In LLM-based tutoring, the learner-side signal has instead been supplied at the level of a single turn. Bridge conditions generation on an expert's diagnosis of the student together with a strategy and an intention \parencite{wang2024bridge}. StepVerify conditions generation on a verified description of the student's solution \parencite{daheim2024stepwise}. \textcite{scarlatos2025training} condition training on the predicted correctness of the student's next turn. Conditioning on such a signal made responses more preferred in Bridge and more targeted, more often correct, and less often hallucinated in StepVerify. Daheim et al. also noted a trade-off, because verification sometimes made responses less actionable. The learner-side signal is, however, hard to extract automatically. In the BEA 2025 shared task, systems detected whether a response identified a mistake more reliably than they judged where the mistake was or whether the guidance was appropriate \parencite{kochmar2025findings}.
-    
-    \paragraph{Tutor side}
-    
-    Tutor strategies are associated with outcomes, so a move label can serve as a proxy for pedagogical quality. Prompting was as effective as explaining in human tutoring \parencite{chi2001learning}. In MathDial most confusions were resolved through scaffolding questions, and only a small share were resolved by revealing the answer \parencite{macina2023mathdial}. \textcite{ikram2025exploring} regressed dialogue success on tutor moves and found that revealing the answer was negatively associated with success. Tutor strategy was highly indicative of student outcomes, even though LLMs struggled to predict the next strategy. The sign of a move nevertheless depends on the learner's state. \textcite{abdelshiheed2024aligning} predicted achievement from tutor talk moves and from mastery estimates of an intelligent tutoring system. Tutor talk that encouraged mathematical reasoning predicted achievement for students with high mastery, whereas revoicing of student contributions predicted achievement for students with lower mastery. The combination of talk moves and mastery predicted achievement better than either source alone. In large-scale online tutoring, tutor and student actions alone could not adequately predict performance \parencite{lin2022goodmove}. All of these findings are correlational. A hint occurs when a student is stuck, so move frequencies do not identify causal effects.
-    
-    \subsection{Automatic Classification of Tutor Moves}
-    \label{sec:move-classification}
-    
-    The move labels in the corpora above were produced by hand. Some corpora were coded by members of the research team or by expert raters who first established inter-rater reliability on a coding protocol \parencite{suresh2022talkmoves,cao2025enhancing,moreaupernet2024classifying}. Bridge was annotated by experienced mathematics teachers \parencite{wang2024bridge}. Other corpora outsourced the work to crowdworkers recruited through online platforms, who labeled their own turns as they wrote them \parencite{stasaski2020cima,macina2023mathdial}. Neither route scales. Hand-coding by trained observers is described as expensive and not readily scalable \parencite{suresh2022finetuning,cao2025enhancing}, and analysis at scale therefore requires automatic classification \parencite{moreaupernet2024classifying}.
-    
-    Three families of methods are used. The first family is statistical sequence models over lexical and prosodic features. The hidden Markov model of \textcite{stolcke2000dialogue}, which combines a dialogue grammar with word n-grams, established this approach for conversational speech. The second family is fine-tuned pretrained encoders such as BERT and RoBERTa. The target utterance is classified together with neighboring utterances and speaker information \parencite{suresh2022finetuning,cao2025enhancing}, and the encoder is sometimes first adapted by continued pretraining on in-domain text \parencite{gururangan2020dont} or on classroom talk-move data \parencite{cao2025enhancing}. The third family is large language models, which are applied through prompting, through supervised learning on their embeddings, or through fine-tuning \parencite{moreaupernet2024classifying,ikram2025exploring}. In in-class tutoring sessions, a fine-tuned GPT-3.5 classifier outperformed both a RoBERTa classifier and multi-step prompting \parencite{moreaupernet2024classifying}.
-    
-    Two properties of educational data affect all three families. First, context matters. Preceding and following utterances improved classroom talk-move classification \parencite{suresh2022finetuning}, and several utterances of context with speaker prefixes gave the best tutoring result \parencite{cao2025enhancing}. Second, label distributions are heavily imbalanced, because most utterances carry no move and some moves are rare \parencite{moreaupernet2024classifying,lin2023robust}. Macro-averaged metrics and imbalance-aware training are therefore required \parencite{ganesh2021teacher,lin2023robust}.
-    
-    Classification must be kept apart from policy. A classifier describes a move after the fact and is judged by agreement with annotators, whereas a policy chooses the next move and is judged by outcomes. Predicting the next move is also harder than identifying the current one. Models that predicted the next teacher talk move performed at the level of human annotators, and agreement rose when several moves counted as acceptable \parencite{ganesh2021teacher}. Predicting the next MathDial move was harder than identifying the current one \parencite{ikram2025exploring}. The correct next move is therefore often underdetermined.
-    
-    \section{Pedagogical Alignment of LLM-Based Tutors}
-    \label{sec:alignment}
-    
-    An instruction-tuned model is optimized to answer helpfully. A tutor's objective is to make the student construct the answer. The two objectives conflict. \textcite{sonkar2024pedagogical} named the remedy \emph{pedagogical alignment}. The methods below are ordered by where pedagogical knowledge enters the model: as text in a prompt, as demonstrations for supervised fine-tuning, or as a preference signal.
-    
-    \subsection{Explicit Pedagogical Instructions via Prompting}
-    \label{sec:prompting}
-    
-    The simplest way to enter pedagogical knowledge is to state it in the prompt. CLASS states learning-science principles in the system prompt and in generated scaffolding data \parencite{sonkar2023class}. These principles include breaking problems into subproblems, scaffolding, and encouraging feedback. The second LearnLM report reframed pedagogy as \emph{pedagogical instruction following} \parencite[technical report]{learnlm2024learnlm}. Under this framing, system-level instructions describe the desired pedagogical attributes, and a teacher or developer specifies the behavior for each scenario.
-    
-    The prompting approaches that succeed share one design feature. They place an explicit decision between the student turn and the response. Bridge conditions generation on an expert's diagnosis of the student, a remediation strategy, and an intention \parencite{wang2024bridge}. StepVerify conditions generation on a verified description of the student's solution \parencite{daheim2024stepwise}. StratL steers the model through a multi-turn plan that is represented as a transition graph of pedagogical intentions \parencite{puech2025steering}. In a field study with high-school students, the steered model followed a productive-failure strategy. In each of these approaches, a description of the student's state or of the tutor's plan is produced before the response is generated. These approaches therefore reintroduce the tutoring model of classical intelligent tutoring systems at inference time.
-    
-    Declarative instruction has limits, however. It deteriorates over long dialogues. In MathTutorBench, simple questioning strategies began to fail as the dialogues grew longer \parencite{macina2025mathtutorbench}.
-    
-    \subsection{Supervised Fine-Tuning}
-    \label{sec:sft}
-    
-    Supervised fine-tuning on demonstrations is the first stage of the alignment recipe of \textcite{ouyang2022training}. In tutoring, it adapts a model to the style and to the move distribution of the tutors in the training corpus. A Flan-T5 model fine-tuned on MathDial almost never told the answer prematurely, whereas ChatGPT did so far more often \parencite{macina2023mathdial}. \textcite{petukhova2025intent} re-annotated MathDial with a fine-grained taxonomy of pedagogical intents. Fine-tuning on the fine-grained intents produced more pedagogically aligned responses than fine-tuning on the original coarse taxonomy. The first LearnLM report fine-tuned Gemini on human-written and synthetic pedagogical data \parencite[technical report]{jurenka2024responsible}. Educators and learners preferred the resulting model over a prompt-tuned Gemini.
-    
-    Three observations explain why the field moved beyond supervised fine-tuning. First, transcript corpora are small and pedagogically uneven, so imitation is bounded by the quality of the average tutor. In the BEA 2023 shared task, the winning system used prompted GPT-3.5 with prompt ensembles and response ranking rather than fine-tuning \parencite{tack2023bea}. Second, the likelihood objective does not prefer a scaffolding continuation over a direct-answer continuation. This limitation motivated preference-based training \parencite{sonkar2024pedagogical}. Third, tutoring specialization trades off against problem-solving ability \parencite{macina2025mathtutorbench}. Supervised fine-tuning nevertheless remains the reference policy from which preference optimization starts.
-    
-    \subsection{Preference Optimization}
-    \label{sec:preference-optimization}
-    
-    Reinforcement learning from human feedback trains a reward model on human rankings and then optimizes the policy against that reward model \parencite{ouyang2022training}. Direct preference optimization (DPO) reaches the same objective in a single classification-style stage on preference pairs, without a separate reward model \parencite{rafailov2023dpo}. Tutoring studies typically use an offline two-stage recipe. The model is first fine-tuned on demonstrations and then optimized with DPO on preference pairs.
-    
-    Several studies apply this recipe to tutoring. \textcite{sonkar2024pedagogical} built preference pairs from CLASS data by a rule. Whenever the GPT-4 tutor and the fine-tuned tutor diverged in their evaluation of the student, in their action (guidance versus direct solution), or in their subproblem state, the GPT-4 response was preferred. DPO, IPO, and KTO all improved action accuracy over supervised fine-tuning. \textcite{scarlatos2025training} scored candidate MathDial turns by the probability that the student's next turn is correct. An LLM student model predicted this probability, and the score was combined with a pedagogical rubric. DPO on these pairs raised the predicted correctness while maintaining rubric quality. \textcite{petukhova2026towards} applied supervised fine-tuning and then DPO on synthetic pairs that were structured by pedagogical dimensions such as scaffolding and factuality. The aligned model improved in factual accuracy and teaching quality, and it was competitive with proprietary systems in human evaluation. \textcite{liermann2024insightful} applied preference optimization to answer-adaptive feedback on incorrect answers.
-    
-    Across these studies, the gain follows the scoring function rather than the optimizer. Five scoring mechanisms appear in the literature. The first is human expert preference \parencite{wang2024bridge,learnlm2024learnlm}. The second is an LLM judge applied to generated or deliberately degraded responses \parencite{scarlatos2025training,petukhova2026towards}. The third is a trained reward model, such as the MathTutorBench model that discriminates expert responses from novice responses \parencite{macina2025mathtutorbench}. The fourth is an outcome utility from a student model \parencite{scarlatos2025training}. The fifth is rule-based divergence on the evaluation and action fields \parencite{sonkar2024pedagogical}. Only the last mechanism uses a move-like label as the preference signal. The learner-side information used by these mechanisms is limited to coarse signals, such as the presence of a mistake or a predicted correctness.
-    
-    \section{Pedagogical Evaluation of LLMs}
-    \label{sec:evaluation}
-    
-    Evaluating tutoring is harder than evaluating most language tasks. Several next moves can be acceptable. Pedagogical quality is not visible on the surface of the text. The outcome that matters, learning, can be observed only in the student. Four families of evaluation are used.
-    
-    \subsection{Human-Centric Evaluation}
-    \label{sec:human-evaluation}
-    
-    Comparative expert judgment is the reference standard for tutoring quality. The AI Teacher Test elicits pairwise judgments on whether a response speaks like a teacher, understands the student, and helps the student \parencite{tack2022aiteacher}. It then infers ability estimates from these judgments with a Bayesian model. The BEA 2023 shared task evaluated its top systems manually on the same abilities \parencite{tack2023bea}. The LearnLM team reports that experts preferred its model over several strong general models across learning scenarios \parencite[technical report]{learnlm2024learnlm}.
-    
-    Learning-outcome studies with real students provide the only direct evidence of tutoring effectiveness \parencite{bastani2025generative,kestin2025tutoring}. Both studies evaluated prompted or guardrailed models. None of the preference-aligned tutors in Section~\ref{sec:preference-optimization} has been evaluated by student learning. Human agreement on soft pedagogical dimensions is only moderate \parencite{kochmar2025findings}. Preference is therefore not the same as learning.
-    
-    \subsection{Automatic Evaluation}
-    \label{sec:automatic-evaluation}
-    
-    Reference-based metrics such as BLEU, BERTScore, and DialogRPT appear in most tutoring papers. These metrics do not measure pedagogy. The BEA 2023 organizers concluded that such metrics cannot reward pedagogical skill \parencite{tack2023bea}. Tutoring is a one-to-many task, because several next moves can be acceptable. Similarity to a single reference response is therefore uninformative.
-    
-    Behavior-level metrics target the alignment objective directly. MathDial defines Success@$k$, which measures whether the student reaches the correct answer within $k$ turns, and Telling@$k$, which measures whether the teacher tells the answer before the student reaches it \parencite{macina2023mathdial}. \textcite{sonkar2024pedagogical} measure accuracy on the evaluation, action, and subproblem-state fields. They also compare model perplexity on scaffolding actions against model perplexity on direct-answer actions. \textcite{liermann2024insightful} propose an informativeness index that measures how much a feedback message reveals the answer. \textcite{scarlatos2025training} use outcome utilities from a simulated student. The validity of simulated-student measures depends on how faithfully the simulated student behaves \parencite{martynova2025simulate,scarlatos2026simulated}. Classifier-based measures inherit the noise of the classifier (Section~\ref{sec:move-classification}).
-    
-    \subsection{Rubric-Based LLM-as-a-Judge}
-    \label{sec:llm-judge}
-    
-    The current standard for automatic pedagogical evaluation is a pedagogically grounded rubric applied by an LLM judge. The taxonomy of \textcite{maurya2025unifying} scores a response to a student's mistake on eight dimensions, and each dimension has a desired label. The dimensions are mistake identification, mistake location, revealing of the answer, providing guidance, actionability, coherence, tutor tone, and human-likeness.
-    
-    LLM judges carry position, verbosity, and self-enhancement biases. Their high agreement with humans has been shown for general conversational quality rather than for pedagogy \parencite{zheng2023judging}. On the pedagogical dimensions, the open judge models tested on MRBench were of limited reliability \parencite{maurya2025unifying}. In the BEA 2025 shared task, mistake identification was judged more reliably than mistake location or the provision of guidance \parencite{kochmar2025findings}. A judge therefore has to be validated against human annotators before it replaces them.
-    
-    \subsection{Benchmark-Based Evaluation}
-    \label{sec:benchmarks}
-    
-    Three benchmark resources structure current evaluation. MathTutorBench \parencite{macina2025mathtutorbench} decomposes tutoring into datasets and metrics that cover the abilities defined by learning-science research. It includes a trained reward model for open-ended responses. Its results show that solving ability and teaching ability dissociate. They also show that pedagogy and subject expertise form a trade-off, which is navigated by the degree of tutoring specialization. Finally, they show that tutoring becomes harder in longer dialogues. MRBench \parencite{maurya2025unifying} and the BEA 2025 shared task \parencite{kochmar2025findings} make results comparable across studies on the same eight dimensions. MRBench annotates responses from several LLM tutors and from human tutors. The shared task organized the dimensions into tracks with many participating teams.
-    
-    These resources share a contamination risk. MRBench, the BEA 2025 data, and MathTutorBench derive from MathDial and Bridge. The same two corpora are the main training resources for aligned tutors. Overlap between evaluation data and training data therefore has to be controlled.
-    
-    \section{Student Modeling and Tutor Moves: What Prior Work Connects}
-    \label{sec:student-tutor}
-    
-    Conditioning a tutor's move on a model of the learner is an old design principle. Contingent scaffolding \parencite{wood1976role,vandepol2010scaffolding}, feedback selected on the basis of an analysis of the learner's answer \parencite{hattie2007power}, model tracing \parencite{anderson1995cognitive}, knowledge tracing \parencite{corbett1995knowledge}, constraint-based diagnosis \parencite{ohlsson1992constraint}, and AutoTutor's misconception-tailored moves \parencite{graesser2004autotutor} all implement a mapping from a learner-side signal to a tutor-side action. In each case experts authored the mapping by hand. Table~\ref{tab:both-sides} lists the works reviewed above that model both sides of a tutoring dialogue. For each work it records the signals used, how the relationship between them is modeled, whether it enters LLM alignment, and how the result is evaluated.
-    
-    \begingroup
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \renewcommand{\arraystretch}{1.15}
-    \setlength{\LTcapwidth}{\linewidth}
-    \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
-    \caption{Prior work that models both the student side and the tutor side of a tutoring dialogue.}
-    \label{tab:both-sides} \\
-    \toprule
-    \textbf{Work (data)} & \textbf{Student-side signal} & \textbf{Tutor-side signal} & \textbf{Relationship modeled how} & \textbf{Enters LLM alignment?} & \textbf{Evaluation} \\
-    \midrule
-    \endfirsthead
-    \multicolumn{6}{@{}l}{\emph{Table~\ref{tab:both-sides} continued}} \\
-    \toprule
-    \textbf{Work (data)} & \textbf{Student-side signal} & \textbf{Tutor-side signal} & \textbf{Relationship modeled how} & \textbf{Enters LLM alignment?} & \textbf{Evaluation} \\
-    \midrule
-    \endhead
-    \bottomrule
-    \endfoot
-    \endlastfoot
-    \textcite{litman2006correlations}, ITSPOKE corpora & student dialogue acts & tutor dialogue acts & act n-gram correlations with learning & no (pre-LLM) & learning-gain correlations \\
-    \textcite{boyer2011investigating}, Java tutoring corpus & student acts and task actions & tutor acts & hidden Markov tutorial modes related to learning & no & learning gains \\
-    \textcite{vail2014identifying}, Java tutoring corpus & student acts (fine-grained scheme) & tutor acts & act bigrams related to learning gain & no & learning gain \\
-    \textcite{abdelshiheed2024aligning}, high-dosage tutoring & ITS mastery estimate & tutor talk moves & interaction of moves and mastery in achievement prediction & no & achievement prediction \\
-    CIMA \parencite{stasaski2020cima} & student actions & tutor action strategies & generation conditioned on the tutor action & generation only & response quality \\
-    MathDial \parencite{macina2023mathdial} & incorrect solution, confusion, dialogue-level success & pedagogical moves & descriptive; the two sides reported separately & SFT & success and telling metrics, human judgment \\
-    Bridge \parencite{wang2024bridge} & expert diagnosis of the misunderstanding & strategy, intention & expert decision model & prompting only & human preference \\
-    StepVerify \parencite{daheim2024stepwise} & verified description of the solution & remediation response & generator conditioned on verifier output & SFT and prompting & teacher ratings \\
-    \textcite{sonkar2024pedagogical}, CLASS data & evaluation of the student response & scaffolding vs. direct-solution action & preference by action divergence & DPO, IPO, KTO & action accuracy, perplexity \\
-    \textcite{scarlatos2025training}, MathDial & predicted next-turn correctness & candidate utterance and rubric & outcome model scores candidates & DPO & predicted correctness, small human study \\
-    \textcite{ikram2025exploring}, MathDial & turn and dialogue success & moves & next-move prediction; move-to-outcome regression & no & classification and regression \\
-    MRBench / BEA 2025 \parencite{maurya2025unifying,kochmar2025findings} & mistake identification and location, as response properties & guidance, actionability, revealing & independent dimensions & judge or reward model only & annotator agreement, classification \\
-    \textcite{petukhova2026towards}, MathDial & correctness flag, gold solution & responses degraded on pedagogical dimensions & not conditioned on the learner's state & SFT then DPO & judge dimensions, human pairwise \\
-    \end{longtable}
-    \endgroup
-    
-    Three observations follow from this comparison. First, corpora that label both the learner and the tutor are scarce. Most datasets label the two sides in separate resources or with incompatible schemes.
-    
-    Second, where both sides are labeled, the relationship between them is usually described rather than estimated. Bridge formalizes a chain from diagnosis to strategy to intention, and it uses this chain to structure annotation and generation. MathDial reports move distributions and student outcomes separately. MRBench annotates mistake identification and guidance as independent dimensions.
-    
-    Third, the learner-side signals that have entered an alignment objective are coarse. They include the presence of a mistake, a verified description of the solution, a predicted correctness probability, and a correctness flag. None of them is a structured student model of the kind that intelligent tutoring systems maintained. Aligned tutors have also been evaluated with rubric-based judges and small human studies. They have not been evaluated with real students, and they have not been evaluated separately by learner state.
-    
-    Whether conditioning a tutor's move on a richer student model improves alignment is therefore an open empirical question. Theory predicts that the appropriate move differs with the learner's state. Conditioning on a verified description of the student's solution made responses more targeted but sometimes less actionable \parencite{daheim2024stepwise}. The effect of a move also depends on its context \parencite{abdelshiheed2024aligning,ikram2025exploring}.
-    
+    \end{tabularx}
+    \caption{Publicly accessible educational dialogue datasets. Not all publicly available educational dialogue datasets are shown. \emph{C} = classroom, \emph{T} = tutoring.}
+    \label{tab:datasets}
+\end{table}
+
+\subsection{Publicly Available Datasets}\label{sec:datasets}
+Access to educational dialogue data is limited because collecting and sharing recordings of real instructional interactions is resource-intensive and raises substantial privacy concerns, particularly when minors are involved~\parencite{demszky2023ncte}. To the best of our knowledge, Table~\ref{tab:datasets} lists the publicly available datasets that have been most explored in the analyses of educational dialogue \parencite{macina2025mathtutorbench, maurya2025unifying, cao2025enhancing, scarlatos2025training}. They differ in the extent to which they capture interaction between human participants in naturally occurring educational settings, a distinction that matters when interpreting findings. NCTE~\parencite{demszky2023ncte} and TalkMoves~\parencite{suresh2022talkmoves} contain transcripts of real classroom interaction between teachers and students. TSCC~\parencite{caines2020tscc,caines2022tscc} contains written transcripts of online English lessons between teachers and learners. CIMA~\parencite{stasaski2020cima} consists of tutoring dialogues in which crowdworkers role-play both the tutor and student roles. MathDial~\parencite{macina2023mathdial} pairs human teachers with LLM-simulated students. StepVerify~\parencite{daheim2024stepwise} adds teacher annotations of the first erroneous step, an error category, and an error description to student solutions from MathDial. We did not include the datasets that were not publicly available.
+
+
+\paragraph{NCTE and TalkMoves} The NCTE~\parencite{demszky2023ncte} corpus contains transcripts of elementary mathematics lessons collected between 2010 and 2013, together with classroom observation scores, teacher and student questionnaires, and student test scores; a subset of turns is annotated for discourse moves such as teacher uptake, focusing questions, and student reasoning. A record is an utterance with a speaker role, a transcript identifier, and a teacher identifier that links to the metadata. TalkMoves~\parencite{suresh2022talkmoves} contains K--12 mathematics lesson transcripts in which each teacher and student utterance carries one Accountable Talk label and a general dialogue-act label.
+
+\paragraph{CIMA and TSCC.} In CIMA, a crowdworker in the student role translates a phrase into Italian and a crowdworker in the tutor role helps. Each student turn is labeled with a student action and each tutor turn with a tutor action, and several tutors respond to the same context, which shows that more than one response can be appropriate~\parencite{stasaski2020cima}. The Teacher--Student Chatroom Corpus contains one-to-one English lessons held in a chat room; turns are annotated with conversational sequence types, the teaching focus, and the use of feedback, and learners are graded for proficiency~\parencite{caines2020tscc,caines2022tscc}.
+
+\paragraph{MathDial and StepVerify}
+MathDial is grounded in multi-step mathematics word problems~\parencite{macina2023mathdial}. An LLM simulates a student by generating an incorrect solution conditioned on a student profile, and a human teacher then tutors the simulated student towards the correct solution. Each record contains the problem, the ground-truth solution, the incorrect student solution, the student profile, the annotated student confusion, and the tutoring dialogue. Teacher turns are annotated with pedagogical moves: Focus and Probing operationalize scaffolding strategies inspired by \citeauthor{reiser2018scaffolding}'s distinction between structuring and problematizing, whereas Telling and Generic capture answer-revealing and general conversational moves~\parencite{macina2023mathdial,reiser2018scaffolding}.
+
+StepVerify extends MathDial with teacher annotations of stepwise student solutions~\parencite{daheim2024stepwise}. The release contains 1,002 solutions across 612 K--12 mathematics word problems. For each solution, a teacher identifies the first erroneous step, assigns an error category, and writes an error description. Later steps are not annotated because they often follow from the first error. StepVerify includes incorrect student solutions and rephrased reference solutions derived from MathDial, together with the associated MathDial dialogue context.
+
+\paragraph{Bridge}
+Bridge contains 700 excerpts from real chat-based elementary mathematics tutoring sessions in which a tutor responds to a student mistake~\parencite{wang2024bridge}. Through cognitive task analysis with experienced teachers, the authors model the expert's remediation process as three decisions: identifying the error type, selecting a remediation strategy, and specifying the intention behind it. Each record includes the lesson topic, conversation history, original tutor response, expert annotations for the three decisions, and an expert-written response. The annotation scheme covers categories of student errors, remediation strategies, and pedagogical intentions. Among the publicly available datasets reviewed here, Bridge is the only one that jointly annotates student error types and tutor remediation strategies with expert judgments on real tutoring data~\parencite{wang2024bridge}.
+
+% \paragraph{MRBench.} MRBench is an evaluation benchmark and not a training corpus. It takes 192 conversation contexts from MathDial and Bridge that end with a student mistake, collects 1,596 responses from seven LLM tutors and from human tutors, and annotates each response on eight dimensions: mistake identification, mistake location, revealing of the answer, providing guidance, actionability, coherence, tutor tone, and human-likeness~\cite{maurya2025mrbench}.
+
+
+
+\section{Dialogue Acts in Educational Dialogue}
+\label{sec:dialogue-acts}
+
+% \subsection{Dialogue Acts}
+% \label{sec:da}
+
+A dialogue act (DA) is the communicative function of an utterance, such as a question, a statement, or an acknowledgment~\parencite{bunt2012}. The concept goes back to speech act theory, which holds that utterances are actions~\parencite{austin1962,searle1969}. Annotation schemes such as DAMSL and its Switchboard adaptation made the concept operational~\parencite{core1997,jurafsky1997}. \textcite{jurafsky1997} consolidated the Switchboard scheme into 42 tags, and \textcite{stolcke2000} established statistical DA tagging on the Switchboard corpus using this tag set~\parencite{jurafsky1997,stolcke2000}. ISO 24617-2 subsequently standardized a domain-independent scheme~\parencite{bunt2012}. General-purpose schemes can identify that a tutor asks a question, but they do not indicate whether the question probes the student's reasoning or leads the student to the answer. Educational research therefore uses domain-specific act inventories, referred to as talk moves, tutor moves, or pedagogical strategies~\parencite{michaels2008,caines2020tscc,macina2023mathdial}. 
+
+\subsection{Uses of Dialogue Acts in Educational Dialogue}
+Prior work uses dialogue acts for four main purposes that are particularly relevant to this thesis.
+% \subsection{Why Educational Dialogue Needs Dialogue Acts} \label{sec:why-da}
+
+
+\paragraph{Linking discourse to learning} Dialogue acts turn free text into variables that can be related to outcomes. In spoken tutoring, the frequencies of specific student and tutor acts correlate with learning gains~\parencite{litman2006}. Hidden Markov models over act sequences reveal tutoring modes whose frequency is associated with learning~\parencite{boyer2011}, and sequence mining over act-annotated dialogues identifies tutor strategies that distinguish successful from unsuccessful sessions~\parencite{lin2022}. In classroom settings, automatic measures of authentic questions and uptake are associated with instructional quality and student outcomes~\parencite{demszky2021uptake,kelly2018}.
+
+\paragraph{Feedback to teachers and tutors} Once acts can be detected automatically, they can be reported back. The TalkMoves application gives mathematics teachers a summary of their talk moves after each lesson~\parencite{suresh2019}; similar feedback on teacher discourse is described by \parencite{jensen2020}; and automated feedback on uptake improved tutors' practice in a randomized trial~\parencite{demszkyliu2023}.
+
+\paragraph{Control signal for generation.}
+A dialogue act provides an interpretable plan for the next turn. In CIMA and MathDial, tutor-response generators can be conditioned on a specified tutor action or pedagogical move, enabling responses to be generated in accordance with that intended move~\parencite{stasaski2020cima,macina2023mathdial}. In Bridge, providing GPT-4 with an expert's diagnosis of the student's error, remediation strategy, and strategy intention produced responses that teachers markedly preferred over responses generated without decision-making; randomly selected decisions performed worse than omitting decisions altogether~\parencite{wang2024bridge}. In a field experiment, human tutors given strategy-based suggestions from Tutor CoPilot used more high-quality instructional strategies, and their students were more likely to demonstrate topic mastery~\parencite{wang2024tutorcopilot}.
+
+\paragraph{Evaluation of AI tutors.}
+AI-tutor evaluation often operationalizes pedagogical quality as response-level functional properties: whether a response identifies and locates a student's mistake, reveals the answer, provides relevant guidance, and makes clear what the student should do next~\parencite{maurya2025mrbench,kochmar2025bea,tack2022aiteacher}.
+
+
+% \subsection{Taxonomies}
+% \label{sec:taxonomies}
+
+%  Despite different names, the tutor-side inventories share a core: moves that elicit student thinking (questions, probing, pressing for reasoning), moves that give partial support (hints, focus, strategies), moves that transfer information (telling, corrections, worked examples), and socio-emotional moves (encouragement, confirmation). The first two groups correspond to scaffolding and the third to direct instruction.
+
+\subsection{Dialogue Act Classification}\label{sec:classification}
+Automatic classification of educational dialogue acts has developed alongside advances in text classification. Early work in ITS used hand-crafted lexical and syntactic features with classical classifiers~\parencite{marineau2000}, and examined the use of preceding dialogue context for speech-act classification~\parencite{samei2014}. Later work applied neural classifiers, while more recent studies fine-tuned pre-trained language models, including BERT and RoBERTa, to classify talk moves, uptake, and question types in classroom discourse~\parencite{alic2022,demszky2021uptake,suresh2022talkmoves}.
+
+
+
+
+
+
+
+
+
+
+\section{Modeling Students and Tutors in Educational Dialogue}
+This section reviews how prior work represnts students, models tutor behavior, and connects student-side information with tutor responses. The first two parts consider student modeling and tutor modeling separately. The third part examines approaches that explicitly conntect the students and tutors. 
+
+    \subsection{Modeling the Student} \label{subsec:student}
+    Prior work represents different aspects of the student, including dialogue acts, errors and misconceptions, knowledge states, and affective states~\parencite{pavlik2013studentmodels}. A related line of research simulates student responses and behavior rather than representing individual aspects of an observed student~\parencite{macina2023mathdial,markel2023gpteach}.
+
+        \paragraph{Student dialogue acts.}     
+        Student dialogue acts characterize the function of a student's utterance within an interaction, such as making a guess, asking a question, or  contributing reasoning \parencite{stasaski2020cima, suresh2022talkmoves}. These acts are obtained through annotation or classification and provide a representation of how the student participates in the dialogue. They describe the student's observable contribution rather than directly estimating the student's underlying knowledge or understanding.
+
+        \paragraph{Errors and misconceptions.}
+        In the ITS approaches discussed in Section~\ref{sec:its}, student errors can be represented through predefined buggy rules or violations of domain constraints. Dialogue-based resources use different representations. MathDial includes a free-text description of the student's confusion~\parencite{macina2023mathdial}, whereas Bridge identifies error types through expert teachers' analyses of student mistakes~\parencite{wang2024bridge}. \textcite{daheim2024stepwise} annotate the first erroneous step in a student's solution and investigate how verifying solution steps before generating a response can make tutor responses more targeted and reduce hallucinations. MRBench evaluates whether a tutor response identifies the student's mistake and locates it within the solution~\parencite{maurya2025mrbench}. A distinction relevant to this thesis is between identifying whether and where a mistake occurred and using the category of that mistake to guide the tutor's response. Bridge explicitly addresses the latter by connecting student errors with remediation strategies and their intentions~\parencite{wang2024bridge}. 
+
+        \paragraph{Knowledge state} Knowledge tracing models a learner's knowledge from a history of observed responses, commonly represented as correct or incorrect, and uses this history to predict subsequent performance~\parencite{corbett1995}. \textcite{scarlatos2025llmkt} apply this approach to open-ended tutoring dialogue; LLMKT uses LLM-based annotations of knowledge components and student-response correctness, together with the dialogue history, to estimate mastery and predict whether the student will respond correctly to the tutor's next task. 
+
+        \paragraph{Affect and uncertainty} Spoken and multimodal tutoring systems also consider uncertainty, confusion, and disengagement when adapting tutor responses. Studies of these systems suggest that responding to such signals can improve learning for some groups of students~\parencite{dmello2012,forbesriley2011}. These approaches therefore consider aspects of the student's experience that are not captured by the correctness of a response alone.
+
+        \paragraph{Simulated students} Several recent studies use LLMs to simulate students. MathDial conditions a simulated student on a profile and an incorrect solution~\parencite{macina2023mathdial}; GPTeach uses GPT-simulated students to support teacher training~\parencite{markel2023gpteach}; and Generative Students uses LLM-simulated student profiles and their responses to support question-item evaluation~\parencite{lu2024generative}. Such simulations make it possible to conduct studies without recruiting real learners, but they may not fully reproduce the errors, knowledge states, or learning behavior of real students. The CLASS framework likewise uses GPT-4 to generate simulated student--tutor conversations.
+
+
+
+    \subsection{Modeling the Tutor}\label{subsec:tutor}
+    Whereas student modeling represents aspects of the learner, tutor modeling concerns the tutor's behavior and the pedagogical functions of tutor utterances. The studies reviewed here differ both in the behaviors they represent---including talk moves, uptake, questions, tutor actions, and pedagogical strategies---and in how those representations are used for analysis, prediction, or response generation~\parencite{suresh2022talkmoves,demszky2021uptake,alic2022,stasaski2020cima,macina2023mathdial,wang2024bridge}.
+
+        \paragraph{What is modeled} 
+        Classroom research examines Accountable Talk moves~\parencite{suresh2022talkmoves}, conversational uptake, defined as the extent to which a teacher builds on a student's contribution~\parencite{demszky2021uptake}, and the distinction between funneling and focusing questions. Funneling questions lead the student toward a predetermined answer, whereas focusing questions make the student's own thinking the object of the conversation~\parencite{alic2022}.
+
+        Research on tutoring dialogue represents behaviors such as hints, corrections, questions, and confirmations~\parencite{stasaski2020cima}, and examines remediation strategies together with their intentions~\parencite{wang2024bridge}. Research on tutor training also evaluates specific skills, such as responding to a student's mathematical error in a motivating and non-discouraging manner, and investigates whether LLMs can assess tutors' responses~\parencite{kakarla2024}.
+
+        \paragraph{How it is modeled} Three approaches can be distinguished.  The first classifies tutor utterances, as described in Section~\ref{sec:dialogue-acts}, and uses the labels for analysis or feedback~\parencite{suresh2022talkmoves}. The second predicts the next tutor move from the dialogue context and then generates the response conditioned on it; \textcite{macina2023opportunities} evaluate this setting across CIMA, TSCC, and TalkMoves and find that strategy prediction is difficult, partly because several moves are acceptable in the same context~\parencite{macina2023opportunities}. The third makes the expert's reasoning explicit. Bridge decomposes the expert's reaction into error, strategy, and intention, and shows that novice tutors and LLMs fall short mainly because they skip this reasoning~\parencite{wang2024bridge}. 
+        
+        % An observation that is relevant for the remainder of the thesis is that tutor moves in these studies are mostly modeled as a function of the dialogue context in general. Which move is appropriate for which kind of student error is left implicit in the expert's annotation.
+
+    \subsection{Joint Modeling of Student and Tutor}\label{subsec:joint}
+    This subsection reviews work that connects student-side information with tutor actions or responses. 
+
+    \paragraph{Before LLMs} 
+    \textcite{litman2006} used correlation analyses to relate the frequencies of student responses and questions, and of tutor feedback and questions, to student learning gains~\parencite{litman2006}. \textcite{boyer2011} trained hidden Markov models on sequences of student and tutor dialogue acts, together with task actions, to identify latent tutoring modes whose frequencies were associated with learning~\parencite{boyer2011}. \textcite{lin2022} used sequential pattern mining to compare combinations of student responses with tutor actions, such as questions, hints, and feedback, across more and less successful tutoring sessions~\parencite{lin2022}. \textcite{chi2011} used reinforcement learning to learn a policy that maps a tutoring state, including the difficulty of the current step and features of the ongoing dialogue, to a tutor action: eliciting the next step from the student or telling it to the student~\parencite{chi2011}. \textcite{forbesriley2011} used the correctness and detected uncertainty of a student's spoken response to select an adaptive tutor response~\parencite{forbesriley2011}.
+
+
+    \paragraph{With LLMs.} Bridge links a student's error type to a tutor's remediation strategy and instructional intention, and includes these decisions in an LLM prompt~\parencite{wang2024bridge}. \textcite{daheim2024stepwise} connect a verified erroneous step in a student's solution to the generated tutor response~\parencite{daheim2024stepwise}. \textcite{park2024} incorporate an explicit student model into a conversational tutor and use it to personalize the prompt~\parencite{park2024}. \textcite{scarlatos2025tutor} use a dialogue knowledge-tracing model to score candidate tutor responses by the predicted probability that a simulated student will answer the next task correctly. They combine this outcome-based score with a pedagogical-quality score to construct preference pairs for training a tutor model~\parencite{scarlatos2025tutor}. The student side therefore enters the preference signal as a predicted next-turn outcome, rather than as an explicit error type. \textcite{dinucu2025} similarly use online reinforcement learning with simulated students, rewarding a tutor model when the student solves the problem without the tutor revealing the answer~\parencite{dinucu2025}. Here, too, the student side is represented through an outcome rather than an explicit error type.
+
+
+
+
+
+
+
+
+
+\section{Pedagogical Alignment of Large Language Models} \label{sec:alignment}
+
+Pedagogical alignment denotes methods that make an LLM behave like a good tutor and not like a question-answering assistant~\parencite{sonkar2024pedagogical}. Three groups of methods are used.
+
+\subsection{Prompting}
+\label{sec:prompting}
+
+The simplest method describes the desired behavior in the prompt. Production tutors such as Khanmigo instruct the model to guide the student and not to give the answer~\parencite{khanmigo}. Research systems encode learning-science principles in the prompt, for example a fixed scaffolding structure~\cite{sonkar2023class} or a conversational script in the style of AutoTutor~\cite{palchowdhury2024,schmucker2024}. A more specific variant conditions the prompt on a pedagogical dialogue act: on a teacher move in MathDial~\cite{macina2023mathdial}, on the expert's error, strategy, and intention in Bridge~\cite{wang2024bridge}, or on a verified error step~\cite{daheim2024stepwise}. LearnLM frames the problem as \emph{pedagogical instruction following}: the model is trained to follow system-level instructions that describe the desired pedagogy, so that the developer, and not the model provider, defines it~\cite{learnlm2024}. Prompting requires no training, but it depends on the capability of large proprietary models, the behavior tends to drift over a long dialogue, and the answer-revealing tendency reported in Section~\ref{sec:llm-tutors} was observed under exactly such prompts.
+
+\subsection{Supervised Fine-Tuning}
+\label{sec:sft}
+
+Supervised fine-tuning (SFT) trains the model to reproduce reference tutor responses. References come from human tutors, as in the models fine-tuned on MathDial~\cite{macina2023mathdial}; from a stronger LLM, as in CLASS, where a Vicuna model is trained on tutoring dialogues generated by GPT-4~\cite{sonkar2023class}; from multi-agent simulation, as in SocraticLM, which is trained on 35k Socratic dialogues and is reported to outperform GPT-4 in teaching quality~\cite{liu2024socraticlm}; or from a mixture of human and synthetic data added to the post-training of a general model, as in LearnLM, which expert raters preferred over GPT-4o, Claude 3.5 Sonnet, and its own base model~\cite{learnlm2024}. SFT has two limitations. It imitates the reference regardless of its quality: Scarlatos and colleagues found that a model fine-tuned on the human MathDial utterances scored lower on their pedagogical rubric than the untuned base model, because many human turns are short and give little guidance~\cite{scarlatos2025tutor}. And it only shows the model what to do, not what to avoid.
+
+\subsection{Preference Optimization and Reinforcement Learning}
+\label{sec:preference}
+
+Preference-based methods learn from comparisons. Reinforcement learning from human feedback trains a reward model on human preference judgments and optimizes the policy against it~\cite{ouyang2022}. Direct Preference Optimization (DPO) removes the separate reward model and optimizes the policy directly on pairs of a preferred and a dispreferred response to the same prompt~\cite{rafailov2023}. For tutoring, the central design question is where the preferences come from, because preference judgments by expert teachers are expensive. Prior work gives four answers.
+
+\paragraph{Rule-based construction.} Sonkar and colleagues build preference pairs from tutoring dialogues in which the preferred response follows the scaffolding behavior defined by their framework and the dispreferred response does not, and show that DPO and two related algorithms, IPO and KTO, outperform SFT on Llama, Mistral, and Zephyr models~\cite{sonkar2024pedagogical}. Kumar and Lan generate \emph{invalid} Socratic questions for code debugging by data augmentation, for example questions that repeat earlier ones or that reveal the solution directly, and use them as dispreferred samples for DPO~\cite{kumar2024socratic}.
+
+\paragraph{LLM judge with a rubric.} Scarlatos and colleagues define a rubric for feedback on math answers, let GPT-4 score human-written and generated feedback messages, and form DPO pairs from the scores~\cite{scarlatos2024feedback}.
+
+% \begin{table}[t]
+% \centering
+% \footnotesize
+% \caption{Information used by prior approaches to pedagogically steered tutor response generation.}
+% \label{tab:approaches}
+% \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{1.7cm}L{2.3cm}L{2.4cm}Y@{}}
+% \toprule
+% Work & Technique & Tutor-side information & Student-side information & Source of supervision or preference \\
+% \midrule
+% MathDial~\cite{macina2023mathdial} & Prompting, SFT & Teacher move & Confusion (free text) & Human teacher responses \\
+% Bridge~\cite{wang2024bridge} & Prompting & Strategy, intention & Error type & Expert decisions \\
+% Daheim et al.~\cite{daheim2024stepwise} & Verifier and generation & -- & Erroneous step & Teacher annotation \\
+% CLASS~\cite{sonkar2023class}, SocraticLM~\cite{liu2024socraticlm} & SFT & Implicit in the data & Simulated student states & Synthetic dialogues \\
+% Sonkar et al.~\cite{sonkar2024pedagogical} & DPO, IPO, KTO & Scaffolding behavior & -- & Rule-based pairs \\
+% Kumar and Lan~\cite{kumar2024socratic} & DPO & Validity of Socratic question & -- & Augmented invalid questions \\
+% Scarlatos et al.~\cite{scarlatos2024feedback} & DPO & Feedback rubric & -- & GPT-4 rubric scores \\
+% Scarlatos et al.~\cite{scarlatos2025tutor} & Distillation, DPO & Pedagogical rubric & Predicted correctness & Student model and GPT-4o rubric \\
+% Dinucu-Jianu et al.~\cite{dinucu2025} & Online RL & Answer leakage, helpfulness & Simulated solve rate & Simulated student and LLM judge \\
+% LearnLM~\cite{learnlm2024} & SFT, RLHF & System-level pedagogy instructions & -- & Human and synthetic data; human raters \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+
+\paragraph{Student outcome model} Scarlatos and colleagues combine the rubric score with the prediction of a student model\cite{scarlatos2025tutor}, and Dinucu-Jianu and colleagues use the success of a simulated student as reward~\cite{dinucu2025}.
+
+\paragraph{Human preference.} LearnLM collects preference judgments from human raters for reinforcement learning from human feedback~\cite{learnlm2024}.
+
+\subsection{Evaluation}
+\label{sec:alignment-evaluation}
+
+Aligned tutors are evaluated by comparison with teacher responses~\cite{tack2022aiteacher,tack2023bea}, by expert ratings on pedagogical rubrics~\cite{learnlm2024}, and on the dimensions of MRBench~\cite{maurya2025mrbench}. The BEA 2025 shared task turned four of these dimensions (mistake identification, mistake location, providing guidance, and actionability) into classification tracks that attracted more than fifty teams~\cite{kochmar2025bea}. Evidence on learning outcomes with real students exists for prompted and human-in-the-loop systems~\cite{bastani2025,kestin2025,wang2024tutorcopilot}, but not yet for preference-optimized tutor models.
+
+\subsection{Comparison}
+\label{sec:comparison}
+
+Table~\ref{tab:approaches} compares the generation and alignment approaches of this chapter by the information they use.
+
+\section{Summary and Research Gap}
+\label{sec:summary}
+
+The chapter leads to four conclusions.
+
+First, learning science gives a consistent account of how a tutor should respond to an error: the response should be contingent on what the student did, it should scaffold and not tell, and it should depend on the kind of error, because different errors indicate different needs (Section~\ref{sec:learning-science}). Classical ITS implemented this account with hand-authored bug libraries and error-specific feedback, at high cost and for narrow domains (Section~\ref{sec:its}).
+
+Second, LLMs remove the engineering cost but lose the pedagogical grounding. Without alignment, they reveal answers and give incorrect feedback, and unguarded use can harm learning (Section~\ref{sec:llm-tutors}).
+
+Third, pedagogical dialogue acts are the established means to make tutoring behavior measurable and controllable, and public tutoring datasets provide taxonomies for both the tutor side and, in the case of Bridge, the student's error (Sections~\ref{sec:data}--\ref{sec:tutor}).
+
+Fourth, the two sides are rarely connected in alignment. Table~\ref{tab:approaches} shows that preference-based methods derive their signal from generic rules, from rubric scores of an LLM judge, or from a predicted student outcome. Work that does use the student's error type, such as Bridge, uses it at inference time in a prompt and depends on an expert who supplies the decision. Work that does bring the student into the preference signal, such as that of Scarlatos and colleagues, represents the student by the correctness of the next answer and not by the kind of error that was made. To the best of the author's knowledge, no prior work constructs the preference signal for tutor alignment from the empirical association between student error types and tutor pedagogical moves. This is the gap that the following chapters address.

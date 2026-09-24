@@ -1,46 +1,46 @@
-% !TeX root = ../main.tex
-% Add the above to each chapter to make compiling the PDF easier in some editors.
+% % !TeX root = ../main.tex
+% % Add the above to each chapter to make compiling the PDF easier in some editors.
 
-\chapter{Research Gap and Research Questions}\label{chapter:research_gap__rq}
-In this chapter, we present the research gaps identified in the previous chapter and the research questions this thesis intends to answer.
-% =========================================================
-% 3.1. Research Gap
-% =========================================================
-\section{Research Gap}
-% Citation test (with Biber)~\parencite{latex}.
-Existing studies have largely addressed student-error modeling, tutor-move classification, and LLM alignment as separate problems. Consequently, limited attention has been given to converting empirical relationships between fine-grained student errors and pedagogical tutor moves into response-level preference signals for optimizing LLM-based tutors. This thesis bridges these research strands by aligning tutor-move annotations from MathDial with student-error categories from StepVerify, training a context-aware tutor-move classifier, constructing synthetic error-conditioned preference pairs from classifier predictions and error-move associations, and applying supervised fine-tuning followed by Direct Preference Optimization.
+% \chapter{Research Gap and Research Questions}\label{chapter:research_gap__rq}
+% In this chapter, we present the research gaps identified in the previous chapter and the research questions this thesis intends to answer.
+% % =========================================================
+% % 3.1. Research Gap
+% % =========================================================
+% \section{Research Gap}
+% % Citation test (with Biber)~\parencite{latex}.
+% Existing studies have largely addressed student-error modeling, tutor-move classification, and LLM alignment as separate problems. Consequently, limited attention has been given to converting empirical relationships between fine-grained student errors and pedagogical tutor moves into response-level preference signals for optimizing LLM-based tutors. This thesis bridges these research strands by aligning tutor-move annotations from MathDial with student-error categories from StepVerify, training a context-aware tutor-move classifier, constructing synthetic error-conditioned preference pairs from classifier predictions and error-move associations, and applying supervised fine-tuning followed by Direct Preference Optimization.
 
-% =========================================================
-% 3.2. Research Questions
-% =========================================================
-\section{Research Questions}
-\noindent\textbf{RQ 1.} What associations are observed between student error types and tutor pedagogical moves, and how are these associations reflected in the constructed preference dataset?
-
-
-% What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization? % DATASET CONTINGENCY TABLE, SCORING FUNCTION 
-
-\vspace{2ex}
-
-\noindent\textbf{RQ 2.} How do changes in the pedagogical quality of tutor responses following preference optimization vary across student error types?
+% % =========================================================
+% % 3.2. Research Questions
+% % =========================================================
+% \section{Research Questions}
+% \noindent\textbf{RQ 1.} What associations are observed between student error types and tutor pedagogical moves, and how are these associations reflected in the constructed preference dataset?
 
 
-% Does student-error-conditioned preference optimization improve the pedagogical quality of tutor responses? 
+% % What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization? % DATASET CONTINGENCY TABLE, SCORING FUNCTION 
 
-%compared with the base and supervised-fine-tuned models?
+% \vspace{2ex}
 
-% Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves, and how can the pedagogical quality of tutor responses be evaluated? 
-
-
-\vspace{2ex}
-
-\noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the influence on this steering? 
+% \noindent\textbf{RQ 2.} How do changes in the pedagogical quality of tutor responses following preference optimization vary across student error types?
 
 
+% % Does student-error-conditioned preference optimization improve the pedagogical quality of tutor responses? 
+
+% %compared with the base and supervised-fine-tuned models?
+
+% % Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves, and how can the pedagogical quality of tutor responses be evaluated? 
+
+
+% \vspace{2ex}
+
+% \noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the influence on this steering? 
 
 
 
-% \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
 
-% \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
 
-% \done{Nevertheless, celebrate it when it is done!}
+% % \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
+
+% % \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
+
+% % \done{Nevertheless, celebrate it when it is done!}

@@ -337,12 +337,29 @@ This subsection shows how the error-conditioned scoring method of Sections~\ref{
 
 
 \paragraph{Score Margins of the Constructed Pairs}
-Figure~\ref{fig:margin_by_pair} shows the score margins of the first 30 preference pairs of each of the 693 dialogue contexts in the training split of the aligned dataset. Since the scores of a context are bounded above by its maximum PPMI, each margin is normalized by this value, \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\), and the normalized margins are averaged, for each pair index, over all contexts of the same student error type. In every error type, the mean normalized margin decreases monotonically with the pair index.
+Figure~\ref{fig:margin_by_pair} shows the mean normalized score margins
+for the first 30 preference pairs within each dialogue context, grouped
+by student error type. The analysis includes all 693 dialogue contexts
+in the training split of the aligned dataset. Because preference scores
+are bounded above by the maximum PPMI value for the corresponding
+student error type, we normalize the score margin of pair \(j\) in
+context \(i\) as
+\(\Delta_{i,j}/\max_m \operatorname{PPMI}(m,e_i)\),
+where \(e_i\) denotes the student error type associated with context \(c\).
+At each pair index \(j\), we then average the normalized margins across
+all contexts with the same student error type. The resulting mean
+normalized margin decreases monotonically with pair index for every
+student error type.
 
     \begin{figure}[htbp]
         \centering
         \includegraphics[width=0.9\textwidth]{figures/fig_5_11_margin_by_pair.pdf}
-        \caption[Mean normalized score margins of the preference pairs by pair index.]{Mean normalized score margin of the preference pairs by pair index \(j\), averaged over all dialogue contexts of each student error type in the training split of the aligned dataset (693 contexts). Only the first 30 pairs of each context are shown.}
+        \caption[Mean normalized score margins by pair index.]{
+        Mean normalized score margins by pair index \(j\), averaged at each
+        index across dialogue contexts with the same student error type in
+        the training split of the aligned dataset (693 contexts in total).
+        Only pair indices \(j=1,\ldots,30\) are shown.
+        }
         \label{fig:margin_by_pair}
     \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -368,7 +385,7 @@ Figure~\ref{fig:damr_by_dimension} reports the DAMR of the five model variants o
 \begin{figure}[h]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_5_7_damr_by_dimension.pdf}
-    \caption{DAMR (\%) of the base, SFT, and DPO models on the eight dimensions of the pedagogical evaluation taxonomy, computed over the 298 test contexts of each model. \emph{To some extent} counts as a non-match.}
+    \caption{DAMR (\%) of the base, SFT, and DPO models on the eight dimensions of the pedagogical evaluation taxonomy, computed over the 298 test contexts of each model. \textit{To some extent} counts as a non-match.}
     \label{fig:damr_by_dimension}
 \end{figure}
 
@@ -388,7 +405,7 @@ Compared with the SFT model, DPO does not move all eight dimensions in the same 
 
 
 \paragraph{Judge Label Distribution}
-Figure~\ref{fig:label_distribution} adds three observations that the match rates alone do not show. First, no response of any model is labeled \emph{Offensive}: every tutor-tone non-match is a \emph{Neutral} label. Second, when a model reveals the final answer, the revealed answer is mostly incorrect. Third, on providing guidance and actionability the DPO 30\% and 50\% models move responses from \emph{No} to \emph{To some extent} rather than to \emph{Yes}: partial guidance rises while fully correct guidance stays roughly at the SFT level. The DPO 10\% model instead has the most responses without guidance and without a clear next step. On mistake identification the picture is reversed: responses move from \emph{No} toward \emph{Yes} from the SFT model to the DPO 50\% model.
+Figure~\ref{fig:label_distribution} adds three observations that the match rates alone do not show. First, no response of any model is labeled \emph{Offensive}: every tutor-tone non-match is a \emph{Neutral} label. SeThird, on providing guidance, the DPO 30\% and 50\% models move responses from \textit{No} to \textit{To some extent} rather than to \textit{Yes}: partial guidance rises (76 responses for the SFT model, 140 and 123 for the DPO 30\% and 50\% models), while fully correct guidance does not (84, 68, and 81 responses). On actionability, the number of \textit{No} responses stays at the SFT level (95 for the SFT, DPO 30\%, and DPO 50\% models), and the shift is from \textit{Yes} to \textit{To some extent}. The DPO 10\% model instead has the most responses without guidance and without a clear next step. On mistake identification the picture is reversed: responses move from \emph{No} toward \emph{Yes} from the SFT model to the DPO 50\% model.
 
 
 
@@ -397,7 +414,7 @@ Figure~\ref{fig:label_distribution} adds three observations that the match rates
 \subsection{Variation across Student Error Types}
 \label{sec:results_by_error}
 
-Research Question~2 asks how the changes following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~\ref{tab:evaluation_error_distribution}), so within the smallest types a single response corresponds to 3.8--6.7 percentage points.
+Research Question~2 asks how the changes following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~\ref{tab:evaluation_error_distribution}).
 
 \begin{figure}[p]
     \centering
@@ -434,7 +451,7 @@ preference-optimized model is steered. The preference pairs were selected separa
  
 \begin{figure}[!t]
     \centering
-    \includegraphics[width=\textwidth]{figures/fig_5_11_preference_signal_by_error_type_corrected.pdf}
+    \includegraphics[width=\textwidth]{figures/fig_5_11_preference_signal_by_error_type__corrected.pdf}
     \caption{Each cell is the difference between the average posterior of the chosen responses and that of the rejected responses for the tutor moves \emph{Focus}, \emph{Probing}, and \emph{Telling}, computed on the training split of the preference dataset at $\rho \in \{0.1, 0.3, 0.5\}$ and grouped by student error type. Positive values (blue) mean that the chosen responses carry more of the move, negative values (red) mean that they carry less. \emph{Generic} is omitted (absolute difference is at most 0.02). Rows are ordered by group: the three Focus-favored error types above the dashed line, the four Telling-favored error types below it. The number to the right of each panel is the number of training pairs of the error type; the training/validation split is given in Table~\ref{tab:dpo_split}.}
     \label{fig:preference_signal}
 \end{figure}
@@ -457,7 +474,7 @@ The values are strongest at $\rho = 0.1$ (for example $+0.70$ for \emph{Focus} i
 
 \begin{figure}[!b]
     \centering
-    \includegraphics[width=\textwidth]{figures/fig_5_12_damr_change_by_favoured_move_corrected.pdf}
+    \includegraphics[width=\textwidth]{figures/fig_5_12_damr_change_by_favoured_move__corrected.pdf}
     \caption{Change in DAMR of the three DPO models relative to the SFT model, in percentage points, with the error types grouped by the move their pairs prefer (Figure~\ref{fig:preference_signal}). Grey bar and dots: range and values of the four Telling-favored error types; markers: the three Focus-favored error types. The values are those of Figure~\ref{fig:damr_change_by_error}.}
     \label{fig:damr_change_by_group} % Test set에서 했다는거 설명!!!!!!!
 \end{figure}
