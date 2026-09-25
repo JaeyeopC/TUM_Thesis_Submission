@@ -242,13 +242,13 @@ Preference-based methods learn from comparisons between candidate responses. Rei
 
 Evaluating pedagogical alignment requires more than assessing whether a tutor produces a correct answer. Recent work evaluates LLM tutors through three complementary forms of evidence: human judgments of tutor behavior, rubric-based automated evaluation, and learner-centred measures of progress or learning outcomes.
 
-\subsection{Human and expert evaluation.}
+\subsection{Human and Expert Evaluation}
 The most direct approach asks teachers, pedagogical experts, or learners to evaluate tutor responses in context. The BEA 2023 shared task used human evaluation of generated teacher responses and showed that conventional reference-based generation metrics were poorly aligned with pedagogical quality judgments \parencite{tack2023bea}. MathDial instead annotates tutor turns with pedagogical actions, enabling analysis of the kinds of support a tutor provides \parencite{macina2023mathdial}. Bridge grounds evaluation in expert decision-making about how to remediate a student's error, while LearnLM uses pedagogy experts to assess complete conversations and compare responses through pairwise preferences \parencite{wang2024bridge,jurenka2024responsible, team2024learnlm}. These methods capture context-sensitive instructional quality, but are expensive and depend on the raters and evaluation protocol.
 
-\subsection{Rubric-based and automated evaluation.}
+\subsection{Rubric-Based and Automated Evaluation}
 A second line of work formalizes pedagogical quality through explicit rubrics or labels and applies them with human annotators, LLM judges, reward models, or supervised classifiers. MRBench provides a unified taxonomy for response-level evaluation and measures whether responses receive the desired human annotation \parencite{maurya2025unifying}. TutorBench evaluates generated responses with an LLM judge against expert-written pedagogical rubrics, whereas MathTutorBench uses a pedagogical reward model to compare generated and teacher responses \parencite{srinivasa2025tutorbench,macina2025mathtutorbench}. The BEA 2025 shared task operationalizes selected pedagogical properties as classification tasks using human annotations as gold labels \parencite{kochmar2025bea}. These methods enable scalable comparison, although the agreement between automatic and human judgments remains uneven \parencite{maurya2025unifying}.
 
-\subsection{Learner-centred validation.}
+\subsection{Learner-Centred Validation}
 The strongest evidence evaluates effects on learners rather than the apparent
 quality of individual tutor responses. Randomized and controlled studies
 measure independent performance, learning gains, or mastery after tutoring:
