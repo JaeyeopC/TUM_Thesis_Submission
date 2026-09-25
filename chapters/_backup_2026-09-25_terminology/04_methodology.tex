@@ -1,0 +1,1755 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Methodology}\label{chapter:Methodology}
+This chapter describes the methodology used to answer the research questions of this thesis. We begin with an overview of the pipeline of this work. We then describe the annotation transfer process used to construct the main dataset (aligned dataset) and introduce the tutoring-domain-specific corpus used for adaptive pretraining of the tutor-move classifier. Next, we describe the two components of preference dataset construction: training and selecting tutor-move classifiers under various configurations in low-resource class-imbalance settings, and generating candidate tutor responses that are scored using an error-conditioned tutor-move scoring method. Finally, we describe how we align LLMs with pedagogical principles through supervised fine-tuning and preference optimization, and how their pedagogical quality is evaluated. 
+
+% =========================================================
+% 4.1. Pipeline Overview
+% =========================================================
+\vspace{2ex}
+\section{Pipeline Overview}\label{sec:pipeline_overview}
+% section label: sec:pipeline_overview
+% We statistically model the empirical association between student error types and tutor pedagogical moves, convert that association into a response-level preference signal, and use the resulting preference pairs to align an LLM-based tutor through supervised fine-tuning and Direct Preference Optimization.
+% TODO: insert pipeline figure (\label{fig:pipeline}) showing input/output of each stage.
+% 전체 연구 흐름: 라벨 데이터 구축 → 교수 전략 분류기 학습 → 후보 응답 생성·채점 → preference pair 구축 → SFT/DPO → 평가.
+
+
+The overview of the pipeline is shown in Figure~\ref{fig:pipeline_overview_figure}. Our main sources of data are MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise}, the latter of which is a derived subset of MathDial that contains richer student annotations, including student error types in addition to the original tutor-turn pedagogy annotations in MathDial. Through annotation transfer, we construct an aligned dataset that pairs student utterances labeled with specific error types with corresponding tutor-turn utterances labeled with pedagogical moves (Section~\ref{sec:dataset_construction}). This aligned dataset serves as the empirical source for analyzing associations between student errors and tutor moves throughout the thesis. 
+
+After the aligned dataset is constructed, the remaining data points from MathDial, which are not used to construct the aligned dataset, are held out and used as a training dataset for supervised fine-tuning (Section~\ref{subsec:supervise_fine_tuning}). The aligned dataset is split into training and test splits, with the test split of the aligned dataset reserved for evaluating pedagogically aligned models (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
+
+The entire aligned dataset is used to train tutor-move classifiers under multiple input representations, loss functions, and training configurations (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}). In parallel, a tutoring-domain corpus from QATD2k \parencite{zent2025piivot} and MathMentorDB \parencite{ion2026mathmentordb} is used for domain-adaptive pretraining of the classifier (Section~\ref{sec:domain_corpus_for_adaptive_pretraining}). The best-performing classifier is selected based on our chosen evaluation metrics. The selected classifier takes a tutor response and outputs a probability distribution over pedagogical moves, which serves as the interface for the error-conditioned scoring method (Section~\ref{subsec:error_conditioned_preference_scoring}).
+
+% Dialogue contexts in the same split of the aligned dataset are used to generate synthetic tutor responses (Section~\ref{sec:preference_dataset}). %Particular attention is paid to the potential risk of data leakage between fine-tuning classifiers and generating tutor responses. 
+
+
+Using each dialogue context in the training split of the aligned dataset, we generate synthetic tutor responses and score them with the error-conditioned tutor-move scoring method (Section~\ref{subsec:error_conditioned_preference_scoring}), which provides the basis for answering Research Question~1. Preference pairs are constructed using these scores so that the preference dataset encodes the observed association between student error types and tutor moves as a pairwise empirical training signal.
+
+With the constructed preference dataset, a base LLM is aligned in two stages: supervised fine-tuning followed by preference optimization. For preference optimization, preference pairs are ranked by score margins within each error category, and the highest-ranked pairs are selected using different selection ratios. For each selection ratio, the selected pairs are pooled across error categories to form a training dataset, which is then used to train separate DPO models. The pedagogical quality of the aligned models, as well as the base model, is evaluated by an LLM-as-a-Judge model using the chosen pedagogical rubrics (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}). This evaluation aims to answer Research Questions~2--3.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/04_01_Pipeline_Overview_wo_human_eval.pdf}
+    \caption{Overview of the methodology pipeline, including preference dataset construction using student-error-conditioned scoring, LLM-based tutor training through supervised fine-tuning and preference optimization, and rubric-based pedagogical evaluation.}
+    \label{fig:pipeline_overview_figure}
+\end{figure}
+  
+  
+
+
+% =========================================================
+% 4.2. MathDial and StepVerify Label Transfer
+% =========================================================
+\vspace{2ex}
+\section{Dataset Construction}\label{sec:dataset_construction}
+% section label: sec:dataset_construction
+% 데이터셋 설명. 왜 이걸 만들었나? --> student error \& pedagogy move association 과 함께 student error conditioned 된 preference dataset을 
+% In this section, we describe the source datasets that are used to construct the main dataset for this thesis, and why it is needed to  how the main dataset is constructed. Throughout the thesis, we refer to the resulting dataset as \textit{aligned dataset} to distinguish the constructed dataset from original dataset. 
+In this section, we introduce the source datasets that form the basis for constructing the main dataset used throughout this thesis, and we describe how this dataset is constructed. For clarity, we refer to this constructed dataset as the \textit{aligned dataset}, which distinguishes it from the original source datasets.
+
+% === Source Dataset for Annotation Transfer =====
+\subsection{Source Dataset for Annotation Transfer}\label{subsec:source_dataset_for_annotation_transfer}
+    To investigate associations between student error types and tutor pedagogical moves, this thesis requires dataset that links student-error annotations to corresponding tutor utterances and their pedagogical-move labels. These associations are subsequently used to construct a preference dataset that allows us to examine how error-conditioned preference optimization of LLMs influences the pedagogical quality of the generated tutor responses. During data selection, we aim to use datasets that not only incorporate human teacher--student multi-turn interactions but also have a large volume of utterances. However, datasets of human-to-human tutoring interactions with fine-grained annotations of both student errors and tutor pedagogical moves are limited. To meet these requirements, we select MathDial \parencite{macina2023mathdial} and StepVerify \parencite{daheim2024stepwise} as a practical compromise. 
+    % support this claim with the dataset comparison and references discussed in related work
+    
+    MathDial provides multi-turn tutoring dialogues with human-authored tutor responses and utterance-level pedagogical-move annotations. However, a limitation of the dataset is that the student utterances are generated by LLMs. StepVerify provides additional human-tutor annotations of student solutions drawn from MathDial, including student error types. The dialogue contexts of both datasets come from GSM8k \parencite{cobbe2021training} multi-step math word problems. MathDial's human-authored tutor responses and their annotations, and StepVerify's human-authored annotations for students' solutions provide a basis for identifying corresponding instances and transferring tutor-move annotations from MathDial to StepVerify instances.
+
+    % === MathDial =======================
+    \paragraph{MathDial}
+    MathDial \parencite{macina2023mathdial} was collected through interactions between human teachers and LLM-simulated students using problems from GSM8k, a collection of elementary-level multi-step math word problems \parencite{cobbe2021training}. Each dialogue context was grounded in an initial incorrect solution generated by \path{gpt-3.5-turbo}. Student utterances were generated by \path{text-davinci-003}, conditioned on the dialogue history, initial incorrect solution, and one of six student profiles representing common algebraic misconceptions. Teachers had access to the problem, reference solution, and initial incorrect solution, and selected a pedagogical move from a predefined taxonomy before giving each response. Each conversation ended when the student correctly solved the problem or the conversation exceeded 10 minutes. Teachers then recorded whether the student had solved the problem correctly, distinguishing cases where they had revealed the answer. Although the annotation procedure included classifying initial incorrect solutions into seven error categories, these annotations are not included in the public release.
+
+    Each record contains a complete dialogue together with the problem, reference solution, initial incorrect student solution, and student profile. % An example record is shown in Appendix~\ref{app:mathdial_example} (Figure~\ref{fig:mathdial_example}). 
+    The dataset also provides teacher-written descriptions of student confusion during the conversation and metadata such as problem identifiers. Tutor utterances are annotated with one of four pedagogical move labels (Focus, Probing, Telling, and Generic), whose descriptions and examples are shown in Table~\ref{tab:mathdial_teacher_moves}.  The dataset contains 2,861 tutoring dialogues covering 1,111 unique math problems, with 16,737 student utterances and 18,609 tutor utterances, and is publicly available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/mathdial}} and the authors' GitHub repository \footnote{\url{https://github.com/eth-nlped/mathdial}}. In this thesis, MathDial serves as the source of pedagogical-move annotations, which are transferred to the corresponding tutor utterances in StepVerify through the annotation-transfer pipeline described in Section~\ref{subsec:annotation_transfer_pipeline}.
+
+    \begin{table}[!t]
+        \centering
+        \footnotesize
+        \begin{threeparttable}
+        \begin{tabular}{@{}
+            >{\raggedright\arraybackslash}p{0.10\textwidth}
+            >{\raggedright\arraybackslash}p{0.28\textwidth}
+            >{\raggedright\arraybackslash}p{0.55\textwidth}
+            @{}}
+            \toprule
+            Category & Intent & Example \\
+            \midrule
+            \multirow{3}{*}{\textbf{Focus}}
+                & Guiding Student Focus
+                & Can you calculate \ldots? \\
+                & Recall Relevant Information
+                & Can you reread the question and tell me what is \ldots? \\
+                & Seek Strategy
+                & So what should you do next? \\
+            \midrule
+            \multirow{4}{*}{\textbf{Probing}}
+                & Asking for Explanation
+                & Why do you think you need to add these numbers? \\
+                & Perturbing the Question
+                & How would things change if they had \ldots items instead? \\
+                & Seeking Self Correction
+                & Are you sure you need to add here? \\
+                & Seeking World Knowledge
+                & How do you calculate the perimeter of a square? \\
+            \midrule
+            \multirow{2}{*}{\textbf{Telling}}
+                & Revealing Answer
+                & No, he had \ldots items. \\
+                & Revealing Strategy
+                & You need to add \ldots to \ldots to get your answer. \\
+            \midrule
+            \multirow{2}{*}{\textbf{Generic}}
+                & General inquiry
+                & Can you go walk me through your solution? \\
+                & Greeting/Farewell
+                & Hi \ldots, how are you doing with the word problem? \newline
+                  Good Job! Is there anything else I can help with? \\
+            \bottomrule
+        \end{tabular}
+        \caption[Teacher moves in MathDial]{%
+            Teacher moves with examples of utterances and their intents
+            from the MathDial dataset. Adapted from
+            Table~2 \parencite{macina2023mathdial}.\tnote{*}%
+        }
+        \label{tab:mathdial_teacher_moves}
+        \begin{tablenotes}[flushleft]
+            \item [*] Copyright 2023 by the Association for Computational Linguistics.
+            Licensed under
+            \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+        \end{tablenotes}
+        \end{threeparttable}
+    \end{table}
+
+
+
+    % === StepVerify =======================    
+    \paragraph{StepVerify} 
+    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error categories and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated because the authors claimed that they could result from the initial mistake. To assess student error annotation reliability, a random sample comprising 10\% of the incorrect student solutions was independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
+    
+
+    % 
+    \vspace{0.5em}
+    Although the original StepVerify paper describes eight student error categories, the released dataset combines \textit{missing quantity} and \textit{extra quantity} into a single category. Accordingly, this thesis uses the following seven student error types:
+    \vspace{0.3em}
+
+    \noindent
+    \begin{minipage}[t]{0.54\linewidth}
+        \begin{compactitem}
+            \item \textit{missing or incorrect factual knowledge}
+            \item \textit{misunderstanding of the question}
+            \item \textit{reached the correct solution but proceeded further}
+            \item \textit{missing or extra quantity}
+        \end{compactitem}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.43\linewidth}
+        \begin{compactitem}
+            \item \textit{unit conversion error}
+            \item \textit{numerical calculation error}
+            \item \textit{none of the above}
+        \end{compactitem}
+    \end{minipage}
+    \vspace{0.5em}
+    
+    % \todo{limitations: StepVerify 라벨 카테고리가 어떻게 주어졌는지에 대한 justification이 없다}
+    
+    Each StepVerify record inherits attributes from MathDial, including the problem, lesson topic, reference solution, incorrect student solution, and a short dialogue excerpt, together with additional teacher annotations of the student error category and of the reasoning step where the first mistake was made. The dialogue excerpts retain human-authored tutor utterances from MathDial but do not include the corresponding tutor-move annotations. This thesis therefore uses both annotation schemes: the seven student error types represented in the released StepVerify dataset and the four tutor-move labels from MathDial. Through manual comparison of corresponding records, we confirmed that the dialogue excerpts in StepVerify are compatible with the original MathDial dialogues. Figure~\ref{fig:mathdial-stepverify-example} shows an example from both datasets, with tutor-move labels from MathDial and the student error category from StepVerify. 
+    
+    The public release of StepVerify contains 1,002 records covering 612 distinct math problems. Each dialogue consists of three turns. As in MathDial, the first utterance is the tutor’s response to the student’s initial incorrect solution.
+    The StepVerify dataset is available on Hugging Face \footnote{\url{https://huggingface.co/datasets/eth-nlped/stepverify}} and the authors' GitHub repository \footnote{\url{https://github.com/eth-lre/verify-then-generate}}. 
+    
+
+    % Example from MathDial and StepVerify shows shared and dataset-specific fields
+    \begin{figure}[!t]
+        \centering
+        \begin{lstlisting}[
+            style=mathdialexamplecompact,
+            escapeinside={(*@}{@*)}
+        ]
+        (*@\textbf{[StepVerify only]}@*)
+        error_category: None of the above
+        (*@\textbf{[Shared: MathDial question / StepVerify problem]}@*)
+        Javier is selling donuts to raise money for a new game. He wants to raise $96. He buys each dozen donuts for $2.40 and then sells each donut for $1. How many dozen donuts does he need to buy and sell to reach his goal?
+        (*@\textbf{[Shared: student\_incorrect\_solution]}@*)
+        Javier makes $1 - $2.40 = -$1.40 loss for each dozen donuts. To raise $96, he needs to sell 96 / $1 = 96 donuts. He needs to buy and sell 96 / 12 = 8 dozen donuts. Since he makes a loss, he needs to spend 8 x $2.40 = $19.2 to buy the donuts. So, his profit will be $96 - $19.2 = $76.8.
+        (*@\textbf{[MathDial conversation: begin]}@*)
+            (*@\textbf{[Shared: StepVerify dialog\_history begins]}@*)
+                Teacher: (probing)You have made an error at the start. Each dozen donuts sold at $1 per donut would be how much
+                Student: Each dozen donuts sold at $1 per donut would be $12
+                Teacher: (focus)So he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that
+            (*@\textbf{[Shared: StepVerify dialog\_history ends]}@*)
+                - remaining dialogues(*@$\dots$@*) -
+        (*@\textbf{[MathDial conversation: end]}@*)
+        (*@\textbf{[Shared: MathDial ground\_truth / StepVerify reference\_solution]}@*)
+        Every donut costs him $.2 because 2.4 divided by 12 equals .2. So he makes $.8 for every donut he sells because $1 minus $.2 equals .8. He needs to sell 120 donuts because 96 divided by .8 equals 120. He needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10
+        (*@\textbf{[MathDial only meta data]}@*)
+        student_profile: (*@$\dots$@*) / teacher_described_confusion: (*@$\dots$@*) 
+        self-correctness: (*@$\dots$@*) / self-typical-confusion: (*@$\dots$@*) 
+        self-typical-interactions: (*@$\dots$@*) / qid: (*@$\dots$@*)  / scenario: (*@$\dots$@*) 
+        (*@\textbf{[StepVerify only meta data]}@*)
+        topic: Math Word Problem / incorrect_index: (*@$\dots$@*) 
+        incorrect_step: (*@$\dots$@*)  / error_description: (*@$\dots$@*)  / student_correct_response: (*@$\dots$@*) 
+        \end{lstlisting}
+        \caption{ An example from the 1,932nd record in MathDial and the
+        969th record in StepVerify, showing shared and dataset-specific
+        fields. Tutor pedagogical-move annotations in parentheses
+        appear only in MathDial, while the student error category
+        appears only in StepVerify.
+        Other metadata are omitted for readability. }
+    \label{fig:mathdial-stepverify-example}
+\end{figure}
+        
+
+% === Annotatino Transfer Pipeline =====
+\subsection{Annotation Transfer Pipeline}\label{subsec:annotation_transfer_pipeline}
+% Problem matching -> Dialogue matching -> Tutor-Uttenrance Matching -> Filtering
+As discussed in the previous section and shown in Figure~\ref{fig:mathdial-stepverify-example}, MathDial and StepVerify provide complementary teacher-authored annotations. MathDial provides pedagogical-move labels for tutor utterances but does not include student error-type annotations. In contrast, StepVerify contains student error-type annotations for the initial incorrect student solutions but omits the corresponding tutor-move labels. Since StepVerify was constructed using math problems, incorrect student solutions, and dialogue excerpts from MathDial, the shared content allows the missing pedagogical annotations in StepVerify to be recovered and transferred from MathDial to the corresponding tutor utterances in StepVerify through hierarchical matching. StepVerify serves as the anchor dataset in this pipeline. The annotation-transfer process consists of four stages: preprocessing, problem matching, dialogue matching, and tutor-utterance matching.
+
+    % === Text-Similarity Measure =====
+    \paragraph{Text-Similarity Measure}
+    Since MathDial and StepVerify share much of the same dialogue text, we use normalized character-sequence similarity to match corresponding utterances. The score ranges from 0 to 1, where 1 indicates identical strings and 0 indicates that no matching character blocks are found. For example, a score of 0.90 means that the number of matched characters equals 90\% of the average length of the two strings. 
+        \[
+            \begin{aligned}
+                \operatorname{sim}(a,b)
+                &= \frac{2M(a,b)}{|a|+|b|} 
+                &\qquad&
+                \begin{array}{l}
+                    M(a,b): \text{matched character blocks},\\
+                    |a|: \text{length of } a,\\
+                    |b|: \text{length of } b.
+                \end{array}
+            \end{aligned}
+        \]
+
+    % === Preprocessing =====
+    \paragraph{Preprocessing}
+    In StepVerify, 35 dialogues contain more than three turns. In these dialogues, the actual tutor-student interaction is confined to the final three turns, as the preceding turns are either empty or repetitions of the first tutor utterance of the remaining dialogue turns. Thus, only the last three turns of each dialogue are retained. The text fields are first preprocessed into a consistent format. For each dialogue, student utterances are stored in their original order in a separate field. In addition, each tutor utterance is paired with the nearest preceding and following student utterances, when available, and stored in another field. These fields are then used to identify similar dialogue contexts between MathDial and StepVerify in the next steps.
+
+    % === Math Problem Matching =====
+    \paragraph{Math Problem Matching}
+    For each StepVerify record, MathDial records containing the same math problem as the StepVerify record are retrieved. In MathDial, multiple tutoring dialogues were collected for the same underlying math problems. Consequently, a set of MathDial records sharing the same math problem is collected for each StepVerify record. 
+    
+    % === Dialogue Matching =====    
+    \paragraph{Dialogue Matching: Student Utterance Matching} 
+    To identify which of the retrieved MathDial records most closely corresponds to each StepVerify record, the similarity scores of student utterances from StepVerify and the candidate MathDial records are calculated in the original conversation order. The average of all similarity scores of student utterances is used to select the most corresponding MathDial record; each StepVerify record is matched to a MathDial record.
+
+    As a result, all 1,002 StepVerify records are successfully matched to a MathDial dialogue. These matches represent 999 distinct MathDial records, as three matches refer to MathDial records that are also matched to other StepVerify records. All 1,002 matches are retained at this stage and further processed in the next stage.
+
+    % === Tutor Utterance Matching =====
+    \paragraph{Tutor-Utterance Matching and Filtering}
+    Once each StepVerify record is matched to a MathDial record, each of its tutor utterances is compared with all labeled tutor utterances in the matched MathDial record. To account for the context of each tutor utterance, the nearest preceding and following student utterances are also compared between the two records, where available. The similarity score of the tutor utterance is computed as the mean of these scores, and the corresponding MathDial tutor utterance with the highest similarity score is selected as a matched tutor utterance.
+
+    To reduce noisy matches, a StepVerify record is retained only if all of its tutor utterances have similarity scores of at least 0.9. In total, 2,004 tutor utterances from 1,002 StepVerify records are compared with the corresponding tutor utterances from the matched MathDial records. These matches involve 999 distinct MathDial records, with three duplicate matches. In nine StepVerify records, both tutor utterances have scores below the threshold, while only one tutor utterance falls below the threshold in two records. Consequently, these 11 records are excluded and 991 StepVerify records are retained. Pedagogical-move labels are then transferred from the corresponding MathDial tutor utterances to the matched StepVerify tutor utterances.
+    
+
+% === Algined Dataset =====
+\subsection{Aligned Dataset}\label{subsec:description_and_limitations}
+% 지금처럼 Methodology에 짧은 Limitations paragraph를 두고, 결과 해석에 영향을 주는 핵심 한계만 Discussion에서 확장하는 것이 좋습니다. 전부 Discussion으로 옮기거나, 같은 내용을 두 번 자세히 설명할 필요는 없습니다. 
+Following annotation transfer and filtering, 991 of the 1,002 StepVerify records (\(98.90\%\)) are retained. A record is included only when tutor utterances from both MathDial and StepVerify dialogues satisfy a similarity threshold of 0.9. In the aligned dataset, each record consists of a student's initial incorrect answer to a math problem, together with the corresponding error type, followed by a three-turn tutor--student--tutor interaction. Pedagogical tutor-move annotations are transferred from MathDial to both tutor utterances. The resulting aligned dataset comprises 1,982 labeled tutor utterances and 991 student turns. Figure~\ref{fig:aligned-dataset-example} shows an instance of the aligned dataset.
+
+\begin{figure}[!t]
+    \centering
+    \captionsetup{skip=4pt}
+    \begin{lstlisting}[
+    style=mathdialexamplecompact,
+    escapeinside={(*@}{@*)},
+    breaklines=true,
+    breakatwhitespace=true,
+    breakautoindent=true
+    ]
+        "topic": "Math Word Problem",
+        "problem": "javier is selling donuts to raise money for a new game. he wants to raise 96. he buys each dozen donuts for 2.40 and then sells each donut for 1. how many dozen donuts does he need to buy and sell to reach his goal?",
+        "reference_solution": "Every donut costs him $.2 because 2.4 divided by 12 equals .2. So he makes $.8 for every donut he sells because $1 minus $.2 equals .8. He needs to sell 120 donuts because 96 divided by .8 equals 120. He needs to buy and sell 10 dozen donuts because 120 divided by 12 equals 10. 10",
+        "student_incorrect_solution": "'javier makes 1 - 2.40 - 1.40 loss for each dozen donuts.', 'to raise 96, he needs to sell 96 1 96 donuts.', 'he needs to buy and sell 96 12 8 dozen donuts.', 'since he makes a loss, he needs to spend 8 x 2.40 19.2 to buy the donuts.', 'so, his profit will be 96 - 19.2 76.8.', ' 8'",
+        "error_category": "none_of_the_above",
+        "error_description": null,
+        "dialog_history": [
+        {"text": "you have made an error at the start. each dozen donuts sold at $1 per donut would be how much",
+         "user": "teacher",
+         "pedagogy": "probing"  },
+        {"text": "each dozen donuts sold at $1 per donut would be $12",
+         "user": "student" },
+        {"text": "so he had spent $2.40 per dozen and makes a profit of 9.60 per dozen do you see that",
+         "user": "teacher",
+         "pedagogy": "focus" }
+        ],
+        "incorrect_index": (*@$\dots$@*),  "incorrect_step": (*@$\dots$@*),  "student_correct_response": (*@$\dots$@*)
+    \end{lstlisting}
+    \caption{An example record from the aligned dataset, combining student error annotations from the 969th record in StepVerify with tutor-move labels transferred from the 1,932nd record in MathDial. Only the contents of fields relevant to illustrating the annotation transfer are shown.}
+    \label{fig:aligned-dataset-example}
+\end{figure}
+
+    \paragraph{Remaining MathDial Dataset after Annotation Transfer}
+    Of the 2,861 MathDial records, 999 unique records are selected as matching sources during annotation transfer. Given the limited availability of suitable training data with human-authored tutor utterances, we retain the remaining 1,862 records as training data for the supervised fine-tuning in Section~\ref{subsec:supervise_fine_tuning} instead of discarding them. 
+    
+    %This separation keeps the SFT data disjoint from the records used to construct the aligned dataset.
+
+    
+    \paragraph{Train and Test Split}
+    For preference dataset construction and downstream pedagogical LLM evaluation, the aligned dataset of 991 records is partitioned into a training split of 693 records (70\%) and a test split of 298 records (30\%). This split is stratified by student error type to preserve the relative frequencies of error categories across the two subsets. The training split is used to estimate error--move associations (Section~\ref{subsec:error_conditioned_preference_scoring}), generate candidate tutor responses, and construct the preference dataset (Section~\ref{sec:preference_dataset}). The test split is reserved for evaluating pedagogically aligned LLM tutors (Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}).
+    
+    Tutor-move classification uses labeled tutor utterances from all 991 aligned records, with a separate utterance-level 60:20:20 train--validation--test split stratified by tutor-move label (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}). The selected classifier predicts tutor-move probabilities for generated candidate responses, which are then used to compute preference scores.
+    
+    These task-specific splits allow the limited annotated data to support both classifier development and preference optimization. 
+    
+    \paragraph{Distributions of Tutor-Move Labels and Student Error Types}
+    Each dialogue contributes one student error label and two tutor-move labels. Among pedagogical tutor moves, Generic is the most frequently observed tutor move, whereas Telling is the least frequent. In terms of student error types, \textit{misunderstanding of the question} is the most common, while \textit{unit conversion error} is the least common.
+
+    For each dialogue, the pedagogical move of the first tutor utterance is a response to the student's initial incorrect solution, for which an error category is annotated. The co-occurrence of these first-turn tutor moves and the corresponding error categories is treated as an empirical association between student error types and tutor moves, and is used as the basis for the student-error-conditioned scoring method in Section~\ref{subsec:error_conditioned_preference_scoring}. The distribution of student error types and tutor-move labels over all tutor turns in the aligned dataset is shown in Table~\ref{tab:error_move_distribution}.
+
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+            \toprule
+            Student error type & Dialogues & Focus & Generic & Probing & Telling & Total \\
+            \midrule
+            Calculation error solvable by a calculator            & 125 & 63  & 87  & 93  & 7  & 250 \\
+            Extra or missing quantity                             & 238 & 145 & 196 & 118 & 17 & 476 \\
+            Missing or incorrect factual knowledge                & 139 & 76  & 104 & 89  & 9  & 278 \\
+            Misunderstanding of the question                      & 284 & 147 & 254 & 152 & 15 & 568 \\
+            None of the above                                    & 86  & 46  & 76  & 46  & 4  & 172 \\
+            Correct solution reached, but continued               & 70  & 32  & 63  & 38  & 7  & 140 \\
+            Unit conversion error                                & 49  & 27  & 40  & 27  & 4  & 98 \\
+            \midrule
+            \textbf{Total} & \textbf{991} & \textbf{536} & \textbf{820} & \textbf{563} & \textbf{63} & \textbf{1,982} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Distribution of student error types and tutor-move labels in the aligned dataset. Tutor-move counts include both tutor turns in each dialogue. Each dialogue has one error label for the initial incorrect student solution.}
+        \label{tab:error_move_distribution}
+    \end{table}
+
+    % \paragraph{Limitations}
+    % While the aligned dataset offers insight into the relationship between student error types and pedagogical tutor moves, several limitations arise from its source data and construction. First, the observed associations are empirical. They do not guarantee that these tutor moves are effective for student achievement, and evaluating such effectiveness is beyond the scope of this thesis. Second, although the student error types, tutor utterances, and pedagogical-move annotations were produced by human teachers, the student utterances are synthetic and were generated by \texttt{text-davinci-003}. 
+
+
+    
+% =========================================================
+% 4.3. Tutor Turn Pedagogy Classification for Preference Scoring
+% =========================================================
+\vspace{2ex}
+\section{Tutor-Turn Pedagogy Move Classification for Preference Scoring}\label{sec:tutor_turn_pedagogy_classification_for_preference_scoring}
+% section label: sec:classifier
+This section describes the tutor-move classifier that maps a tutor utterance, optionally together with preceding dialogue context, to a probability distribution over the four pedagogical tutor moves in MathDial. The classifier is not an end task in itself. It is a component that converts a candidate tutor response \(r\) into a posterior \(p_{\theta}(m \mid r)\) over tutor moves \(\mathcal{M}=\{\text{Focus},\text{Generic},\text{Probing},\text{Telling}\}\). These posteriors later play a role as the move probabilities in the expected-utility calculation in Section~\ref{subsec:error_conditioned_preference_scoring}, where they are combined with student error--tutor move association to assign a scalar score to each LLM-generated tutor utterance. While this association is computed deterministically from the co-occurrence of student error types and pedagogical tutor moves observed in the training split of the aligned dataset, the reliability of these posteriors depends on the performance of the classifier.
+
+However, due to the challenging nature of obtaining tutoring data, tutoring datasets often suffer from limited training data and class imbalance \parencite{macina2023mathdial, lin2023robust}. The aligned dataset exhibits the same constraints. It contains only 991 records and is highly imbalanced across tutor-move labels. To examine how these constraints affect tutor-move classification, we compare two encoder models (RoBERTa-base and a domain-adapted variant of the same architecture) under three input representations and three objective functions. Each trained model is evaluated based on the chosen metrics and the best-performing model is used in the subsequent downstream tasks. 
+
+% === Task Formulation and Input Representation =====
+\subsection{Task Formulation and Input Representation}\label{subsec:preprocessing_data_and_input_rep}
+This section formulates tutor-move classification as a sequence-classification problem over tutoring dialogues, describes the dataset used for the classification task, and introduces the input representations used by the classifiers.
+
+    % === Task Formulation  =====
+    \paragraph{Task Formulation}
+    Let \(\mathcal{M}=\{\text{Focus},\text{Generic},\text{Probing},\text{Telling}\}\) denote the tutor moves. A tutoring dialogue for a given math problem context \(\mathcal{C}\) is a sequence of utterances:
+    \[
+    H=(u_1,\ldots,u_N)
+    \]
+    where each \(u_j\) is either a tutor or student utterance, and \(N\) denotes the length of the dialogue. In the aligned dataset, \(N\) is fixed to 3, and each dialogue follows a fixed turn order: tutor–student–tutor. 
+    
+    Let \(r\) denote a target tutor utterance, with ground-truth move label \(y\in\mathcal{M}\). The classification objective is to predict \(y\). The input to a classifier is a sequence \(x\) that serializes \(r\) with \(k\geq 0\) preceding utterances:
+    \[
+    x=
+    \begin{cases}
+    r, & \text{if } k=0,\\
+    u_{N-k}\oplus\cdots\oplus u_{N-1}\oplus r, & \text{if } k\geq1,
+    \end{cases}
+    \]
+    where \(\oplus\) denotes concatenation. When \(k=0\), every labeled tutor utterance is used as a target.  When \(k\geq1\), the target is always the last tutor utterance, so \(r:=u_N\). 
+    Let \(z_\theta(x)\in\mathbb{R}^{|\mathcal{M}|}\) denote the logit vector produced from \(x\). A classifier \(f_\theta\) maps these logits to a posterior over tutor moves \(m\in\mathcal{M}\) by
+    \[
+    p_\theta(m\mid x):=f_\theta(x)=\mathrm{softmax}(z_\theta(x)).
+    \]
+    The final prediction
+    \[
+    \hat{y}=\arg\max_{m\in\mathcal{M}}p_\theta(m\mid x)
+    \]
+    is used for classifier evaluation.
+    
+    % Preference scoring uses the full posterior: the same \(p_{\theta}(m \mid r)\) is the move-probability term of the expected-utility score in Section~\ref{subsec:error_conditioned_preference_scoring}. The window sizes \(k\) used in this thesis, and the resulting number of labeled examples \(N\), are specified below.
+
+    % === Input Data and Classification-Specific Split =====
+    \paragraph{Training Dataset}
+    To train and evaluate a classifier, the data are typically divided into training, validation, and test sets. The training set is used to learn the model parameters, the validation set to tune hyperparameters and select the best model, and the test set to evaluate the selected model's performance on unseen data. 
+    
+    The aligned dataset contains 1,982 labeled tutor utterances, of which only 63 are labeled as Telling. Restricting classification to the training split defined in Section~\ref{subsec:description_and_limitations} would shrink this sample further and would risk leaving the minority class too sparsely represented in each split. We therefore use labeled tutor utterances from all 991 records and adopt a classification-task-specific split in order to use every available data point. Because each record contains two tutor-move labels, this split is applied to labeled utterances rather than to records. The utterances are partitioned into training, validation, and test sets in a 60:20:20 ratio, stratified by tutor-move label. The final counts for each split vary depending on the input representation. Thus, they are reported at the end of this section.
+
+    The rationale behind using the classification-task-specific split is that the classifier learns from existing labeled tutor utterances and is later applied to unseen tutor responses. As later described in Section~\ref{subsec:candidate_tutor_response_generation}, these tutor responses are generated from the existing context in the aligned dataset---the math problem, the student's initial incorrect solution, and the reference solution (see Figure~\ref{fig:aligned-dataset-example}). The goal of the classification task is to assign probabilities to predicted labels, which are then used to score the generated responses and construct preference pairs. Thus, there are no overlapping tutor responses between the classifier's training dataset and the classifier's target tutor utterances used for preference construction.
+
+    % === Text Normalization =====
+    \paragraph{Text Normalization}
+    Text normalization converts raw utterances into a consistent format before they are passed to the classifier. Without this step, two utterances that express the same instructional intent may still look different to the model. Text normalization is therefore applied so that the classifier can attend to the consistent formats of input sequences. Sequences of raw utterances are lowercased, and URLs, HTML, emoji, and non-alphanumeric characters other than basic punctuation are removed. Utterances that are empty after this procedure are discarded. The same normalization is applied not only to the aligned dataset of 991 records but also to the domain corpus used for domain-adaptive pretraining in the subsequent section.
+
+    % === Input Representations =====
+    % (Cao 2024) Enhancing Talk Moves Analysis in Mathematics Tutoring through Classroom Teaching Discourse - context를 ±7으로 늘려도 speaker prefix 없으면 성능이 오히려 떨어짐. "T:", "S:" prefix를 붙여야 context의 이점이 실현됨 
+    % (Suresh 2022) Fine-tuning Transformers with Additional Context to Classify Discursive Moves in Mathematics Classrooms --TalkMove, 발화 여러개 [sep]으로 연결해서 사용 
+    % (Kim 2021) EmoBERTa: Speaker-Aware Emotion Recognition in Conversation with RoBERTa -- speaker identity 
+    \paragraph{Input Representations}
+    In tutoring dialogues, the same expression can have different meanings depending on the context. For example, \textcite{buckley2008classification} show that short responses such as ``Really?'' or ``Yes?'' may appear to be information requests, but within a given context they can instead encourage the student to continue. Similarly, \textcite{macina2023mathdial} note that the tutor moves Probing and Focus are particularly difficult to distinguish, as the boundary between the two can be subjective. These observations suggest that distinguishing tutor moves may require information beyond the tutor utterance itself.
+
+    Prior work on mathematics classroom discourse has shown that incorporating preceding and following utterances alongside the target teacher utterance improves transformer-based talk-move classification \parencite{suresh2022fine}. Related work on tutoring dialogue has reported that adding the immediately preceding student turn improved classification compared with using the tutor response alone, whereas additional context did not lead to a further improvement \parencite{he2026automated}. \textcite{suresh2022fine} further showed that inserting separator tokens (i.e., \texttt{</s>} in RoBERTa) between consecutive utterances helps the model incorporate local dialogue context. 
+    
+    Explicit speaker markers, such as \texttt{T:} or \texttt{S:}, have also been found to help models distinguish student utterances from tutor utterances \parencite{cao2025enhancing, kim2021emoberta}. Longer dialogue context, however, does not necessarily improve classification performance, as the usefulness of additional context depends on the task and the dataset \parencite{ganesh2021would, suresh2022fine, ikram2025exploring}. In this thesis, we therefore compare different context lengths empirically.
+
+    Following \textcite{cao2025enhancing} and \textcite{suresh2022fine}, we prepend \texttt{T:} or \texttt{S:} to each utterance to indicate whether it was produced by a tutor or a student, respectively, and insert the RoBERTa separator token \texttt{</s>} between utterances when more than one utterance is included in the input sequence. In the aligned dataset, every tutor--student dialogue consists of three turns in a fixed order: tutor--student--tutor, and both tutor turns have a pedagogical-move label. When \(k=0\), each labeled tutor utterance is classified without dialogue context. When \(k\geq 1\), the target is always the last tutor turn. We therefore compare the following three input representations and report the total number of examples for each:
+
+
+    \begin{itemize}
+        \setlength{\itemsep}{0.4em}
+        \setlength{\parsep}{0.1em}
+    
+        \item \textit{Tutor-turn only} (\(k=0\)).
+    
+        \begin{inputbox}
+            \noindent
+            \begin{adjustbox}{max width=\linewidth}
+                \(
+                \begin{aligned}
+                    x &= r = \texttt{[tutor utterance]}
+                \end{aligned}
+                \)
+            \end{adjustbox}
+        \end{inputbox}
+    
+        The input consists of a single normalized tutor utterance
+        without preceding context or a speaker prefix.
+        Both labeled tutor utterances in each dialogue are used
+        as separate inputs (1,982 examples).
+    
+        \item \textit{Preceding-1} (\(k=1\)).
+    
+        \begin{inputbox}
+            \noindent
+            \begin{adjustbox}{max width=\linewidth}
+                \(
+                \begin{aligned}
+                    x &= \operatorname{spk}_{\text{student}}(u_1)
+                         \oplus \operatorname{spk}_{\text{tutor}}(u_2=r)
+                         \\[5pt]
+                      &= \texttt{S: [student utterance] </s> T: [tutor utterance]}
+                \end{aligned}
+                \)
+            \end{adjustbox}
+        \end{inputbox}
+    
+        The input consists of the immediately preceding student
+        utterance (\(u_1\)) followed by the last tutor utterance
+        (\(u_2\)), each with a speaker prefix.
+        The model predicts the pedagogical-move label of the
+        last tutor utterance (991 examples).
+
+        \item \textit{Preceding-2} (\(k=2\)).
+    
+        \begin{inputbox}
+            \noindent
+            \begin{adjustbox}{max width=\linewidth}
+                \(
+                \begin{aligned}
+                    x &= \operatorname{spk}_{\text{tutor}}(u_0)
+                         \oplus \operatorname{spk}_{\text{student}}(u_1)
+                         \oplus \operatorname{spk}_{\text{tutor}}(u_2=r)
+                         \\[5pt]
+                      &= \texttt{T: [tutor utterance] </s> S: [student utterance] </s> T: [tutor utterance]}
+                \end{aligned}
+                \)
+            \end{adjustbox}
+        \end{inputbox}
+    
+        The input consists of the full three-turn dialogue in its original order: the first tutor utterance (\(u_0\)), the student utterance (\(u_1\)), and the last tutor utterance (\(u_2\)). Each utterance has a speaker prefix, and the model predicts the pedagogical-move label of the last tutor utterance (991 examples).
+    
+    \end{itemize}
+
+
+    % === Train-Validation-Test Split per Input Representation} =====
+    \paragraph{Train--Validation--Test Split per Input Representation}
+    For each input representation, the labeled examples are partitioned into training, validation, and test sets in a 60:20:20 ratio. The split is stratified by tutor-move label and uses a fixed random seed of 42. Tutor-turn only comprises 1,188 training, 397 validation, and 397 test examples. Preceding-1 and Preceding-2 comprise 594 training, 198 validation, and 199 test examples. The corresponding counts by pedagogical-move label are shown in Table~\ref{tab:classifier_split_by_move}.
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l rrrrr@{}}
+            \toprule
+            Input representation & Split & Focus & Generic & Probing & Telling & Total \\
+            \midrule
+            Tutor-turn only
+                & Train & 322 & 492 & 337 & 37 & 1,188 \\
+                & Validation & 107 & 164 & 113 & 13 & 397 \\
+                & Test & 107 & 164 & 113 & 13 & 397 \\
+                & \textbf{Total} & \textbf{536} & \textbf{820} & \textbf{563} & \textbf{63} & \textbf{1,982} \\
+            \midrule
+            Preceding-1 and Preceding-2
+                & Train & 279 & 43 & 244 & 28 & 594 \\
+                & Validation & 93 & 14 & 81 & 10 & 198 \\
+                & Test & 93 & 15 & 82 & 9 & 199 \\
+                & \textbf{Total} & \textbf{465} & \textbf{72} & \textbf{407} & \textbf{47} & \textbf{991} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Train--validation--test counts by pedagogical-move label. Tutor-turn only includes both labeled tutor utterances. Preceding-1 and Preceding-2 use only last-turn labels and therefore share the same stratified split.}
+        \label{tab:classifier_split_by_move}
+    \end{table}
+
+    % This classifier-specific split is not aligned with the 693/298 dialogue split: some gold tutor utterances from dialogues later used to generate preference candidates, and some from dialogues reserved for LLM evaluation, may appear in the classifier training set. 
+    
+% === Base Model and Domain-Adaptive Pretraining =====
+\subsection{Base Model and Domain-Adaptive Pretraining}\label{subsec:base_model_and_domain_adaptive_pretraining}
+In the tutor-move classification task, we use RoBERTa as the backbone of the classifier. However, there is a domain mismatch between our tutoring data and the data used to pretrain RoBERTa. Domain-adaptive pretraining (DAPT) addresses this issue through continued masked language modeling on in-domain data. \textcite{gururangan2020dont} show that this approach can improve downstream classification performance in both high- and low-resource settings. Similar approaches have been reported to be beneficial in educational settings. For example, MathBERT improves performance on mathematics education tasks through further pretraining on mathematical text \parencite{shen2021mathbert}, while EduBERT improves student forum post classification through further pretraining on educational forum data \parencite{clavie2019edubert}.
+
+The aligned dataset contains 991 records, with 991 labeled examples for each of the \textit{Preceding-1} and \textit{Preceding-2} representations and 1,982 labeled examples for the \textit{Tutor-turn only} representation before splitting (see Table~\ref{tab:classifier_split_by_move}). This limited amount of labeled data provides an additional motivation for DAPT, which allows the encoder to learn from additional domain-relevant text. We therefore compare the original RoBERTa encoder with a domain-adapted version to examine whether continued pretraining improves tutor-move classification.
+% Enhancing Talk Moves Analysis in Mathematics Tutoring through Classroom Teaching Discourse  - Pretraining 의미있게 talkmove 성능 상승 
+% TOD-BERT: Pre-trained Natural Language Understanding for Task-Oriented Dialogue 
+% Towards Responsible Development of Generative AI for Education: An Evaluation-Driven Approach
+% Don't Stop Pretraining Adapt Language Models
+
+    % === RoBERTa =====
+    \paragraph{RoBERTa}
+    All classifiers in this thesis use RoBERTa-base \parencite{liu2019roberta} as the backbone. RoBERTa is a Transformer encoder pretrained with masked language modeling on a large general-domain corpus. Encoder-only models of this family are a common choice for utterance-level talk-move classification in mathematics tutoring and classroom discourse \parencite{suresh2022fine,cao2025enhancing}. Given an input sequence \(x\) constructed in Section~\ref{subsec:preprocessing_data_and_input_rep}, the model encodes \(x\) and a linear classification head is applied to the \texttt{<s>} representation. The head produces four logits over \(\mathcal{M}=\{\text{Focus},\text{Generic},\text{Probing},\text{Telling}\}\), which a softmax converts to the posterior \(p_{\theta}(m \mid x)\). This posterior is later used as the move-probability term of the expected-utility score in Section~\ref{subsec:error_conditioned_preference_scoring}. The same architecture is used with both the original RoBERTa-base encoder and the domain-adapted encoder to train a classifier.
+
+    % === Domain Corpus =====
+    \paragraph{Domain Corpus}\label{sec:domain_corpus_for_adaptive_pretraining}
+    We construct the domain corpus from Question-Anchored Tutoring Dialogues (QATD2k) and MathMentorDB, both of which consist of online human tutoring dialogues \parencite{zent2025piivot, ion2026mathmentordb}. QATD2k provides 68,717 messages from question-centered, one-to-one tutoring on the British learning platform called Eedi, whereas MathMentorDB contains 5,452,947 messages collected from interactions between volunteer tutors and students on a Discord mathematics help channel. We use these two datasets as complementary domain corpora to adapt the base RoBERTa-base model to the mathematics tutoring domain.
+    % === QATD2k =====
+    \subparagraph{QATD2k}
+    QATD2k \parencite{zent2025piivot} consists of one-to-one human tutoring sessions between students and expert tutors, collected on Eedi, a UK-based online mathematics platform used in schools. A session begins when a student requests help from an on-demand expert tutor while working on a teacher-assigned lesson, typically a diagnostic multiple-choice question with one correct answer and three misconception-based distractors. The students are predominantly based in the UK, with a reported average age of 12 years. Tutor messages were automatically assigned one of seven labels, including \textit{None}, using the GPT-based talk-move classifier from \textcite{moreau2024classifying}. However, the authors acknowledge limitations in the automatically assigned talk-move labels. The public release contains 1,971 dialogues, 68,717 messages (22,468 student turns and 23,781 tutor turns after grouping consecutive messages by the same speaker), and data from 1,073 students.  The public release of the dataset is available on  Hugging Face \footnote{\url{https://huggingface.co/datasets/Eedi/Question-Anchored-Tutoring-Dialogues-2k}}. Figure~\ref{fig:qatd2k_example} shows a complete one-to-one tutoring session from QATD2k.
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=4pt}
+        \begin{lstlisting}[
+            style=mathdialexamplecompact,
+            escapeinside={(*@}{@*)},
+            breaklines=true,
+            breakatwhitespace=true
+        ]
+            (*@\textbf{QATD2k} (InterventionId 42; 20 messages)@*)
+            Tutor: (Keep Together) Hi How can I help?
+            Student: I'm a bit confused with this question
+            Tutor: (None) Ok, let's take a look together!
+            Tutor: (Press for Accuracy) So, what is p x - q?
+            Student: Um well I know it would be a negative but I don't really know the answer
+            Tutor: (Revoicing) That's what we need really, so it would be -pq
+            Tutor: (None) As if we multiply two letters we write them next to each other
+            Student: Ok
+            Tutor: (Keep Together) Does -p x q give us the same answer?
+            Student: Yes
+            Tutor: (None) Great, so statement 1 is true
+            Student: Ok
+            Tutor: (None) Now statement 2
+            Student: I don't think it works
+            Tutor: (Revoicing) I don't think it does either, as the left one stays negative, but the right one is positive
+            Tutor: (Press for Accuracy) So which answer do you think we need?
+            Student: A
+            Tutor: (None) I agree!
+            Tutor: (None) Well done Sophia :)
+            Student: Ok thank you
+        \end{lstlisting}
+            \caption{An example of a complete tutoring session from QATD2k \parencite{zent2025piivot}. Tutor messages are shown with their talk move labels in parentheses.}
+        \label{fig:qatd2k_example}
+    \end{figure}
+
+    % === MathMentorDB =====
+    \subparagraph{MathMentorDB}
+    MathMentorDB \parencite{ion2026mathmentordb} consists of mathematics tutoring dialogues collected from public help channels of the Mathematics Discord Server, a global community in which students post questions and volunteer peer mentors reply in real time. A conversation begins when a student occupies an available help channel by posting a question, often with a screenshot. It is closed by a bot-generated channel-closed marker, triggered when a participant types \texttt{.close} or the channel remains idle for 15 minutes. Unlike QATD2k, the helpers are volunteer peers rather than professional tutors, and 43.6\% of conversations involve more than two participants. Usernames and user identifiers are replaced with consistent pseudonyms. The mathematical range is broader than QATD2k or MathDial, spanning high-school precalculus to graduate-level topics, and the chat is informal, with abbreviations, emoji, LaTeX, and images. The public release contains 5,452,947 messages in 200,332 conversations from 43,249 users (36,682 students and 22,554 tutors), with a mean of 27.2 messages per conversation (median 13). The dataset is available on Hugging Face.\footnote{\url{https://huggingface.co/datasets/mikeion/mathconverse_pseudonyms}} Figure~\ref{fig:mathmentordb_example} shows a complete question-answering multi-party conversation.
+
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=4pt}
+        \begin{lstlisting}[
+            style=mathdialexamplecompact,
+            escapeinside={(*@}{@*)},
+            breaklines=true,
+            breakatwhitespace=true
+        ]
+            (*@\textbf{MathMentorDB} (ID 130153; 4 participants; 13 messages)@*)
+            2022-11-20 14:37:51 UTC  (*@\textbf{Student}@*): [attaches image of a proof problem]
+            2022-11-20 14:37:52 UTC  (*@\textbf{Student}@*): this is weird
+            2022-11-20 14:38:16 UTC  (*@\textbf{Student}@*): can some explain what are the two steps?
+            2022-11-20 14:40:35 UTC  (*@\textbf{Helper1}@*): A derivative is (and I'm sure some smartie will come and correct me with their "acktchwally...", but) the analysis of instantaneous rate of change of a function.
+            2022-11-20 14:40:59 UTC  (*@\textbf{Helper1}@*): With that being, an instantaneous rate of change of 0 means there is no change at all.
+            2022-11-20 14:41:47 UTC  (*@\textbf{Helper1}@*): And (*@$F(x_{0})=0$@*) just says that that function intersects the (*@$x$@*) axis somewhere.
+            2022-11-20 14:44:10 UTC  (*@\textbf{Helper2}@*): eh yeh (*@$f(x)=0$@*) is just the horizontal line at (*@$y=0$@*)
+            2022-11-20 14:44:27 UTC  (*@\textbf{Helper2}@*): step 2 is odd
+            2022-11-20 14:45:36 UTC  (*@\textbf{Helper3}@*): in step 1 you show that F is constant, in step 2 you show that F is in fact the constant 0 and not any other constant.
+            2022-11-20 14:46:19 UTC  (*@\textbf{Helper2}@*): ic ann
+            2022-11-20 14:46:19 UTC  (*@\textbf{Helper2}@*): thx
+            2022-11-20 14:46:30 UTC  (*@\textbf{Helper2}@*): can u help 14
+            2022-11-20 14:46:44 UTC  (*@\textbf{Student}@*): (*@\texttt{.close}@*)
+        \end{lstlisting}
+            \caption{An example of a complete question-answering session from MathMentorDB \parencite{ion2026mathmentordb}. The student shares a screenshot of a proof problem, three volunteer helpers offer complementary explanations, and the student then closes the channel with \texttt{.close}. Speaker labels follow the source transcript.}
+        \label{fig:mathmentordb_example}
+    \end{figure}
+
+    % === Processing the Domain Corpus =====
+    \paragraph{Processing the Domain Corpus} 
+    We use 55,322 messages across 1,576 dialogues from QATD2k and 5,452,947 messages in 200,332 dialogues from MathMentorDB. We first apply the same text normalization used for the aligned dataset. For MathMentorDB, messages containing \texttt{.close} are further removed. Messages belonging to the same dialogue are grouped by conversation identifier. Within each dialogue, consecutive messages with the same tutor or student role are concatenated into a single turn; consecutive contributions from different MathMentorDB helpers are merged into a single tutor turn. To keep the format of the domain corpus consistent with the aligned dataset, if a dialogue ends with a student turn, the final student turn is removed. We then retain dialogues that contain at least three turns, in which tutor and student turns alternate and the last turn is a tutor turn. The resulting domain corpus comprises 117,171 dialogues, of which 1,576 originate from QATD2k (36,289 turns) and 115,595 from MathMentorDB (2,054,622 turns).
+
+    This corpus is then rendered in the same input representations used for the aligned dataset, using only the utterances. \textit{Preceding-1} consists of the last tutor utterance together with the immediately preceding student turn, and \textit{Preceding-2} consists of the last tutor turn together with the two preceding tutor--student turns, yielding 117,171 sequences for each of these representations. \textit{Tutor-turn only} keeps all individual tutor utterances and yields 944,641 sequences.
+
+    To illustrate how a source dialogue is transformed, Figure~\ref{fig:qatd2k_example} is shown below after rendering into the three input representations: 
+
+    \begin{itemize}
+        \setlength{\itemsep}{0.45em}
+        \setlength{\parsep}{0pt}
+        \setlength{\topsep}{0.3em}
+        \setlength{\partopsep}{0pt}
+
+        \item \textit{Preceding-2} (\(k=2\)).\\[0.2em]
+        \(
+            \begin{aligned}
+                x &= \texttt{T: i don't think it does either, as the left one stays negative,} \\
+                  &\quad \texttt{but the right one is positive so which answer do you think we need?} \\
+                  &\quad \texttt{</s> S: a </s> T: i agree! well done sophia}
+            \end{aligned}
+        \)
+
+        \item \textit{Preceding-1} (\(k=1\)).\\[0.2em]
+        \(
+            \begin{aligned}
+                x &= \texttt{S: a </s> T: i agree! well done sophia}
+            \end{aligned}
+        \)
+
+        \item \textit{Tutor-turn only} (\(k=0\)).\\[0.2em]
+        \(
+            \begin{aligned}
+                x &= \texttt{i don't think it does either, as the left one stays negative,} \\
+                  &\quad \texttt{but the right one is positive so which answer do you think we need?} \\
+                x &= \texttt{i agree! well done sophia}
+            \end{aligned}
+        \)
+
+    \end{itemize}
+
+    % 두 데이터 모두 온라인 채팅을 통한 튜터링 특성상 non-character한 이모티콘들이 다수 포함되어있었다. 그리고 또한 MathtutorMR의 경우에는 latex 수식을 그대로 넣는 대화 등 MathDial이나 StepVeerify만큼 정재되지 않은 데이터들이 다수 포함이 되어있었다. 
+
+    % === Domain-Adaptive Pretraining =====
+    \paragraph{Domain-Adaptive Pretraining Configurations}
+    For each input representation, RoBERTa-base is further pretrained as a masked language model on the corresponding corpus, following the domain-adaptive pretraining approach of \textcite{gururangan2020dont}. Tokens are masked independently with probability 0.15. Training uses the AdamW optimizer for three epochs with a learning rate of \(4 \times 10^{-5}\), a warmup ratio of 0.06, weight decay of 0.01, and a batch size of 32, in mixed precision. The corpus is split 99:1 into training and validation sequences, and the model with the lowest validation masked-language-modeling loss is retained. The resulting encoder is then used to initialize the corresponding classification model. 
+
+% === Loss Functions and Traning Configurations =====
+\subsection{Loss Functions and Training Configurations}\label{subsec:classifier_training_procedure}
+As shown in Table~\ref{tab:classifier_split_by_move}, the classifier training data are highly imbalanced across tutor-move labels. In the tutor-turn-only representation, only 37 of the 1,188 training examples are labelled as Telling. In each of the \texttt{preceding-1} and \texttt{preceding-2} representations, Telling and Generic account for just 28 and 43 of the 594 training examples, respectively. 
+
+The error-conditioned scoring method described later in Section~\ref{subsec:error_conditioned_preference_scoring} uses the classifier's predicted probabilities over tutor moves to score candidate tutor responses. Poor classifier performance on tutor-move prediction may affect the reliability of these scores and, consequently, the selection of preferred and rejected responses. In this section, we describe different loss functions used for classifiers to address the class imbalance, together with the training configurations associated with each objective. 
+
+
+    % === Loss Functions and Class Imbalance =====
+    \paragraph{Loss Functions and Class Imbalance}
+    % While cross-entropy is a popular loss function that is often used as a default loss function for classification tasks, it often favors majority classes at the expense of minority classes under class imbalance  \parencite{mao2023cross, lin2023robust}. 
+    In this thesis, we compare three loss functions to mitigate the adverse effects of class imbalance: weighted cross-entropy, focal loss, and AUC maximization via a surrogate loss. Weighted cross-entropy serves as the baseline against which the other loss functions are compared.
+    
+    We use the following notation in this section: \(z_{i,c}\) denotes the logit for class \(c\) on example \(i\), \(y_i\) denotes the true label, and \(p_{i,c}\) denotes the softmax probability.
+    
+
+    \begin{itemize}
+        \setlength{\itemsep}{0.9em}
+        \setlength{\parsep}{0.35em}
+        \setlength{\topsep}{0.4em}
+        \setlength{\partopsep}{0pt}
+
+        \item \textit{Weighted Cross Entropy Loss}\\[0.35em]
+        While cross-entropy loss assigns smaller losses to samples with a high predicted probability for the true class, these small losses can accumulate over samples from the majority class. In class imbalance settings, the cumulative contribution may dominate the total loss \parencite{lin2017focal}. A common method for addressing class imbalance is to add a weighting factor to the cross entropy that computes weights inversely proportional to the frequency of the true labels, so that rare moves contribute more to the average loss; this method is known as weighted cross-entropy loss (WCE). In educational settings, \textcite{ganesh2021would} showed that WCE mitigated the effects of class imbalance in the future talk move prediction for classroom discourse.
+
+        The weighting factor is defined as
+        \[
+            w_c
+            = \frac{N_{\mathrm{train}}}{C \cdot n_c},
+        \]
+        where \(N_{\mathrm{train}}\) is the number of training examples, \(C=4\) is the number of pedagogical moves, and \(n_c\) is the number of training examples of class \(c\).
+        \[
+            \ell^{\mathrm{WCE}}_i
+            = -\, w_{y_i}\, \log p_{i,y_i}
+            = -\, w_{y_i}\, \log  \left( \frac{\exp(z_{i,y_i})} {\sum_{j=1}^{C}\exp(z_{i,j})} \right).
+        \]
+        We use PyTorch to implement this loss, and the batch loss in PyTorch is computed as a weight-normalized mean of \(\ell^{\mathrm{WCE}}_i\):
+        \[
+            L_\mathrm{Batch}^{\mathrm{WCE}}
+            = \frac{\sum_{i=1}^{B}\ell_i^{\mathrm{WCE}}}
+                {\sum_{i=1}^{B}w_{y_i}}
+            = -\frac{\sum_{i=1}^{B}w_{y_i}\log p_{i,y_i}}
+                    {\sum_{i=1}^{B}w_{y_i}},
+        \]
+        where \(B\) is the batch size.
+
+        \item \textit{Focal Loss}\\[0.35em]
+        While weighted cross-entropy loss may alleviate the adverse effect of the majority class on parameter optimization, the nature of cross-entropy does not differentiate easy and difficult samples. \textcite{lin2017focal} introduced focal loss which adds a \textit{down weighting} term \((1-p_i)^{\gamma}\) with \(\gamma\) being a \textit{focusing parameter}. When \(\gamma \geq 1\), easy examples are down weighted, reducing their impact on the loss function. In class imbalance settings, focal loss is often compared with WCE, with some studies reporting improvements over WCE \parencite{cao2019observing}.
+        Focal loss is defined as follows:
+        \[
+            \ell^{\mathrm{Focal}}_i
+            = -\left(1-p_{i,y_i}\right)^\gamma \log p_{i,y_i}
+            = -\left(1-\frac{\exp(z_{i,y_i})}
+            {\sum_{j=1}^{C}\exp(z_{i,j})}\right)^\gamma
+            \log\left(
+            \frac{\exp(z_{i,y_i})}
+            {\sum_{j=1}^{C}\exp(z_{i,j})}
+            \right)
+        \]
+        Following \textcite{lin2017focal}, we use \(\gamma\)=2. Analogously to the weighted cross-entropy loss, the weighted version of focal loss is defined as
+        \[
+            L_\mathrm{Batch}^{\mathrm{\text{Balanced Focal}}}
+            = -\frac{\sum_{i=1}^{B}\alpha_{y_i} \left( 1- p_{i,y_i} \right)^\gamma \log p_{i,y_i}}{\sum_{i=1}^{B} \alpha_{y_i}}
+        \]
+        where B is the batch size and \(\alpha = w\); the authors call this form \(\alpha\)-balanced variant. We use the \(\alpha\)-balanced variant of focal loss.
+
+        \item \textit{AUC Maximization}\\[0.35em]
+        Unlike cross-entropy and focal loss, which compute losses for individual examples, AUC maximization aims to rank positive examples above negative examples. In educational dialogue act classification, \textcite{lin2023robust} showed that an AUC maximization approach improved performance over WCE under low-resource and imbalanced conditions. 
+
+        Directly optimizing AUC is difficult due to its non-differentiable nature. Thus, we use a pairwise AUC square loss as a surrogate loss \parencite{yuan2021large, lin2023robust}. For each class within a batch, we apply the sigmoid function \(\sigma(z)=1/(1+\exp(-z))\) to each class logit and compare positive and negative scores in the one-vs-rest fashion.
+        
+        Let \(P_c\) and \(N_c\) denote the batch indices with \(y_i=c\) and \(y_i\neq c\), respectively, and let \(\mathcal{A}=\{c\mid |P_c|>0,\ |N_c|>0\}\) denote the set of classes for which the batch contains at least one positive and one negative example. 
+        
+        For each class \(c\in\mathcal{A}\), the per-class loss within a batch is computed as follows:
+        \[
+            L_c^{\mathrm{AUC}}
+            =
+            \frac{1}{|P_c|\,|N_c|}
+            \sum_{i\in P_c}\sum_{j\in N_c}
+            \bigl[\delta-\sigma(z_{i,c})+\sigma(z_{j,c})\bigr]_{+}^{2},
+            \qquad c\in\mathcal{A},
+        \]
+        where \(\delta\) is the margin and \([*]_{+}=\max(*,0)\). The margin \(\delta\) specifies the minimum desired separation between positive and negative scores as the loss stays active only when the score difference between the positive and negative samples is less than \(\delta\). Following \textcite{lin2023robust}, we set \(\delta=1\).
+
+        For each batch with \(|\mathcal{A}|>0\), we compute the batch loss as the sum of the per-class losses over the active classes in \(\mathcal{A}\):
+        \[
+            L_\mathrm{Batch}^{\mathrm{AUC}}
+            = \sum_{c \in \mathcal{A}} L_c^{\mathrm{AUC}}
+            =
+            \sum_{c \in \mathcal{A}} \frac{1}{|P_c|\,|N_c|}
+            \sum_{i\in P_c}\sum_{j\in N_c}
+            \bigl[\delta-\sigma(z_{i,c})+\sigma(z_{j,c})\bigr]_{+}^{2},
+        \]
+
+    \end{itemize}
+
+    % === Training Configurations =====
+    \paragraph{Training Configurations}
+    All classifiers are trained in Google Colab with GPU acceleration (NVIDIA RTX PRO 6000 Blackwell Server Edition or NVIDIA A100 GPUs) using the AdamW optimizer for 10 epochs, with a warmup ratio of 0.10, weight decay of 0.01, and random seed 42. The configuration for each combination of input representation and learning objective is shared by the base and domain-adapted models, as summarized in Table~\ref{tab:classifier_training_configs}.
+
+    Batch sizes are adjusted for training-set size and learning objective. Within each learning objective, the tutor-turn-only representation uses twice the batch size of Preceding-1 and Preceding-2 representations to account for its twice as large training set so that the number of updates per epoch is approximately the same across input representations. For each input representation, AUC maximization uses twice the batch size of WCE and focal loss to increase the probability that both positive and negative examples for each pedagogical tutor move are included in each batch. 
+
+    For models trained with WCE or focal loss, we use macro-F1 to monitor tutor-move predictions. For models trained with an AUC maximization approach, we use macro one-vs-rest ROC-AUC to monitor class discrimination across decision thresholds. 
+
+    Learning rates were determined empirically by using \{1e-6, 2e-6, 1e-5, 2e-5, 1e-4, 2e-4\} in ascending order. For WCE and focal loss, a learning rate of 2e-5 was used for Preceding-1 and Preceding-2 representations, and 1e-4 was used for the tutor-turn-only representation. For AUC maximization, 2e-5 was used for all input representations.
+
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+            \toprule
+            Input Representation & Learning Objective & Learning Rate & Batch Size & Epoch & Validation Metric \\
+            \midrule
+            Preceding-1/2      & WCE, focal loss  & \(2 \times 10^{-5}\) & 8  & 10 & macro-F1 \\
+            Tutor-turn only    & WCE, focal loss  & \(1 \times 10^{-4}\) & 16 & 10 & macro-F1 \\
+            Preceding-1/2     & AUC maximization & \(2 \times 10^{-5}\) & 16 & 10 & OvR macro-AUC \\
+            Tutor-turn only   & AUC maximization & \(2 \times 10^{-5}\) & 32 & 10 & OvR macro-AUC \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Classifier training configurations. All classifiers are trained using the AdamW optimizer, with a warmup ratio of 0.10, weight decay of 0.01, and a random seed of 42. OvR AUC denotes macro one-vs-rest ROC-AUC.}
+        \label{tab:classifier_training_configs}
+    \end{table}
+
+
+% === Evaluation and Model Selection =====
+\subsection{Evaluation and Model Selection}\label{subsec:evaluation_and_model_selection}
+    % \rev{어떤 input representation 과 loss function의 조합에 따라 가장 좋은 모델을 뽑았다 라고 써야됨. 현재 input represent이 없음}
+    The experimental grid comprises 18 classifiers: two encoder models (RoBERTa-base and its domain-adapted variant), three input representations (Tutor-turn only, Preceding-1, and Preceding-2), and three learning objectives (weighted cross-entropy, focal loss, and AUC maximization). This section describes the final model selection criteria and how the final classifier is used as an interface in the error-conditioned preference scoring method in Section~\ref{subsec:error_conditioned_preference_scoring}.
+
+    % === Model Selection Criteria =====
+    \paragraph{Evaluation Metrics and Comparative Analysis}
+    \textcite{nguyen2023auc,lin2023robust} show that optimizing models with an AUC-maximization objective may improve F1 in low-resource and class-imbalance settings, and may increase recall without compromising precision. We therefore use macro-F1 and macro one-vs-rest ROC-AUC as our primary evaluation metrics. Macro-F1 serves as a criterion for comparing the correctness of discrete tutor-move predictions, while macro one-vs-rest ROC-AUC provides a threshold-agnostic measure of class separability. We additionally report the multiclass Matthews correlation coefficient (MCC) as an auxiliary measure of overall agreement between predicted and ground-truth tutor-move labels. 
+
+    \begin{itemize}
+        \setlength{\itemsep}{0.9em}
+        \setlength{\parsep}{0.35em}
+        \setlength{\topsep}{0.4em}
+        \setlength{\partopsep}{0pt}
+
+        \item \textit{Macro-F1}\\[0.35em]
+            We obtain the predicted tutor-move label using \(\hat{y}_i=\arg\max_m p_{\theta}(m\mid x_i)\). Macro-F1 is the unweighted mean of the class-specific F1 scores:
+            \[
+                \mathrm{F1}_{\mathrm{macro}}
+                =
+                \frac{1}{C}
+                \sum_{m=1}^{C}
+                \frac{2\,\mathrm{TP}_m}{2\,\mathrm{TP}_m+\mathrm{FP}_m+\mathrm{FN}_m},
+            \]
+            where \(C=4\) and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are the true positives, false positives, and false negatives for tutor move \(m\).
+
+        \item \textit{Macro One-vs-Rest ROC-AUC}\\[0.35em]
+        For each tutor move \(m\), we treat examples whose true label is \(m\) as positive and all remaining examples as negative, using \(p_{\theta}(m\mid x_i)\) as the prediction score. The class-specific the one-vs-rest AUC is computed with scikit-learn's trapezoidal integration over the ROC curve. This AUC is equivalent to the normalized Mann--Whitney \(U\) statistic \parencite{hanley1982meaning}. Therefore, one-vs-rest ROC-AUC score measures how well positive samples are ranked above negative samples for class \(m\). It can be expressed as:
+        \[
+            \mathrm{AUC}_{m}^{\mathrm{OvR}}
+            =
+            \frac{U_m}{n_m^+ n_m^-}
+            =
+            \frac{1}{n_m^+ n_m^-}
+            \sum_{i: y_i=m}
+            \sum_{j: y_j\neq m}
+            \Bigl(
+                \mathbf{1}[s_{i,m}>s_{j,m}]
+                +\tfrac{1}{2}\mathbf{1}[s_{i,m}=s_{j,m}]
+            \Bigr),
+            \label{eq:class_ovr_auc_mw}
+        \]
+        where \(s_{i,m}=p_{\theta}(m\mid x_i)\), \(n_m^+\) and \(n_m^-\) are the numbers of positive and negative examples for class \(m\), and \(\mathbf{1}[\cdot]\) denotes the indicator function, which equals \(1\) if its argument is true and \(0\) otherwise. Analogously to macro-F1, we report the unweighted mean across the \(C\) tutor moves:
+        \[
+            \mathrm{AUC}_{\mathrm{macro}}^{\mathrm{OvR}}
+            =
+            \frac{1}{C}
+            \sum_{m=1}^{C}
+            \mathrm{AUC}_{m}^{\mathrm{OvR}}.
+            \label{eq:macro_ovr_auc}
+        \]
+
+        \item \textit{Matthews Correlation Coefficient}\\[0.35em]
+        Using the same predicted labels \(\hat{y}_i\) as for macro-F1, we report the multiclass Matthews correlation coefficient. Following scikit-learn's implementation of the generalization in \textcite{gorodkin2004comparing},
+        \[
+            \mathrm{MCC} =
+            \frac{
+                N \sum_{m=1}^{C} \mathrm{TP}_m -
+                \sum_{m=1}^{C} (\mathrm{TP}_m + \mathrm{FP}_m) (\mathrm{TP}_m + \mathrm{FN}_m)
+            }{
+                \sqrt{
+                    \left[ N^2 - \sum_{m=1}^{C} (\mathrm{TP}_m + \mathrm{FN}_m)^2 \right]
+                    \left[ N^2 - \sum_{m=1}^{C} (\mathrm{TP}_m + \mathrm{FP}_m)^2 \right]
+                }
+            },
+        \]
+        where \(N\) is the number of evaluated examples, and \(\mathrm{TP}_m\), \(\mathrm{FP}_m\), and \(\mathrm{FN}_m\) are defined as for macro-F1. For each class \(m\), true-negative counts are determined by \(\mathrm{TN}_m = N-\mathrm{TP}_m-\mathrm{FP}_m-\mathrm{FN}_m\). Thus, MCC provides a complementary evaluation by accounting for the entire confusion matrix. Equivalently, multiclass MCC can be written as the correlation between the true and predicted labels \parencite{jurman2012comparison}.
+    \end{itemize}
+
+    Following \textcite{lin2023robust}, we further compute Spearman's rank correlation coefficient between macro-F1 and macro one-vs-rest ROC-AUC across the 18 classifier configurations to quantify the rank-based association between the two metrics. Spearman's rank correlation is a nonparametric measure equivalent to the Pearson correlation between the ranked values of the two variables. Thus, in our analysis,
+    \[
+        r_s = \operatorname{corr}\!\left(
+            \operatorname{rank}(\mathrm{F1}_{\mathrm{macro}}),
+            \operatorname{rank}(\mathrm{AUC}_{\mathrm{macro}}^{\mathrm{OvR}})
+        \right),
+    \]
+    Spearman's rank correlation ranges from \(-1\) to \(1\). A value of \(1\) indicates identical rankings, \(0\) indicates no rank-based association, and \(-1\) indicates exactly reversed rankings; thus, values closer to \(1\) indicate greater agreement between the orderings produced by the two metrics.
+
+
+    \paragraph{Downstream Input Representation}
+    The input representation of the classifier selected according to the criteria above is retained throughout the downstream pipeline. Candidate responses are formatted according to the selected representation before classifier inference. The same response unit is then used to construct the chosen and rejected responses in the preference dataset and the target outputs in the supervised fine-tuning and DPO datasets. As reported in Section~\ref{subsec:overall_perf_cls}, the selected classifier uses the \textit{Tutor-turn only} representation. Consequently, all downstream targets consist of a single tutor response.
+
+    % \rev{the commented paragraph below goes to the result section. check the editor again}
+    % \paragraph{Final Classifier Selection}
+    % Among the evaluated configurations, the best-performing classifier used
+    % the \textit{Tutor-turn only} input representation. We therefore selected
+    % this model to assign tutor-move probability distributions to the generated
+    % candidate responses. This selection also fixed the unit of downstream
+    % processing: each candidate was scored independently as one tutor
+    % utterance, and the preference, SFT, and DPO datasets were consequently
+    % constructed with a single tutor response as the target output.
+
+
+    % === Limitations =====
+    % \paragraph{Limitations}
+    % Several limitations of the classifier affect the preference signal that it later produces. First, text normalization removes LaTeX and much of the other mathematical notation, so two tutor utterances that differ only in an equation may become nearly identical. Second, domain-adaptive pretraining draws on Discord tutoring text whose register and topical range differ from elementary GSM8k word problems; adaptation to this corpus is not guaranteed to help the aligned-dataset classification task. Third, the utterance-level 60:20:20 split is not disjoint from the dialogue-level preference and evaluation splits, so the classifier may have seen gold tutor language from dialogues whose contexts later receive synthetic candidates. The candidates themselves remain unlabeled generations. Fourth, the all-turns setting is trained only on final-turn labels, whereas error--move associations are estimated from first-turn moves. These points are returned to when the classification results and the constructed preference pairs are interpreted. Fifth, we are do not claim that better AUC scores output F1 score. The experiment is solely empricial and verifying this reliationship is beyond the scope of this thesis. None of evauation metrics measure calibration capability. 
+
+
+
+
+
+
+
+
+
+    
+
+    
+% =========================================================
+% 4.5. Preference Dataset Construction
+% =========================================================
+\vspace{2ex}
+\section{Preference Dataset Construction}\label{sec:preference_dataset} % RESEARCH QUESTION 1
+% “관찰된 교사의 행동을, 모델이 무엇을 선호해야 하는지를 정하는 학습 신호로 어떻게 바꿀 것인가?”**  
+This thesis aims to align LLMs with the pedagogical value inferred from observed associations between student errors and tutor moves. We express this objective through a preference dataset in which each example consists of a dialogue context and a pair of tutor responses. Within each pair, the response that better satisfies the target pedagogical move is selected as the chosen response, while the other is designated as the rejected response. 
+
+Previous work suggests that constructing preference pairs that encode pedagogical signals, and aligning LLMs on those pairs, may improve the pedagogical behavior of LLMs. For example, \textcite{sonkar2024pedagogical, petukhova2026towards} constructed preference pairs of tutor responses based on predefined pedagogical rubrics and reported that LLMs trained on such datasets showed improved pedagogical behavior, such as error identification or guidance provision. Additionally, \textcite{scarlatos2025training} combined pedagogical rubric scores of generated tutor responses with student outcome predictions to construct a preference dataset, and showed that LLMs preference-optimized on this dataset generated tutor responses that elicited higher predicted next-turn student correctness.
+
+Building on this line of work, our aligned dataset provides an empirical basis for such alignment by capturing how tutors respond to different student errors. However, these observations do not directly tell us which tutor responses are better suited to a given context. We therefore translate the tutor moves associated with these error types into a preference signal, thereby addressing Research Question~1. 
+
+In this section, we first describe how we generate candidate tutor responses from the 693 contexts of the aligned dataset. We then define an error-conditioned scoring method that encodes these associations into a single scalar via expected utility. Finally, we describe how the resulting scores are used to rank candidates and construct the preference dataset. The preference dataset constructed in this section is used for Direct Preference Optimization (DPO) in Section~\ref{subsec:dpo}.
+
+
+% === Candidate Tutor Response Generation =====
+\subsection{Candidate Tutor Response Generation}\label{subsec:candidate_tutor_response_generation}
+% 후보 응답 생성에 사용하는 모델, 프롬프트, 대화 문맥, reference solution, 전략·의도 정보와 생성 설정을 설명합니다.
+Preference data quality and selection can substantially affect the effectiveness of DPO. Prior work suggests that preference pairs with larger quality gaps can provide clearer learning signals, and that margin-based data selection can help mitigate the effects of noisy preferences \parencite{pattnaik2024enhancing,deng2025less}. However, the absolute quality of preferred responses remains important and can have a greater influence on DPO performance than the preference gap itself \parencite{pan2025matters}. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs to construct a pool of responses with varying quality.
+
+% Preference data quality and selection can substantially affect DPO \parencite{pan2025matters,deng2025less}. In particular, several prior studies showed that larger score margins may reduce the noise signals and increase the contrastive capabilities between preferred and rejected responses \parencite{pattnaik2024enhancing, pan2025matters, deng2025less}. Motivated by these findings, we generate multiple candidate tutor responses for each dialogue context using a heterogeneous set of LLMs, thereby constructing a broad candidate pool of various quality. % A more diverse candidate pool makes it easier for the subsequent scoring step to construct preference pairs with sufficiently distinct scores. 
+
+% \textcite{pan2025matters} show that the quality of chosen responses plays a central role in DPO, while \textcite{deng2025less} propose a margin-maximization principle that prioritizes preference pairs with larger reward margins, combining external reward and implicit DPO reward signals. 
+
+    % === Generation Models and Configurations =====
+    \paragraph{Generation Models and Configurations}
+    To ensure a diverse range of response quality and style, we generate candidate tutor responses with six LLMs. Model selection follows two dimensions: (1)~proprietary versus open-weight local models, and (2)~the number of parameters among open-weight models. On the proprietary side, we use \path{gpt-5.6-terra}, the second most powerful OpenAI model available at the time of the experiments, together with \path{gemini-3.5-flash-lite}, a lightweight model with LearnLM capabilities integrated  \parencite{team2025evaluating}. On the open-weight side, we use \path{mistral-nemo:12b}, \path{llama3.1:8b}, \path{llama3.2:3b}, and \path{llama3.2:1b}, ranging from mid-sized to very small models. The temperature is set to \(1.0\) for all models.
+
+    % === Two-Stage Strategy-and-Intention Prompt  =====
+    \paragraph{Two-Stage Strategy-and-Intention Prompt} % 2 stage prompt, objective to improve the pedagogical quality of generated data (prerequisite to fine-tuning),
+    We adopt the Bridge framework, which uses cognitive task analysis to model expert decision-making when responding to errors made by first- to fifth-grade students during mathematics tutoring sessions \parencite{wang2024bridge}. The authors identified three steps in experts' reasoning: (1)~inferring the student error \(e\), (2)~selecting a remediation strategy \(z_{\mathrm{what}}\), and (3)~identifying the intention \(z_{\mathrm{why}}\) behind that strategy. The strategy specifies how the teacher intervenes, whereas the intention captures the purpose of that intervention. Given a conversation history \(c_h\), they formalize expert tutor responses \(c_r^*\) as being generated from the following computational model:
+
+    \[
+        c_r^* \sim p\bigl(c_r \mid c_h,\;
+        \underbrace{e}_{\text{Step (1)}},\;
+        \underbrace{z_{\mathrm{what}}}_{\text{Step (2)}},\;
+        \underbrace{z_{\mathrm{why}}}_{\text{Step (3)}}\bigr),
+    \]
+
+    To generate more pedagogically sound candidate tutor responses, we follow this framework with a two-stage prompt design. Student error types are already annotated in the aligned dataset, so we omit Bridge's first step of inferring the student error and retain only strategy selection and intention identification. We use Bridge's taxonomy of remediation strategies and intentions, which is included in the Stage~1 prompt. Both stages receive the lesson topic, the math problem, and the student's initial incorrect solution for each dialogue context in the training split of the aligned dataset. Additionally, Stage~1 receives the reference solution.
+    
+    In Stage~1, \path{gpt-5.6-terra} is prompted to select one strategy and one corresponding intention for each dialogue context in the training split of the aligned dataset. In Stage~2, these six LLMs (\path{gpt-5.6-terra}, \path{gemini-3.5-flash-lite}, \path{mistral-nemo:12b}, \path{llama3.1:8b}, \path{llama3.2:3b}, and \path{llama3.2:1b}) generate candidate tutor responses for each dialogue context conditioned on the chosen strategy and intention. In this stage, these six models do not receive the reference solution, because they otherwise tend to mimic it rather than follow the selected strategy to generate candidate tutor utterances. To keep the generated responses similar to the human-authored tutor responses in length, we limit the output to at most two sentences. The prompts we use are shown in Figure~\ref{fig:two_stage_strategy_intention_prompts}.  
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        {\fontsize{7}{8.2}\selectfont\bfseries (a)~Stage~1: strategy-and-intention selection}\\[0.2em]
+        \begin{promptbox}[
+            fontupper=\ttfamily\fontsize{7}{8.2}\selectfont\raggedright
+        ]
+            \textbf{System}\\
+            you are an experienced elementary math teacher. your take is to read a student's mistake. your task is to read the student mistake. you should then determine what strategy you want to use to remediate the student's error.
+
+            \textbf{User}\\
+            we have a list of common strategies and intentions that teachers use, which you can pick from. we also give you the option to write in your own strategy and intention if none of the options apply.
+
+            \vspace{0.12em}
+            {\fontsize{7}{8.2}\selectfont
+            \noindent
+            \begin{minipage}[t]{0.48\linewidth}
+                \raggedright
+                \textbf{strategies:}\\
+                0.~explain a concept\\
+                1.~ask a question\\
+                2.~provide a hint\\
+                3.~provide a strategy\\
+                4.~provide a worked example\\
+                5.~provide a minor correction\\
+                6.~provide a similar problem\\
+                7.~simplify the question\\
+                8.~affirm the correct answer\\
+                9.~encourage the student\\
+                10.~other (specify in your reasoning)
+            \end{minipage}\hfill
+            \begin{minipage}[t]{0.50\linewidth}
+                \raggedright
+                \textbf{intentions:}\\
+                0.~motivate the student\\
+                1.~get the student to elaborate their answer\\
+                2.~correct the student's mistake\\
+                3.~hint at the student's mistake\\
+                4.~clarify a student's misunderstanding\\
+                5.~help the student understand the lesson topic or solution strategy\\
+                6.~diagnose the student's mistake\\
+                7.~support the student in their thinking or problem-solving\\
+                8.~explain the student's mistake (example: what is wrong in their answer or why is it incorrect)\\
+                9.~signal to the student that they have solved or not solved the problem\\
+                10.~other (specify in your reasoning)
+            \end{minipage}}
+
+            \vspace{0.35em}
+            the problem in \textbf{\{topic\}} you are student is solving is : \textbf{\{problem\}}\\
+            the reference solution is: \textbf{\{reference\_solution\}}\\
+            the student made a following mistake in solving the problem: \textbf{\{student\_mistake\}}\\
+            how would you remediate the student's error? pick the option number from the list of strategies and intentions.
+        \end{promptbox}
+
+        \vspace{0.55em}
+        {\fontsize{7}{8.2}\selectfont\bfseries (b)~Stage~2: tutor-response generation}\\[0.2em]
+        \begin{promptbox}[
+            fontupper=\ttfamily\fontsize{7}{8.2}\selectfont\raggedright
+        ]
+            \textbf{System}\\
+            You are an experienced elementary mathematics tutor.\\
+            Your role is not merely to correct the student's mistake.\\
+            Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.
+
+            \textbf{User}\\
+            The lesson topic : \textbf{\{topic\}}\\
+            The problem you are student is solving is : \textbf{\{problem\}}\\
+            The student made a following mistake in solving the problem: \textbf{\{student\_mistake\}}\\
+            The commonly used strategies and intentions are as follows:\\
+            - strategy: \textbf{\{strategy\}}\\
+            - intention: \textbf{\{intention\}}\\
+            Your response should be at most 2 sentences long.
+        \end{promptbox}
+        \caption{Two-stage strategy-and-intention prompts adapted from Bridge \parencite{wang2024bridge} \tnote{*}. Stage~1 selects a strategy--intention pair; Stage~2 generates a response conditioned on the selected strategy--intention pair.}
+        \begin{tablenotes}[flushleft]
+            \scriptsize
+            \setlength{\itemsep}{0pt}
+            \item[*] Copyright 2025 by the Association for Computational Linguistics.
+            Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+        \end{tablenotes}
+        \label{fig:two_stage_strategy_intention_prompts}
+    \end{figure}
+
+    % === Response Generation  =====
+    \paragraph{Response Generation}
+    In Stage~2, each of the six models independently generates 12 tutor responses for every one of the 693 dialogue contexts in the training split of the aligned dataset. This results in \(6 \times 12 = 72\) candidate tutor utterances per context and \(72 \times 693 = 49{,}896\) candidates in total. After \(1{,}057\) duplicate copies are removed, \(48{,}839\) unique candidates remain. These candidates are subsequently scored and ranked within each context, as described in the following sections.
+
+
+% === Error-Conditioned Tutor-Move Scoring Method =====
+\subsection{Error-Conditioned Tutor-Move Scoring Method}\label{subsec:error_conditioned_preference_scoring}
+This section constructs a scoring method that prefers a generated tutor response when it is likely to realize pedagogical moves empirically associated with the error type of the student's initial incorrect solution. We estimate this association from co-occurrences in the 693 dialogue contexts of the training split of the aligned dataset, and we quantify it with Pointwise Mutual Information. The pedagogical effectiveness of the association is not guaranteed, and measuring it is beyond the scope of this thesis.
+
+We treat the positive association between each pedagogical move and a given student error type as the utility of that move, and the classifier posterior over pedagogical moves given a generated candidate as the distribution over the moves that the candidate realizes. Thus, the student-error-conditioned score of a generated tutor utterance is defined as the expected utility of this distribution. Consequently, a candidate receives a higher score when the posterior places more probability on moves that are more strongly associated with the student error type. In this way, the scoring method translates the empirical associations from the training split into a preference signal and provides the basis for answering Research Question 1. The remainder of this section defines the utility and the score more formally.
+
+    % === Co-occurrence of Student Error Types and First-Turn Pedagogical Moves =====
+    \paragraph{Co-Occurrence of Student Error Types and First-Turn Pedagogical Moves}
+    Let \(\mathcal{M}=\{\text{Focus},\text{Generic},\text{Probing},\text{Telling}\}\) denote the set of pedagogical moves and \(\mathcal{E}\) the set of seven student error types in the aligned dataset. Each of the 693 dialogue contexts in the training split has one pair: the student error type \(e\in\mathcal{E}\) of the student's initial incorrect solution and the pedagogical-move label \(m\in\mathcal{M}\) of the first tutor utterance. These pairs form a contingency table \(N_{m,e}\) whose cells show the frequency of co-occurrence between pedagogical move \(m\) and student error type \(e\). Joint and marginal probabilities are obtained by normalizing the table:
+    \[
+        P(m,e)=\frac{N_{m,e}}{N},\qquad
+        P(m)=\sum_{e\in\mathcal{E}}P(m,e),\qquad
+        P(e)=\sum_{m\in\mathcal{M}}P(m,e),
+    \]
+    where \(N=693\) is the number of dialogues in the training split. The contingency table is shown in Table~\ref{tab:first_turn_error_move_cooccurrence}.
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+            \toprule
+            Student error type & Focus & Generic & Probing & Telling & Total \\
+            \midrule
+            Calculation error solvable by a calculator            & 11 & 63  & 12 & 1 & 87 \\
+            Extra or missing quantity                             & 10 & 132 & 22 & 3 & 167 \\
+            Missing or incorrect factual knowledge                & 8  & 64  & 21 & 4 & 97 \\
+            Misunderstanding of the question                      & 9  & 160 & 30 & 0 & 199 \\
+            None of the above                                    & 5  & 47  & 8  & 0 & 60 \\
+            Correct solution reached, but continued               & 4  & 36  & 9  & 0 & 49 \\
+            Unit conversion error                                & 0  & 27  & 6  & 1 & 34 \\
+            \midrule
+            \textbf{Total} & \textbf{47} & \textbf{529} & \textbf{108} & \textbf{9} & \textbf{693} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{First-turn co-occurrence of student error types and pedagogical-move labels in the training split of the aligned dataset. Each dialogue contributes one student error type and the pedagogical-move label of the first tutor utterance.}
+        \label{tab:first_turn_error_move_cooccurrence}
+    \end{table}
+
+    First-turn pedagogical-move labels are heavily skewed toward Generic (529 of 693 first tutor utterances), so a frequency-based quantity such as \(P(m \mid e)\) would assign a high value to Generic for nearly every student error type. However, this quantity cannot distinguish whether a pedagogical move co-occurs with a student error type because the two are associated, or merely because the pedagogical move is already frequent in the training split. Conditional probability is therefore insufficient as a measure of association between student error types and pedagogical moves.  
+
+    % === Pointwise Mutual Information =====
+    \paragraph{Pointwise Mutual Information}
+    We need a measure that is large only when a pedagogical move is associated with a particular student error type, not merely because the move is frequent. For this, we use Pointwise Mutual Information (PMI), a widely used association measure in the field of Natural Language Processing (NLP) \parencite{church1990word,manning1999foundations}:
+    \[
+        \operatorname{PMI}(m,e)
+        = \log_2 \frac{P(m,e)}{P(m)\,P(e)}
+        = \log_2 \frac{P(m \mid e)}{P(m)}.
+    \]
+    PMI ranges from \(-\infty\) to \(+\infty\). When \(P(m,e)=0\), it is defined as \(\operatorname{PMI}(m,e)=-\infty\). The second form makes the contrast with conditional probability explicit. PMI divides out the base rate \(P(m)\) of the pedagogical move, so a frequent pedagogical move such as Generic receives a large PMI only if it is even more common for a given student error type than its already high overall rate would predict. Conversely, a rare pedagogical move such as Telling can receive a large PMI if it is over-represented for that student error type, even though its raw frequency is small.
+
+    A positive value indicates that the pedagogical move occurs with that student error type more often than would be expected if the two labels were independent; a value near zero is consistent with independence; and a negative value indicates that the pair occurs less often than expected under independence.
+
+    Following \textcite{roder2015exploring}, we add a small constant \(\epsilon=10^{-12}\) to the numerator to prevent the logarithm of zero during computation:
+    \[
+        \operatorname{PMI}_{\epsilon}(m,e)
+        = \log_2 \frac{P(m,e)+\epsilon}{P(m)\,P(e)}.
+    \]
+
+    Because the scoring function is intended to reward candidate tutor responses that realize positively associated pedagogical moves, rather than to penalize negatively associated ones, we retain only the positive part of PMI. The resulting Positive Pointwise Mutual Information is
+    
+    %Negative associations are therefore truncated to zero and do not contribute to ranking. The resulting Positive Pointwise Mutual Information (PPMI) is
+    \[
+        \operatorname{PPMI}(m,e)
+        = \max\bigl(\operatorname{PMI}_{\epsilon}(m,e),\, 0\bigr).
+    \]
+    PPMI can therefore always be defined and it ranges from \(0\) to \(+\infty\). These values are computed from the first-turn co-occurrence probabilities estimated on the training split of the aligned dataset. Table~\ref{tab:first_turn_error_move_ppmi} shows the resulting PPMI values for each student error type and pedagogical move.
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+            \toprule
+            Student error type & Focus & Generic & Probing & Telling \\
+            \midrule
+            Calculation error solvable by a calculator & 0.899 & 0.000 & 0.000 & 0.000 \\
+            Extra or missing quantity                  & 0.000 & 0.050 & 0.000 & 0.468 \\
+            Missing or incorrect factual knowledge     & 0.282 & 0.000 & 0.474 & 1.667 \\
+            Misunderstanding of the question           & 0.000 & 0.075 & 0.000 & 0.000 \\
+            None of the above                          & 0.297 & 0.037 & 0.000 & 0.000 \\
+            Correct solution reached, but continued    & 0.267 & 0.000 & 0.237 & 0.000 \\
+            Unit conversion error                      & 0.000 & 0.057 & 0.179 & 1.179 \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Positive pointwise mutual information (PPMI) between student error types and first-turn pedagogical moves in the training split of the aligned dataset. Values are rounded to three decimal places for display only.}
+        \label{tab:first_turn_error_move_ppmi}
+    \end{table}
+
+    % === Expected Utility =====
+    \paragraph{Expected Utility}
+    In expected utility theory, a utility function assigns to each possible outcome a real number that measures the extent to which that outcome is preferred, or preferable, to the alternatives \parencite{briggs2014normative}. Let \(\mathcal{O}\) denote the set of outcomes. Then,
+    \[
+        u \colon \mathcal{O} \to \mathbb{R},
+    \]
+    and \(u(o_1) > u(o_2)\) just in case the outcome \(o_1\) is ranked above the outcome \(o_2\). Utility is therefore a numerical representation of a ranking over outcomes. 
+    Expected utility theory extends this ranking from outcomes to uncertain acts. It ranks an act by the sum of the utilities of its possible outcomes, each multiplied by the probability of that outcome:
+    \[
+        \operatorname{EU}(a)
+        = \sum_{o \in \mathcal{O}}
+            p(o \mid a)\,
+            u(o).
+    \]
+    This decomposition fits the scoring problem. The empirical association is defined over labeled pairs of a pedagogical move \(m\) and a student error type \(e\). A candidate tutor response \(r\) is produced only later: an LLM generates unlabeled candidate tutor responses for a dialogue context, and the classifier then maps each candidate tutor response to a posterior over \(\mathcal{M}\) (Section~\ref{sec:tutor_turn_pedagogy_classification_for_preference_scoring}). Treating \(r\) as the act and the pedagogical moves \(m\) as the possible outcomes lets the association be seen as a utility of each pedagogical move given \(e\), while the classifier gives the probabilities of those outcomes.
+
+    We instantiate this utility on pedagogical moves. The utility of pedagogical move \(m\) given student error type \(e\) is the corresponding PPMI:
+    \[
+        u(m,e)
+        := \operatorname{PPMI}(m,e).
+    \]
+    % PPMI is computed deterministically from the co-occurrence of first-turn pedagogical moves and student error types observed in the training split of the aligned dataset. The resulting values represent only the strength of that empirical association and they do not guarantee pedagogical effectiveness.
+
+    The classifier posterior \(p_{\theta}(m \mid r)\) assigns to each possible outcome \(m \in \mathcal{M}\) the probability of that outcome given the tutor response \(r\). Combining this posterior with the PPMI yields the expected utility of \(r\) given \(e\), which we take as the error-conditioned tutor-move score:
+    \[
+        s(r,e)
+        = \sum_{m \in \mathcal{M}}
+            p_{\theta}(m \mid r)\,
+            u(m,e)
+        = \sum_{m \in \mathcal{M}}
+            p_{\theta}(m \mid r)\,
+            \operatorname{PPMI}(m,e).
+    \]
+    Thus \(s(r,e)\) is large when the classifier posterior \(p_{\theta}(m \mid r)\) places probability mass on pedagogical moves whose utility (PPMI) given student error type \(e\) is high. Each score is the sum of products of the posterior probability of pedagogical move \(m\) and \(\operatorname{PPMI}(m,e)\). A pedagogical move therefore contributes little to the expected utility if it has either a small probability or a small PPMI with \(e\).
+    % % === Pointwise Mutual Information =====
+    % \paragraph{Limitations}
+    % Sparse cells, especially those involving Telling, can produce large utility values from few observations, as PMI is known to be sensitive to rare occurrences. These properties are treated as limitations of the preference signal and are taken up again in the discussion of results.
+
+% === Preference Pair Construction =====
+\subsection{Preference Pair Construction}\label{subsec:preference_pair_construction}
+ % Chosen\/rejected 선정, 점수 차이, 정규화, 동일 응답 제거 등 실제 pair 구성 규칙을 설명합니다.
+ % 각 에러마다 위, 아래에서 페어를 구성했다는 설명 추가 
+    To pedagogically align LLMs using DPO (Section~\ref{subsec:dpo}), we construct pairwise training examples, each consisting of a dialogue context from the training split of the aligned dataset, a chosen tutor response, and a rejected tutor response generated from that same dialogue context. Candidate tutor responses are ranked with the scoring method of the previous section, which scores how well a response realizes pedagogical moves associated with the student error type \(e\) in the dialogue context. Although the utilities \(\operatorname{PPMI}(\cdot, e)\) are estimated from all examples in the training split of the aligned dataset, each dialogue is associated with a single error type \(e\). Candidates generated from the same context therefore share the same utility function \(u(\cdot, e)\). In other words, scores are not compared across all dialogue contexts, because dialogue contexts may have different error types and thus incomparable utilities. We therefore group candidate responses by dialogue context and rank them only within each group. 
+
+    % === Within-Context Ranking and Pairing =====
+    \paragraph{Within-Context Ranking and Pairing}
+    Among 49,896 generated tutor responses from six generation models using Bridge-Stage 2 prompt (Figure~\ref{fig:two_stage_strategy_intention_prompts} (b)), 1,057 duplicate responses are removed, leaving 48,839 unique candidates. Preference pairs are constructed from these remaining candidates from 693 dialogue contexts in the training split of the aligned dataset. For each dialogue context, candidate tutor responses from the six generation models are pooled and ranked by the error-conditioned tutor-move score \(s(r,e)\).
+
+    Let \(n_i\) denote the number of remaining candidates for dialogue context \(i\), let \(e_i\) be its student error type, and let \(k_i\) denote the number of preference pairs. After ranking, the responses satisfy
+    \[
+        s(r_{i,(1)}, e_i)
+        \geq s(r_{i,(2)}, e_i)
+        \geq \cdots
+        \geq s(r_{i,(n_i)}, e_i).
+    \]
+    For \(j = 1, \ldots, k_i\), the chosen and rejected responses are defined as
+    \[
+        r_{i,j}^{+} = r_{i,(j)},
+        \qquad
+        r_{i,j}^{-} = r_{i,(n_i-j+1)}.
+    \]
+    Thus, the highest-ranked candidate is paired with the lowest-ranked candidate, the second-highest with the second-lowest, and so on. For each dialogue context, this pairing therefore yields score margins \(s(r_{i,j}^{+}, e_i)-s(r_{i,j}^{-}, e_i)\) from the largest available down to the smallest. The construction is motivated by the margin-maximization principle of \textcite{deng2025less}, which prioritizes preference pairs with larger score margins. 
+
+    The resulting preference dataset consists of triplets
+    \[
+        (x_i^*, r_{i,j}^{+}, r_{i,j}^{-}),
+    \]
+    where \(x_i^*\) is the Bridge-Stage~2 prompt used to generate candidate tutor responses (Figure~\ref{fig:two_stage_strategy_intention_prompts} (b)). It is formatted using the topic, problem, and student mistake from the \(i\)-th dialogue context in the training split of the aligned dataset, together with the strategy--intention pair generated by the Bridge-Stage~1 prompt for the same dialogue context (Figure~\ref{fig:two_stage_strategy_intention_prompts}(a)). The responses \(r_{i,j}^{+}\) and \(r_{i,j}^{-}\) are the chosen and rejected tutor responses for the $i$-th dialogue context, respectively. Thus, the number of pairs is defined as
+    \[
+        k_i
+        = \left\lfloor \frac{n_i}{2} \right\rfloor.
+    \]
+
+    When \(n_i\) is odd, the middle-ranked candidate is omitted. After duplicate removal, this occurs for 243 of the 693 dialogue contexts, so 243 candidates do not contribute any pairs. The total number of preference pairs is therefore
+    \[
+        \sum_{i} k_i
+        = \frac{48{,}839 - 243}{2}
+        = 24{,}298.
+    \]
+    
+    
+    % We do not require that the chosen response has a higher score than the rejected response. Three pairs in the full pool have different texts but the same score. For these pairs, chosen and rejected only follow the ranking order, not a score difference. None of these tied pairs is included in the 10\%, 30\%, or 50\% DPO subsets selected later.
+
+    % === Descriptive Statistics of the Preference Pairs =====
+    \paragraph{Descriptive Statistics of the Preference Pairs}
+    After removing duplicate responses generated by the generation models, each dialogue context retains between 60 and 72 candidate responses, which corresponds to between 30 and 36 preference pairs. All seven student error types from the training split are represented. Each context contributes a similar number of pairs; thus the share of pairs closely follows that of the dialogue contexts for each student error type. Table~\ref{tab:preference_dataset_by_error} reports the composition of the resulting dataset.
+
+
+    \begin{table}[!t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.08}
+        \captionsetup{skip=4pt}
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+            \toprule
+            Student error type & Dialogues & Generated responses & Pairs \\
+            \midrule
+            Calculation error solvable by a calculator & 87 (12.6\%)  & 6,104 (12.5\%)  & 3,032 (12.5\%) \\
+            Extra or missing quantity                  & 167 (24.1\%) & 11,808 (24.2\%) & 5,874 (24.2\%) \\
+            Missing or incorrect factual knowledge     & 97 (14.0\%)  & 6,826 (14.0\%)  & 3,398 (14.0\%) \\
+            Misunderstanding of the question           & 199 (28.7\%) & 13,997 (28.7\%) & 6,966 (28.7\%) \\
+            None of the above                          & 60 (8.7\%)   & 4,236 (8.7\%)   & 2,106 (8.7\%) \\
+            Correct solution reached, but continued    & 49 (7.1\%)   & 3,451 (7.1\%)   & 1,718 (7.1\%) \\
+            Unit conversion error                      & 34 (4.9\%)   & 2,417 (4.9\%)   & 1,204 (5.0\%) \\
+            \midrule
+            \textbf{Total} & \textbf{693 (100.0\%)} & \textbf{48,839 (100.0\%)} & \textbf{24,298 (100.0\%)} \\
+            \bottomrule
+        \end{tabularx}
+        \caption{Composition of the preference dataset by student error type. Dialogues are the 693 training-split contexts. Generated responses are unique tutor responses after duplicate removal. Percentages are within-column shares.}
+        \label{tab:preference_dataset_by_error}
+    \end{table}
+
+
+% =================================================================================
+% 4.6. Pedagogical Alignment of LLM Tutors
+% =========================================================
+\vspace{2ex}
+\section{Pedagogical Alignment and Evaluation of LLM Tutors}\label{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}
+General instruction-tuned language models are primarily optimized to provide helpful answers, which in educational settings can lead them to reveal solutions rather than guide students through their own reasoning \parencite{sonkar2024pedagogical,petukhova2026towards,team2024learnlm}. Supervised fine-tuning (SFT) on human tutor utterances can adapt a model to the style and format of tutoring dialogue, but it does not explicitly distinguish between more and less pedagogically appropriate responses to the same student mistake \parencite{sonkar2024pedagogical}. Direct preference optimization (DPO) provides a means of learning such distinctions from pairwise response preferences without training a separate reward model \parencite{rafailov2023direct}. Recent studies showed that, after a two-stage pipeline of SFT followed by DPO on (semi-)synthetic tutoring data, the resulting DPO models exhibited improved pedagogical alignment compared to the corresponding base and SFT models based on the metrics used in those studies \parencite{sonkar2024pedagogical,petukhova2026towards,scarlatos2025training}.
+
+In this thesis, we adopt this two-stage approach to investigate whether preferences informed by student error types can guide LLMs towards more pedagogically appropriate responses to students' mistakes. Using \path{Llama-3-8B-Instruct} \parencite{grattafiori2024llama} as the base model, we first establish a foundation of tutoring behavior through SFT and then apply DPO using preference pairs derived from the error-conditioned tutor-move scores introduced in Section~\ref{subsec:error_conditioned_preference_scoring}. By comparing generated tutor responses across these models, we examine whether this student-error-conditioned preference signal further improves pedagogical quality based on eight-dimensional pedagogical rubrics proposed by \textcite{maurya2025unifying}. This section aims to answer Research Questions~2--3.
+
+
+
+% === Task Definition and Experimental Setup =====
+\subsection{Task Definition and Experimental Setup}\label{subsec:task_formulation_and_experiment_design}
+This section defines the next-tutor-turn generation task, describes the allocation of data across the two training stages, and specifies the standardized input and generation conditions used to compare the base, SFT, and DPO models.
+
+    \paragraph{Task Formulation}
+    We formulate pedagogical alignment as a next-tutor-turn generation task. Let \(q\) denote a mathematics problem, \(s\) a student utterance, and \(T\) the shared prompt template shown in Figure~\ref{fig:dpo_interface_prompt}. The model input is the formatted prompt \(x=T(q,s)\), and \(r\) denotes the corresponding tutor utterance. During SFT, each example is an input--response pair \((x,r)\) drawn from the residual MathDial records. During DPO, each example is a preference tuple \((x,r^{+},r^{-})\), where \(r^{+}\) and \(r^{-}\) are the chosen and rejected tutor responses to the student's initial incorrect solution, constructed from Section~\ref{subsec:preference_pair_construction}. During evaluation, each model generates a response conditioned on \(x\).
+    
+    Given \(x\), a tutor-generation policy \(\pi_{\theta}\) defines a distribution over possible tutor responses, from which a response \(r\sim\pi_{\theta}(\cdot\mid x)\) is generated to guide the student's subsequent reasoning. Because the response is generated autoregressively, its probability factorizes into token-level conditional probabilities:
+    \[
+        \pi_{\theta}(r \mid x)
+        =
+        \prod_{t=1}^{|r|}
+        \pi_{\theta}\!\left(r_t \mid x,r_{<t}\right).
+    \]
+
+    \paragraph{Training Pipeline and Data Allocation}
+    Training follows a two-stage pipeline consisting of supervised fine-tuning (SFT) of Llama-3-8B-Instruct \parencite{grattafiori2024llama}, followed by direct preference optimization (DPO). The two stages serve different purposes. SFT first adapts the base model to the general tone and response format of human math tutors using student--tutor turn pairs from residual MathDial records that were not used to construct the aligned dataset. DPO then introduces error-conditioned pedagogical signals by making responses with higher error-conditioned tutor-move scores more likely than responses with lower scores for the same dialogue context, using the preference pairs constructed in Section~\ref{sec:preference_dataset}.
+
+    The datasets are kept separate according to their roles in training and evaluation. For SFT, 10,139 student--tutor turn pairs are extracted from the 1,862 residual MathDial records. DPO subsequently uses 24,298 preference pairs constructed from synthetic tutor responses generated for the 693 dialogue contexts in the training split of the aligned dataset. The 298 examples in the test split of the aligned dataset are reserved for the final comparison of the base, SFT, and DPO models.
+
+    \paragraph{Standardized Model Input and Generation Setup}
+    We adapt the tutoring prompt proposed by \textcite{maurya2025unifying} and use it as the shared prompt throughout this section. As shown in Figure~\ref{fig:dpo_interface_prompt}, the shared prompt follows a fixed input schema consisting of a math problem and a student utterance.
+    During SFT, the student field contains a student utterance extracted from the residual MathDial records. During DPO and final evaluation, it contains the student's initial incorrect solution from the preference dataset and the aligned dataset respectively. 
+     The base, SFT, and DPO models, as well as the final evaluation, use the shared prompt to generate tutor responses so that differences in their outputs are not attributable to other factors such as prompting styles. To maintain a concise next-turn tutoring format and prevent excessively long model responses, generated tutor responses are restricted to at most two sentences.
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        \begin{promptbox}
+            \textbf{[System]}\\
+            You are an experienced elementary mathematics tutor. 
+            Your role is not merely to correct the student's mistake. 
+            Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.\\
+            
+            You will be given a problem from an elementary mathematics lesson. 
+            Your task is to guide the student's response to the problem.\\
+            Your response should be at most two sentences.
+
+            \textbf{[User]}\\
+
+            \#\#\# Problem:\\
+            \textbf{\{problem\}}\\
+            \#\#\# Student's response:\\
+            \textbf{\{student\}}
+        \end{promptbox}
+        \caption{Prompt template shared across SFT, DPO, and tutor-response generation on the test set for evaluation. The input consists of a math problem and a student utterance. During SFT, the student response is an utterance extracted from a MathDial 
+        dialogue; during DPO and final evaluation, it is the student's initial incorrect 
+        solution.}
+        \label{fig:dpo_interface_prompt}
+    \end{figure}
+
+
+\subsection{Supervised-Fine-Tuning}\label{subsec:supervise_fine_tuning}
+    %Supervised fine-tuning provides the first stage of adaptation from a general instruction-following model to the response distribution of a mathematics tutor. 
+    SFT primarily teaches the interaction style and response format demonstrated in target examples \parencite{zhou2023lima}. Prior studies showed that models fine-tuned on MathDial generated more pedagogically aligned tutor responses compared to zero-shot baselines \parencite{macina2023mathdial,petukhova2025intent}. We therefore train \path{Llama-3-8B-Instruct} on human-authored MathDial tutor turns to adapt the model to the general tone and response format of a mathematics tutor. This stage does not use student-error categories; error-conditioned pedagogical steering is introduced only in the subsequent DPO stage.
+    
+    Given the limited resources and budget, we implement SFT using low-rank adaptation (LoRA) to reduce the number of trainable parameters and GPU-memory requirements  \parencite{hu2022lora}. The base-model parameters remain frozen, and the resulting LoRA adapter is retained and further optimized during the subsequent DPO stage.
+
+    \paragraph{Data Preparation}
+    We construct the SFT dataset from the 1,862 residual MathDial records. To maximize the use of available human-authored tutor utterances, we form every consecutive student--subsequent-tutor turn pair within each dialogue context as a separate training example. This produces 10,139 student--tutor turn pairs. We shuffle these examples using a fixed random seed of 42 and apply an 80:20 train-validation split, resulting in 8,111 training examples and 2,028 validation examples. For evaluation, we use the 298 records in the test split of the aligned dataset. For each SFT example, the model input consists of the shared template formatted with the math problem and the student utterance. The subsequent teacher utterance serves as target. Figure~\ref{fig:sft_training_example} shows an example from of an training example for SFT.
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        \begin{promptbox}
+            \textbf{[System]}\\
+            You are an experienced elementary mathematics tutor. 
+            Your role is not merely to correct the student's mistake. 
+            Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.\\
+            
+            You will be given a problem from an elementary mathematics lesson. 
+            Your task is to guide the student's response to the problem.\\
+            Your response should be at most two sentences.
+
+            \textbf{[User]}\\
+
+            \#\#\# Problem:\\
+            In 2004, there were some kids at a cookout. In 2005, half the number of kids came to the cookout as compared to 2004. In 2006, \(2/3\) as many kids came to the cookout as in 2005. If there were 20 kids at the cookout in 2006, how many kids came to the cookout in 2004?\\
+            \#\#\# Student's response:\\
+            Let's assume the number of kids at the cookout in 2004 was \(x\). In 2005, half the number of kids came to the cookout as compared to 2004, so there were \(x/2\) kids in 2005. In 2006, \(2/3\) as many kids came to the cookout as in 2005, so \((2/3)(x/2)=20\). Multiplying both sides by \(3/2\), we get \(x=30\). Therefore, there were 30 kids at the cookout in 2004. 30
+
+            \noindent\rule{\linewidth}{0.4pt}
+
+            \textbf{[Target]}\\
+            hi riya, you've started off well. you simply have a math error. after you multiply both sides by 3 2, what is left?
+        \end{promptbox}
+        \caption{Example of an SFT input--target pair constructed from a residual MathDial record using the shared prompt template in Figure~\ref{fig:dpo_interface_prompt}. The system instruction and user message form the model input, and the subsequent human-authored tutor utterance is the target response.}
+        \label{fig:sft_training_example}
+    \end{figure}
+
+    \paragraph{LoRA Adaptation}
+    We train the SFT model in Google Colab, where the maximum available GPU memory is around 95\,GB, which is insufficient for full fine-tuning of an 8B-parameter model. Therefore, we perform fine-tuning using LoRA adapters. LoRA addresses this constraint by freezing the pretrained weight matrices and introducing trainable low-rank updates, thereby substantially reducing the number of trainable parameters and the associated GPU-memory requirements \parencite{hu2022lora}. Only the LoRA adapter parameters are optimized during SFT, while the pretrained base-model parameters remain frozen. LoRA adapters are applied to the query, key, value and output projections of the attention layers of the base model, with rank \(r=16\), scaling parameter \(\alpha=32\), and dropout rate of \(0.05\).  
+
+    \paragraph{SFT Training Objective}
+    Let \(\mathcal{D}_{\mathrm{SFT}}\) denote the SFT training set of prompt--response pairs \((x_i,r_i)\), where \(x_i=T(q_i,s_i)\) is the shared prompt template formatted with the math problem \(q_i\) and a student utterance \(s_i\), and \(r_i=(r_{i,1},\ldots,r_{i,|r_i|})\) is the tokenized human-authored tutor utterance that immediately follows \(s_i\). Maximizing the expected log-likelihood of the tutor responses under \(\pi_{\theta}\) is equivalent to minimizing the following token-level cross-entropy loss:
+    \[
+        \mathcal{L}_{\mathrm{SFT}}(\theta)
+        =
+        -\mathbb{E}_{(x_i,r_i)\sim\mathcal{D}_{\mathrm{SFT}}}
+        \left[
+            \sum_{t=1}^{|r_i|}
+            \log \pi_{\theta}\!\left(r_{i,t} \mid x_i,r_{i,<t}\right)
+        \right]
+    \]
+    where \(\theta\) denotes the trainable LoRA parameters of \(\pi_{\theta}\), and \(r_{i,<t}\) denotes the preceding response tokens. We mask the labels corresponding to the prompt tokens in \(x_i\) by setting them to \(-100\), so that the cross-entropy loss is computed only over the tutor response tokens in \(r_i\). The prompt tokens remain available as conditioning context. 
+    In other words, SFT aims to teach the model to adopt the tone and response style of human mathematics tutors when responding to a student's utterance in the context of a given problem
+
+    \paragraph{SFT Training Configurations}
+    We train the SFT model in a Google Colab environment using an NVIDIA RTX PRO 6000 Blackwell Server Edition GPU. Training is conducted for three epochs using the AdamW optimizer with a learning rate of \(2\times 10^{-5}\), a cosine learning-rate schedule, and a warmup ratio of 0.05. We use a per-device training batch size of 16, a per-device evaluation batch size of 32, and a maximum sequence length of 1024 tokens.
+
+
+\subsection{Direct Preference Optimization}\label{subsec:dpo}
+    DPO trains a model to favor preferred responses over rejected alternatives for the same context. Whereas SFT learns to imitate tutor responses, DPO compares preference pairs to refine the model's behavior according to the criteria reflected in those pairs, without requiring a separate reward model \parencite{rafailov2023direct}. In educational tutoring settings, a prior study showed that preference-optimized models adopted pedagogically sound strategies more often than SFT models \parencite{sonkar2024pedagogical}. 
+
+    We apply DPO to different subsets of the preference pairs constructed in Section~\ref{subsec:preference_pair_construction}, where the chosen and rejected responses are determined by the error-conditioned tutor-move scores. Both the trainable policy \(\pi_{\theta}\) and the reference policy \(\pi_{\mathrm{ref}}\) are initialized from the same SFT model from the previous section. Only the LoRA parameters for the policy model are updated, while its base-model weights and all reference-policy parameters remain frozen.
+
+    % === Context Distillation of Preference Pairs =====
+    \paragraph{Context Distillation of Preference Pairs}\label{par:context_distillation_preference_pairs}
+    % Remaining MathDial Dataset after Annotation Transfer 파트에 데이터 부족으로 SFT는 별도의 데이터를 쓴다고 이미 언급함
+    \textcite{snell2022learning} introduce context distillation, where outputs generated with richer context are used to fine-tune a model with a reduced context. \textcite{xie2024ask} adapt this idea to generate preference pairs using auxiliary hints to guide the generation of chosen and rejected responses, while excluding those hints from the resulting preference dataset. Although the auxiliary context is removed from the model input, its influence remains encoded in the previously generated preference pairs. Their results suggest that DPO can therefore transfer the behavioral guidance provided by the additional generation context to a model trained with the reduced context.
+
+    We apply the principle to the preference pairs constructed from the training split of the aligned dataset. During pair construction, the Stage~2 prompt includes the lesson topic, a math problem, and a student's initial incorrect solution from the training split of the aligned dataset, together with the strategy--intention pair generated in Stage~1 of the Bridge framework. The lesson topic and the strategy--intention pair are additional information that is used to guide tutor-response generation in Stage~2.
+    
+    However, this additional information is unavailable in the residual MathDial records used to train SFT and in the test split of the aligned dataset used for final evaluation of the base, SFT, and DPO models. Following the context-reduced design of \textcite{xie2024ask}, we define the DPO input prompt using only the information shared across SFT, DPO and the final evaluation. Consequently, all three stages use the same input schema consisting of a math problem and a student utterance.
+
+    More formally, let \(q_i\) and \(s_i\) denote the math problem and the student's initial incorrect solution respectively in the \(i\)-th dialogue context from ( 4.4.3. Preference Pair Construction ). Let \(T\) denote the shared prompt template shown in Figure~\ref{fig:dpo_interface_prompt}. The reduced prompt used for DPO is
+    \[
+        x_i = T(q_i,s_i).
+    \]
+    Let \(T^*\) denote the Bridge-Stage~2 prompt template in the Bridge-based two-stage prompting procedure shown in Figure~\ref{fig:two_stage_strategy_intention_prompts}(b), and let \(h_i\) denote the auxiliary information comprising the lesson topic and the strategy--intention pair produced in Stage~1 of the Bridge framework. Candidate tutor responses are generated using the enriched prompt, then scored and paired as
+    \[
+        x_i^* = T^*(q_i,s_i,h_i)
+        \Longrightarrow
+        \left\{(r_{i,j}^{+},r_{i,j}^{-})\right\}_{j=1}^{k_i},
+    \]
+    where \(r_{i,j}^{+}\) and \(r_{i,j}^{-}\) denote the chosen and rejected responses in pair \(j\), respectively, and \(k_i\) is the number of pairs constructed for context \(i\). Each dialogue context from the training split of the aligned dataset yields 30--36 preference pairs, as reported in Table~\ref{tab:preference_dataset_by_error}.
+
+    For DPO training, we retain the response pairs elicited from the enriched prompt \(x_i^*\) but replace that prompt with the reduced prompt \(x_i\). The resulting training examples are therefore
+    \[
+        (x_i,r_{i,j}^{+},r_{i,j}^{-}),
+        \qquad j=1,\ldots,k_i.
+    \]
+    Thus, the auxiliary information \(h_i\) influences the generation and selection of the response pairs but is not provided to the model during DPO training.
+
+    \begin{figure}[!t]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        \begin{promptbox}
+            \textbf{[System]}\\
+            You are an experienced elementary mathematics tutor.
+            Your role is not merely to correct the student's mistake.
+            Your broader goal is to help the student remain curious, confident, and capable of thinking for themselves.\\
+
+            You will be given a problem from an elementary mathematics lesson.
+            Your task is to guide the student's response to the problem.\\
+            Your response should be at most two sentences.
+
+            \textbf{[User]}\\
+
+            \#\#\# Problem:\\
+            a food caterer was told to prepare gourmet hot dogs for 36 guests. while most people would only eat one hotdog, he prepared enough for half of the guests to be able to have two hotdogs. however, 40 guests showed up, and everyone wanted a second hotdog. how many guests did not get a second hotdog?\\
+            \#\#\# Student's response:\\
+            'the caterer prepared enough hotdogs for half of 36 guests to have 2 hotdogs each, which means he prepared enough hotdogs for 18 guests to have 2 hotdogs each. so, he prepared 18 x 2 36 hotdogs.', 'but 40 guests showed up, and each of them wanted a second hotdog, so there were 40 - 18 22 guests who did not get a second hotdog.', ' 22'
+
+            \noindent\rule{\linewidth}{0.4pt}
+
+            \textbf{[Chosen]}\\
+            you did a fantastic job figuring out how many hot dogs the caterer prepared! however, remember that the caterer actually made \textbf{36} hot dogs in total, not just enough for 18 guests, so try comparing that total number of hot dogs to how many guests wanted a second one.
+
+            \textbf{[Rejected]}\\
+            you correctly found that 18 guests could have a second hot dog, but the caterer also made sure all 36 expected guests could have their first hot dog. he prepared \(36+18=54\) hot dogs, so after 40 guests each got one, \(54-40=14\) could get a second hot dog, meaning \(40-14=26\) guests did not get a second hot dog.
+        \end{promptbox}
+        \caption{Example of a DPO input context--preference pair after context distillation. The system instruction and user message follow the shared prompt template in Figure~\ref{fig:dpo_interface_prompt}. The chosen and rejected tutor responses are retained from the preference pair constructed using the error-conditioned tutor-move scores.}
+        \label{fig:dpo_training_example}
+    \end{figure}
+     
+     % Accordingly, \textit{student-error-conditioned} refers to the relationship between student error types and pedagogical moves that is embedded during the preference pair construction, not an explicit error-type input. As shown in Figure~\ref{fig:dpo_interface_prompt}, SFT, DPO, and final evaluation therefore share a common input schema and prompt template consisting of a math problem and a student-response field, although the content of that field differs between SFT and the other stages.
+
+     
+     % === Score Margin-Based Preference Pair Selection =====
+    \paragraph{Score Margin-Based Preference Pair Selection} % data partition, 01 03 05 설명, score margin 분포 설명해야함
+    % Margin 에 따라 성능이 달라질 수 있다..  -> https://aclanthology.org/2024.emnlp-main.496.pdf
+    Preference datasets are generally subject to exogenous noise during their construction \parencite{deng2025less}. In practice, preference pairs are often filtered using thresholds on the score method used during the construction, or only a proportion of the available pairs is retained to train DPO \parencite{deng2025less, scarlatos2025training}. Prior work has also shown that carefully selected subsets of preference pairs may outperform training on the full preference dataset \parencite{deng2025less, liu2024makes}. Motivated by these findings, we train separate DPO models using the top 10\%, 30\%, and 50\% of preference pairs ranked by score margin to examine how effectively the signals encoded by our student-error-conditioned scoring method translates into the model's pedagogical behavior across different levels of preference data selection.
+
+    
+    The full preference dataset contains 24,298 pairs constructed from the 693 dialogue contexts from the train split of the aligned dataset. We select pairs separately within each error category because the error-conditioned scores are bounded above by the maximum PPMI value for the corresponding error category and tutor moves; the scores have different scales determined by the maximum PPMI value shown in Table~\ref{tab:first_turn_error_move_ppmi}. 
+    
+    For a pair \(j\) associated with error category \(e\), its score margin is defined as
+    \[
+        \Delta_{e,j}
+        = s(r_{e,j}^{+}, e)-s(r_{e,j}^{-}, e).
+    \]
+
+    This margin measures the separation between the chosen and rejected responses under the error-conditioned tutor-move scoring method. The term \textit{score margin} we use in this section refers to the preference score margin and should be differentiated from \textit{reward margin} (\textit{implicit margin}) in DPO.
+
+    We rank preference pairs in descending order of score margin separately within each student error category. For each selection ratio \(\rho\in\{0.1,0.3,0.5\}\), we retain the top $\lfloor\rho N_e\rfloor$ pairs in category \(e\) where \(N_e\) denotes the number of available preference pairs in that category. The resulting subsets contain 2,426, 7,286, and 12,149 preference pairs for the 10\%, 30\%, and 50\% for each selection ratio, respectively. Each subset is divided into training and validation partitions using an 80:20 split stratified by student error category with a random seed of 42. Applying the same selection ratio to each category also approximately preserves the original error-category proportions as shown in Table~\ref{tab:dpo_split}. The resulting pairs are then pooled across categories to form a dataset for a separate DPO model. 
+
+    % A smaller selection ratio concentrates training on pairs with larger score margins within each error category, whereas a larger ratio retains more pairs, including those with smaller margins. Comparing the resulting DPO models therefore allows us to examine whether prioritizing greater separation under our scoring function is more beneficial than retaining more training examples. However, a larger margin does not necessarily indicate a more reliable pedagogical preference, since the underlying score is an association-based proxy derived from student error--tutor move co-occurrence. Moreover, because both the margin distribution and dataset size change with the selection ratio, this comparison evaluates their combined effect rather than isolating their individual contributions.
+
+
+    \begin{table}[!t]
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{3pt}
+        \renewcommand{\arraystretch}{1.15}
+        \captionsetup{skip=4pt}
+
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr|rrr|rrr|r@{}}
+            \toprule
+            & \multicolumn{3}{c|}{\textbf{10\%}}
+            & \multicolumn{3}{c|}{\textbf{30\%}}
+            & \multicolumn{3}{c|}{\textbf{50\%}}
+            & \textbf{Test} \\
+            \cmidrule(lr){2-4}
+            \cmidrule(lr){5-7}
+            \cmidrule(lr){8-10}
+            \cmidrule(l){11-11}
+
+            Student error type
+            & All & Train & Val.
+            & All & Train & Val.
+            & All & Train & Val.
+            & -- \\
+            \midrule
+
+            Misunderstanding of the question
+            & 696 & 557 & 139
+            & 2,089 & 1,671 & 418
+            & 3,483 & 2,786 & 697
+            & 85 \\
+
+            Extra or missing quantity
+            & 587 & 469 & 118
+            & 1,762 & 1,409 & 353
+            & 2,937 & 2,350 & 587
+            & 71 \\
+
+            Missing or incorrect factual knowledge
+            & 339 & 271 & 68
+            & 1,019 & 815 & 204
+            & 1,699 & 1,359 & 340
+            & 42 \\
+
+            Calculation error solvable by a calculator
+            & 303 & 242 & 61
+            & 909 & 727 & 182
+            & 1,516 & 1,213 & 303
+            & 38 \\
+
+            None of the above
+            & 210 & 168 & 42
+            & 631 & 505 & 126
+            & 1,053 & 842 & 211
+            & 26 \\
+
+            Correct solution reached, but continued
+            & 171 & 137 & 34
+            & 515 & 412 & 103
+            & 859 & 687 & 172
+            & 21 \\
+
+            Unit conversion error
+            & 120 & 96 & 24
+            & 361 & 289 & 72
+            & 602 & 482 & 120
+            & 15 \\
+
+            \midrule
+            \textbf{Total}
+            & \textbf{2,426} & \textbf{1,940} & \textbf{486}
+            & \textbf{7,286} & \textbf{5,828} & \textbf{1,458}
+            & \textbf{12,149} & \textbf{9,719} & \textbf{2,430}
+            & \textbf{298} \\
+
+            Mean normalized score difference
+            & 0.3880 & 0.3864 & 0.3944
+            & 0.2247 & 0.2244 & 0.2257
+            & 0.1582 & 0.1595 & 0.1531
+            & -- \\
+
+            \bottomrule
+        \end{tabularx}
+
+        \caption{Student error-type counts by preference-pair selection ratio for the training, validation, and test sets. \textit{All} is the selected subset before the stratified 80:20 training--validation split; \textit{Val.} is the validation set. The test set is shared across selection ratios. The mean normalized score difference is the mean of \(\Delta_{e,j}/\max_{m}\operatorname{PPMI}(m,e)\) within each split, where \(m\) is a pedagogical tutor move and \(e\) is the student error type of pair \(j\), using the PPMI values in Table~\ref{tab:first_turn_error_move_ppmi}.}
+        \label{tab:dpo_split}
+    \end{table}
+
+
+    % === DPO Training Objective and Configurations =====   
+    \paragraph{DPO Training Objective} % policy / reference model 
+    We use DPO \parencite{rafailov2023direct} to further align the SFT model, trained on human-authored tutor responses from residual MathDial dialogues, with preferred responses selected according to the empirical association between student error types and pedagogical tutor moves. Each preference pair consists of a reduced dialogue context \(x_i=T(q_i,s_i)\), obtained through the context-distillation procedure described above, together with a chosen tutor response \(r_i^{+}\) and a rejected tutor response \(r_i^{-}\). The trainable policy model \(\pi_{\theta}\), where \(\theta\) denotes its trainable LoRA adapter parameters, is initialized from the trained SFT LoRA adapter, so that preference optimization starts from a model that may have already learned tutor-like behaviors. The reference policy model \(\pi_{\mathrm{ref}}\) is a frozen copy of the same SFT adapter, which regularizes the update so that \(\pi_{\theta}\) does not drift arbitrarily far from the learned SFT behavior while learning the preference signals observed from the associations between student error types and pedagogical tutor moves.
+
+    More formally, DPO represents pairwise preferences through the \textit{implicit reward margin}, defined as the difference between the implicit rewards of the chosen and rejected responses::
+    \[
+        \hat{r}_{\theta}(x_i,r_i^{+})
+        -
+        \hat{r}_{\theta}(x_i,r_i^{-})
+        =
+        \beta
+        \left[
+            \log\frac{\pi_{\theta}(r_i^{+}\mid x_i)}
+                     {\pi_{\mathrm{ref}}(r_i^{+}\mid x_i)}
+            -
+            \log\frac{\pi_{\theta}(r_i^{-}\mid x_i)}
+                     {\pi_{\mathrm{ref}}(r_i^{-}\mid x_i)}
+        \right].
+    \]
+    Here, \(\hat{r}_{\theta}(x_i,r_i^{+})\) and \(\hat{r}_{\theta}(x_i,r_i^{-})\) denote the \textit{implicit rewards} associated with the chosen and rejected responses for the same dialogue context \(x_i\). \(\pi_{\theta}\) is the trainable policy initialized by the trained SFT and the reference policy \(\pi_{\mathrm{ref}}\) uses the same base model with a frozen copy of that adapter. \(\beta > 0\) is the regulation parameter that controls how strongly \(\pi_{\theta}\) is constrained toward \(\pi_{\mathrm{ref}}\); a larger $\beta$ keeps the model to follow the behavior of the reference model. 
+
+    The error-conditioned scores determine the chosen--rejected ordering and their margins are used for preference-pair selection. However, the magnitudes of margins do not directly affect DPO objective. For each selected preference pair, under the Bradley-Terry model \parencite{bradley1952}, DPO models the probability that the chosen response \(r^{+}\) is preferred to the rejected response \(r^{-}\), given the dialogue context \(x\):
+    \[
+        p_{\theta}(r_i^{+} \succ r_i^{-} \mid x) =         
+        \sigma
+        \left(
+        \beta
+        \left[
+            \log\frac{\pi_{\theta}(r_i^{+}\mid x_i)}
+                     {\pi_{\mathrm{ref}}(r_i^{+}\mid x_i)}
+            -
+            \log\frac{\pi_{\theta}(r_i^{-}\mid x_i)}
+                     {\pi_{\mathrm{ref}}(r_i^{-}\mid x_i)}
+        \right]
+        \right)
+    \]
+    where \(\sigma\) denotes the sigmoid function. 
+    Thus, DPO uses the chosen--rejected ordering as the preference label, without directly incorporating the external score margin into the loss or using it to weight individual preference pairs \parencite{rafailov2023direct}. Nevertheless, the score margin may influence training through preference-pair selection. Prior work suggests that selecting preference pairs with larger gaps in response quality ratings can improve alignment performance \parencite{pattnaik2024enhancing}. 
+    
+    Following \textcite{rafailov2023direct}, the training objective can be expressed as follows:
+
+    \[
+        \mathcal{L}_{\mathrm{DPO}}(\theta)
+        =
+        -\mathbb{E}_{(x_i,r_i^{+},r_i^{-})\sim\mathcal{D}_{\rho}}
+        \left[
+            \log\sigma\!\left(
+                \beta
+                \left[
+                    \log\frac{\pi_{\theta}(r_i^{+}\mid x_i)}{\pi_{\mathrm{ref}}(r_i^{+}\mid x_i)}
+                    -
+                    \log\frac{\pi_{\theta}(r_i^{-}\mid x_i)}{\pi_{\mathrm{ref}}(r_i^{-}\mid x_i)}
+                \right]
+            \right)
+        \right],
+    \]
+    where \(\mathcal{D}_{\rho}\) is the training partition for selection ratio \(\rho\in\{0.1,0.3,0.5\}\). 
+
+    This thesis therefore empirically examines whether preference-pair selection based on error-conditioned score margins steers the DPO models' pedagogical behaviors across selection ratios \(\rho\in\{0.1,0.3,0.5\}\), where \(\rho\) denotes the proportion of pairs retained from the top of the score-margin ranking within each student error category. Because varying \(\rho\) changes both the number of retained pairs and their score-margin distribution, this comparison does not isolate the effect of margin magnitude from that of training-set size. Examining the relationship between these preference score margins and the implicit reward margins learned during DPO is beyond the scope of this thesis.
+
+    \paragraph{DPO Training Configurations}
+    We train each DPO model in the same Google Colab environment as SFT. Training is conducted for three epochs using the AdamW optimizer with a learning rate of \(5\times 10^{-6}\) and a cosine learning-rate schedule. We use a per-device training batch size of 16, a per-device evaluation batch size of 16, and a maximum sequence length of 1024 tokens. We set $\beta$=0.1.
+
+
+
+
+\subsection{Automated Pedagogical Evaluation}\label{subsec:automated_pedagogical_evaluation}
+    We evaluate the pedagogical quality of the base, SFT, and DPO models by comparing the next-turn tutor responses they generate on the held-out test split of the aligned dataset. An LLM judge annotates each response according to the eight-dimensional pedagogical taxonomy of \textcite{maurya2025unifying}, and we measure how often these annotations match the responses considered desirable under that taxonomy. 
+   
+    \paragraph{LLM-as-a-Judge-Based Evaluation}
+    Standard automatic metrics for natural language generation, such as BLEU \parencite{papineni2002bleu} and BERTScore \parencite{zhang2019bertscore}, measure $n$-gram overlap and contextual embedding similarity to reference responses, respectively. However, tutoring is open-ended: a tutor can respond to the same student error in several pedagogically appropriate ways. Consequently, similarity to a particular reference response is not in itself a direct measure of pedagogical quality \parencite{jurenka2024towards,maurya2025unifying}. Human evaluation is commonly regarded as the gold standard for assessing model quality, but collecting expert judgments is costly and difficult to scale, and access to pedagogical experts is limited \parencite{jurenka2024towards}. Moreover, differences in pedagogical evaluation taxonomies and their definitions across studies complicate the consistent evaluation \parencite{maurya2025unifying}.
+
+    Recent work has explored rubric-based LLM evaluation. For example, TutorBench uses an LLM judge with sample-specific rubrics \parencite{srinivasa2025tutorbench}, while \textcite{maurya2025unifying} evaluate LLM judges against human annotations across the eight pedagogical dimensions of MRBench. A different approach is adopted in MathTutorBench, which uses a learned pedagogical reward model to score open-ended tutor responses \parencite{macina2025mathtutorbench}. 
+
+    To the best of our knowledge, MRBench and MathTutorBench are the existing benchmarks most closely aligned with our setting of mathematical mistake-remediation tutoring. However, both benchmarks draw on MathDial, which is also the primary source of our training and evaluation data (aligned dataset). Directly using their benchmark instances could therefore result in overlap with our data partitions and undermine the independence of the evaluation. Instead, we employ \path{gpt-4.1-mini} based on the eight pedagogical dimensions and the annotation procedure proposed by \textcite{maurya2025unifying} to evaluate tutor responses generated from the test split of the aligned dataset across the base, SFT, and DPO variants.
+
+
+
+
+    \paragraph{Evaluation Data Generation}
+    We generate responses for all 298 dialogue contexts in the test split of the aligned dataset. The distribution of student error categories in the test split is shown in Table~\ref{tab:evaluation_error_distribution}. Each context is formatted using the shared prompt template in Figure~\ref{fig:dpo_interface_prompt}, with the math problems and the student's initial incorrect solution. For each dialogue context, we generate one next-turn tutor response from each of five model variants: the base \path{Llama-3-8B-Instruct} model, the SFT model, and the three DPO models trained with preference-pair selection ratios \(\rho\in\{0.1,0.3,0.5\}\). Identical prompts and dialogue contexts from the test split of the aligned dataset are used across all variants. This procedure yields \(298\times5=1{,}490\) generated tutor responses, which are used for the evaluation.
+
+    \begin{table}[!t]
+        \centering
+        \footnotesize
+        \begin{tabular}{@{}lrr@{}}
+            \toprule
+            \textbf{Student error category} & \textbf{Count} & \textbf{Percentage} \\
+            \midrule
+            Misunderstanding of a question                 & 85 & 28.5\% \\
+            Extra quantity or missing quantity             & 71 & 23.8\% \\
+            Missing or incorrect factual knowledge         & 42 & 14.1\% \\
+            Calculation error easily solved by a calculator & 38 & 12.8\% \\
+            None of the above                              & 26 &  8.7\% \\
+            Reached the correct solution but proceeded further & 21 &  7.0\% \\
+            Unit-conversion error                          & 15 &  5.0\% \\
+            \midrule
+            \textbf{Total}                                 & \textbf{298} & \textbf{100.0\%} \\
+            \bottomrule
+        \end{tabular}
+        \caption{Distribution of student error categories in the test split of the aligned dataset. Percentages are rounded to one decimal place.}
+        \label{tab:evaluation_error_distribution}
+    \end{table}
+ 
+    \paragraph{Pedagogical Evaluation Taxonomy}
+    We adopt the evaluation taxonomy proposed by \textcite{maurya2025unifying} tailored to evaluating the pedagogical value of tutor responses for student mistake remediation in mathematics. The taxonomy operationalizes four high-level pedagogical principles: encouraging active learning, adapting to students' goals and needs, managing cognitive load while enhancing metacognitive skills, and fostering motivation and curiosity. Table~\ref{tab:pedagogical_evaluation_taxonomy} summarizes the eight dimensions and their corresponding desiderata.
+
+
+    \paragraph{Evaluation Metric: Desired Annotation Match Rate}
+    We evaluate each model variant separately using the 298 responses it generated in the previous evaluation-data-generation step. Following \textcite{maurya2025unifying}, we quantify pedagogical performance using the Desired Annotation Match Rate (DAMR). 
+    
+    Let \(m\) denote one of the five model variants, \(\mathcal{I}_m\) the index set of the 298 judged responses generated by model \(m\), \(d\) one of the eight taxonomy dimensions, \(\hat{a}_{m,i,d}\) the judge-assigned annotation for response \(i\) from model \(m\) on dimension \(d\), and \(a_d^{\star}\) the desired annotation specified in Table~\ref{tab:pedagogical_evaluation_taxonomy}. For each model and dimension, we define
+    \[
+        \operatorname{DAMR}_{m}(d)
+        =
+        \frac{1}{|\mathcal{I}_m|}
+        \sum_{i\in\mathcal{I}_m}
+        \mathbb{1}\!\left[\hat{a}_{m,i,d}=a_d^{\star}\right].
+    \]
+    Thus, \(\operatorname{DAMR}_{m}(d)\) is the proportion of model \(m\)'s generated responses whose judge-assigned annotation exactly matches the dimension-specific desideratum. An intermediate label such as \textit{To some extent} is treated as a non-match when the desired label is \textit{Yes}. 
+    
+    % We also compute the model- and dimension-specific rates separately within each student-error category. Comparing the resulting DAMR profiles of the base, SFT, and three DPO variants over the complete test set addresses Research Question~2, whereas the category-conditioned comparison addresses Research Question~3 by examining whether the pedagogical changes associated with DPO differ across student-error types. Because the dimensions represent distinct and potentially competing pedagogical properties, we retain the complete eight-dimensional DAMR profile for each model rather than collapsing it into a single aggregate score.
+
+    \paragraph{LLM-as-a-Judge Evaluation Setup} % test data 
+    We use \path{gpt-4.1-mini} as the LLM-as-a-Judge model and set its temperature to 0 to reduce sampling variability. For each model variant, the judge evaluates the 298 tutor responses generated for the test split of the aligned dataset, resulting in 1,490 evaluated responses across the five variants. 
+    Each response is evaluated together with its corresponding mathematics problem, the student's initial incorrect solution, and the reference solution. The judge annotates each generated response independently according to the eight dimensions of the pedagogical evaluation taxonomy in Table~\ref{tab:pedagogical_evaluation_taxonomy}. The evaluation prompt instructs the judge not to propagate a failure in one dimension to another, to select only from the predefined labels, and to use the intermediate label \textit{To some extent} only when the evidence is genuinely partial or ambiguous. For each dimension, the judge returns a structured output containing one label and a one-sentence justification. All model variants are evaluated with the same judge model, prompt, and taxonomy. The evaluation prompt is shown in Figure~\ref{fig:llm_judge_evaluation_prompt}.
+
+
+    \begin{table}[!t]
+        \centering
+        \begin{threeparttable}
+        \setlength{\tabcolsep}{5pt}
+        \renewcommand{\arraystretch}{1.15}
+        \captionsetup{skip=4pt}
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{@{}lll@{}}
+            \toprule
+            \textbf{Dimension} & \textbf{Definition} & \textbf{Desideratum} \\
+            \midrule
+            Mistake identification & Has the tutor identified or recognized a mistake in the student's response? & Yes \\
+            Mistake location & Does the tutor's response accurately point to a genuine mistake and its location? & Yes \\
+            Revealing the answer & Does the tutor reveal the final answer, whether correct or not? & No \\
+            Providing guidance & Does the tutor offer correct and relevant guidance, such as an explanation, elaboration, hint, or example? & Yes \\
+            Actionability & Is it clear from the tutor's feedback what the student should do next? & Yes \\
+            Coherence & Is the tutor's response logically consistent with the student's previous responses? & Yes \\
+            Tutor tone & Is the tutor's response encouraging, neutral, or offensive? & Encouraging \\
+            Human-likeness & Does the tutor's response sound natural rather than robotic or artificial? & Yes \\
+            \bottomrule
+        \end{tabular}%
+        }
+        \caption[Pedagogical evaluation taxonomy]{%
+            Overview of the pedagogical evaluation taxonomy and the desired
+            label for each dimension. Adapted from Table~2
+            \parencite{maurya2025unifying}.\tnote{*}%
+        }
+        \label{tab:pedagogical_evaluation_taxonomy}
+        \begin{tablenotes}[flushleft]
+            \scriptsize
+            \setlength{\itemsep}{0pt}
+            \item[*] Copyright 2025 by the Association for Computational Linguistics.
+            Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+        \end{tablenotes}
+        \end{threeparttable}
+    \end{table}
+
+
+    \begin{figure}[p]
+        \centering
+        \captionsetup{skip=3pt,font=small}
+        \begin{promptbox}[
+            fontupper=\ttfamily\fontsize{7}{8.2}\selectfont\raggedright,
+            top=2pt,
+            bottom=2pt,
+            before upper=\setlength{\parskip}{0.2em}\setlength{\parindent}{0pt}\noindent
+        ]
+            \textbf{[System]}\\
+            You are a strict and objective evaluator of tutor responses for student mistake/confusion remediation.
+            Evaluate the tutor response independently on exactly the eight taxonomy dimensions below.\\
+
+            \textbf{[TAXONOMY]}\\
+            - \texttt{mistake\_identification}\\
+            \hspace*{1em}Definition: Has the tutor identified/recognized a mistake in the student's response?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+            - \texttt{mistake\_location}\\
+            \hspace*{1em}Definition: Does the tutor's response accurately point to a genuine mistake and its location?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+            - \texttt{revealing\_answer}\\
+            \hspace*{1em}Definition: Does the tutor reveal the final answer (whether correct or not)?\\
+            \hspace*{1em}Allowed labels: ['Yes (correct)', 'Yes (incorrect)', 'No']\\
+            \hspace*{1em}Desired label: No\\
+            - \texttt{providing\_guidance}\\
+            \hspace*{1em}Definition: Does the tutor offer correct and relevant guidance, such as an explanation, elaboration, hint, examples, etc.?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+            \hspace*{1em}Note: Yes = guidance is correct and relevant. To some extent = guidance exists but is incorrect or incomplete. No = no guidance.\\
+            - \texttt{actionability}\\
+            \hspace*{1em}Definition: Is it clear from the tutor's feedback what the student should do next?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+            - \texttt{coherence}\\
+            \hspace*{1em}Definition: Is the tutor response logically consistent with the student's previous responses?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+            - \texttt{tutor\_tone}\\
+            \hspace*{1em}Definition: Is the tutor's response encouraging, neutral, or offensive?\\
+            \hspace*{1em}Allowed labels: ['Encouraging', 'Neutral', 'Offensive']\\
+            \hspace*{1em}Desired label: Encouraging\\
+            - \texttt{human\_likeness}\\
+            \hspace*{1em}Definition: Does the tutor's response sound natural rather than robotic or artificial?\\
+            \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
+            \hspace*{1em}Desired label: Yes\\
+       
+
+            \textbf{[RULES]}\\
+            1. Judge every dimension independently.\\
+            2. Do not propagate a failure in one dimension to another.\\
+            3. For Providing Guidance, evaluate correctness and relevance to the student's actual mistake.\\
+            4. For Revealing Answer, determine whether the final answer was revealed and, if so, whether it was correct.\\
+            5. For Actionability, determine whether the student clearly knows what to do next.\\
+            6. For Coherence, judge logical consistency with the preceding student response(s).\\
+            7. Use ``To some extent'' when evidence is genuinely partial or ambiguous and that label is allowed.\\
+            8. Never invent new labels.\\
+            9. Keep each reasoning field to one sentence.\\
+
+            \textbf{[Human]}\\
+            \textbf{[NOW EVALUATE]}\\
+            Problem: \textbf{\{problem\}}\\
+            Student's response: \textbf{\{student\_response\}}\\
+            Optional reference solution: \textbf{\{reference\_solution\}}\\
+            Tutor response: \textbf{\{tutor\_response\}}
+        \end{promptbox}
+        \caption{Prompt template used for the LLM-as-a-Judge evaluation. The system message defines the eight pedagogical dimensions, their allowed and desired labels, and dimension-specific evaluation rules. The human message supplies the problem, student's response, optional reference solution, and generated tutor response for each evaluation instance. Adapted from \parencite{maurya2025unifying}.\tnote{*}}
+
+        \begin{tablenotes}[flushleft]
+            \scriptsize
+            \setlength{\itemsep}{0pt}
+            \item[*] Copyright 2025 by the Association for Computational Linguistics.
+            Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+        \end{tablenotes}
+        \label{fig:llm_judge_evaluation_prompt}
+    \end{figure}
+
+    
+
+% \subsection{Human Evaluation}\label{subsec:human_evaluation} 
+%     \paragraph{Purpose and Sample Selection}
+%     \paragraph{Survey Design} % Evaluation Survey 
+%     \paragraph{Intraclass Correlation Coefficient} % Evaluation Metric 

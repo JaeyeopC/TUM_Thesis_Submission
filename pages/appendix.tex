@@ -15,11 +15,11 @@
 % Figure~\ref{fig:app_contexts} repeats the layout of Figure~\ref{fig:context_ranking} for every student error type.
 % For each error type, the context shown is the one whose first preference pair has the widest normalized score margin \(\Delta_{e,1}/\max_{m}\operatorname{PPMI}(m,e)\): the context in which the error-conditioned score separates the chosen and rejected halves most clearly.
 % The blocks are arranged by the move with the largest utility of the error type.
-% The first row holds the three \textit{Focus}-associated error types, the second row the three \textit{Telling}-associated error types, and the third row the error type whose only positive utility is that of \textit{Generic}.
+% The first row holds the three Focus-associated error types, the second row the three Telling-associated error types, and the third row the error type whose only positive utility is that of Generic.
 
 % In every block, the upper panel ranks all candidates of the context by the score \(s(r,e)\), from largest to smallest, with the chosen half in blue, the rejected half in orange, and the omitted middle candidate in grey when \(n\) is odd; the arcs mark the first three pairs, which join rank \(j\) with rank \(n-j+1\).
 % The lower panel shows the classifier posterior \(p_{\theta}(m\mid r)\) of the same candidates, stacked per move.
-% The utility vector in each title lists \(u(m,e)\) in the order \textit{Focus}, \textit{Generic}, \textit{Probing}, \textit{Telling}.
+% The utility vector in each title lists \(u(m,e)\) in the order Focus, Generic, Probing, Telling.
 % Context~150 (missing or incorrect factual knowledge) is the right-hand context of Figure~\ref{fig:context_ranking}.
 
 \begin{figure}[H]

@@ -1,0 +1,87 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Research Gap and Research Questions}\label{chapter:research_gap__rq}
+In this chapter, we present the research gaps identified in the previous chapter and the research questions this thesis intends to answer.
+
+
+\section{Research Gap}
+\label{sec:summary}
+
+Learning-science and ITS research treat learner errors as diagnostic evidence rather than merely incorrect outcomes: errors may reflect systematic bugs, misconceptions, or deficient prerequisite knowledge, and effective tutoring should identify the relevant error, provide contingent scaffolded feedback, and guide the learner towards a corrective next step rather than prematurely disclose the answer~\parencite{brownburton1978,vanlehn1990,radatz1979,metcalfe2017,wood1976,hattie2007}. Classical ITS operationalized this principle through student models, buggy rules, constraint violations, and error-specific feedback, enabling tutors to diagnose particular deviations from a target solution and select corresponding support~\parencite{anderson1995,mitrovic1999,woolf2009}. LLM tutors offer more flexible dialogue, but general-purpose models are optimized to be helpful assistants rather than tutors and therefore may provide feedback that is insufficiently grounded in student reasoning \parencite{jurenka2024responsible, wang2024bridge}. Such behavior  also undermine learning outcomes in real educational settings~\parencite{bastani2025}. Existing resources make important aspects of both sides of tutoring observable: MathDial represents student confusion and tutor pedagogical moves; Bridge links student error types with expert remediation strategies and instructional intentions; and MRBench evaluates the pedagogical quality of tutor responses to student mistakes~\parencite{macina2023mathdial,wang2024bridge,maurya2025mrbench}.
+
+Existing alignment methods derive preference signals from different forms of tutor-side and student-side evidence. Tutor-side approaches use predefined pedagogical behaviors, synthetic contrasts, or rubric-based evaluations of response quality~\parencite{sonkar2024pedagogical,scarlatos2024feedback}. Student-side approaches use simulated student success or predicted student correctness as learning-related optimization signals~\parencite{dinucu2025,scarlatos2025tutor}. \textcite{scarlatos2025tutor} further combine a tutor-side pedagogical-quality score with a dialogue knowledge-tracing model's prediction of next-turn student correctness. This demonstrates that tutor-side and student-side signals can be jointly incorporated when constructing preferences~\parencite{scarlatos2025tutor}. However, this joint signal represents the learner through a predicted outcome rather than through an interpretable error type, and it does not connect particular error types to particular tutor pedagogical moves.
+
+Bridge provides the ingredients for such a connection by linking student error types to expert-selected remediation strategies and instructional intentions, but its reported generation setup uses these decisions as prompt inputs rather than as an empirical basis for preference construction~\parencite{wang2024bridge}. To the best of our knowledge, no prior work constructs tutor-alignment preferences from observed associations between student error types and tutor pedagogical moves. This thesis addresses that gap by combining student-side error types and tutor-side pedagogical moves in a preference dataset, evaluating whether preference optimization changes pedagogical quality across error types, and identifying which error types contribute most to the resulting steering.
+
+
+
+
+
+
+\section{Research Questions}
+\noindent\textbf{RQ 1.} What associations are observed between student error types and tutor pedagogical moves, and how are these associations reflected in the constructed preference dataset?
+
+\vspace{2ex}
+\noindent\textbf{RQ 2.} How do changes in the pedagogical quality of tutor responses following preference optimization vary across student error types? 
+
+\vspace{2ex}
+
+\noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the influence on this steering?
+
+
+
+
+% % =========================================================
+% % 3.1. Research Gap
+% % =========================================================
+% \section{Research Gap}
+% % Citation test (with Biber)~\parencite{latex}.
+% % Chapter~\ref{chapter:related_work} reviewed the components that an error-conditioned tutoring pipeline needs: a signal about the student's error, a taxonomy of tutor moves, a way to recognize moves in tutor responses, a method for aligning a tutor LLM, and a pedagogical evaluation. Three gaps follow from that review.
+
+% % First, the student side and the tutor side have been studied separately. Datasets and classifiers model tutor moves (TalkMoves, MathDial, Intent Matters, \textcite{ikram2025exploring}), while error annotation and remediation work model the student's mistake (StepVerify, Bridge). The study of \textcite{abdelshiheed2024aligning}, which showed that the value of a tutor move depends on the student's mastery, and the decision model of Bridge \parencite{wang2024bridging} are the exceptions, and neither of them trains a tutor model.
+
+% % Second, pedagogical alignment work defines the preferred response without reference to the type of student error. The preference signal is a human rating \parencite{team2024learnlm}, a rubric or judge score combined with a predicted student outcome \parencite{scarlatos2025training}, or a synthetic degradation of one pedagogical dimension \parencite{petukhova2026towards}. The closest work conditions generation on error information \parencite{wang2024bridging,petukhova2026towards}, but the preference itself remains generic: the same notion of a good response is applied to every error type.
+
+% % Third, the empirical association between student errors and tutor moves, which is available in the annotated data, has not been turned into a training signal. Consequently, limited attention has been given to converting relationships between fine-grained student errors and pedagogical tutor moves into response-level preference signals for optimizing LLM-based tutors, and to checking afterwards which error types such a signal actually changes.
+
+% % This thesis bridges these strands by aligning tutor-move annotations from MathDial with student-error categories from StepVerify, training a context-aware tutor-move classifier, constructing synthetic error-conditioned preference pairs from classifier predictions and error--move associations, and applying supervised fine-tuning followed by Direct Preference Optimization. The pedagogical quality of the resulting models is then compared per error type with the MRBench taxonomy.
+
+% % =========================================================
+% % 3.2. Research Questions
+% % =========================================================
+% \section{Research Questions}
+% \noindent\textbf{RQ 1.} What associations are observed between student error types and tutor pedagogical moves, and how are these associations reflected in the constructed preference dataset?
+
+
+% % What associations exist between student error types and tutor pedagogical moves, and how are these associations reflected in the preference optimization? % DATASET CONTINGENCY TABLE, SCORING FUNCTION
+
+% \vspace{2ex}
+
+% \noindent\textbf{RQ 2.} How do changes in the pedagogical quality of tutor responses following preference optimization vary across student error types? 
+
+
+% % 만약에 모델이 관찰된 error type과 tutor move association을 배워 aligned 되었다면 LLM tutor responses가 error type에 따라 어떻게 응답하나?
+
+% % Does student-error-conditioned preference optimization improve the pedagogical quality of tutor responses?
+
+% %compared with the base and supervised-fine-tuned models?
+
+% % Can student-error-conditioned preference optimization steer an LLM towards more pedagogical moves, and how can the pedagogical quality of tutor responses be evaluated?
+
+
+% \vspace{2ex}
+
+% \noindent\textbf{RQ 3.} If a preference-optimized model is pedagogically steered, which student error types exert the influence on this steering?
+
+% % 만약에 모델이 관찰된 student error type과 tutor move association을 배워 aligned 되었다면 LLM tutor에 어떤 관찰된 error type에 반응을 하나?
+
+
+
+
+
+% \Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
+
+% \todo{Now it is your turn to write your thesis. This will be a few tough weeks.}
+
+% \done{Nevertheless, celebrate it when it is done!}

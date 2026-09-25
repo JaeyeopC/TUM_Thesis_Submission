@@ -3,7 +3,7 @@
 
 \chapter{Results}\label{chapter:results}
 
-This chapter presents the empirical results of the three stages of the proposed pipeline. (1) We compare the tutor-move classifiers across encoder initialization, input representation, and training objective, and identify the classifier used to score generated tutor responses. (2) We examine whether the observed associations between student error types and tutor moves are reflected in the constructed preference pairs, thereby addressing Research Question~1. (3) We compare the pedagogical behavior of the base, supervised-fine-tuned, and preference-optimized models. These comparisons address Research Questions~2 and~3 by examining both overall changes and variation across student error categories. 
+This chapter presents the empirical results of the three stages of the proposed pipeline. (1) We compare the tutor-move classifiers across encoder initialization, input representation, and training objective, and identify the classifier used to score generated tutor responses. (2) We examine whether the observed associations between student error types and tutor moves are reflected in the constructed preference pairs, thereby addressing Research Question~1. (3) We compare the pedagogical behavior of the base, SFT, and DPO models. These comparisons address Research Questions~2 and~3 by examining both overall changes and variation across student error types. 
 
 % Use with pdfLaTeX and Biber.
 
@@ -36,13 +36,13 @@ picture.
     \paragraph{Overall Performance}
     Table~\ref{tab:classifier_results} reports the 18 configurations. Three patterns are visible.
 
-    First, the input representation separates the configurations far more strongly than either the encoder or the training objective settings. Every tutor-turn-only configuration reaches a macro-F1 between 0.61 and 0.64, whereas no configuration built on serialized dialogue context exceeds a macro-F1 score of 0.48. The same pattern appears in macro one-vs-rest ROC-AUC: the six tutor-turn-only configurations range from 0.80 to 0.86, whereas the twelve configurations using the preceding-1 and preceding-2 representations range from 0.70 to 0.76.
+    First, the input representation separates the configurations far more strongly than either the encoder or the training objective settings. Every Tutor-turn only configuration reaches a macro-F1 between 0.61 and 0.64, whereas no configuration built on serialized dialogue context exceeds a macro-F1 score of 0.48. The same pattern appears in macro one-vs-rest ROC-AUC: the six Tutor-turn only configurations range from 0.80 to 0.86, whereas the twelve configurations using the Preceding-1 and Preceding-2 representations range from 0.70 to 0.76.
      
-    Second, the AUC-maximization objective performed best on average. After averaging performance across all input representations and encoders within each training objective and rounding the resulting values to three decimal places,
-    AUC maximization achieved the highest mean macro-F1 (0.490, against 0.460 for focal
+    Second, the AUC-maximization objective performs best on average. After averaging performance across all input representations and encoders within each training objective and rounding the resulting values to three decimal places,
+    AUC maximization achieves the highest mean macro-F1 (0.490, against 0.460 for focal
     loss and 0.448 for weighted cross-entropy) and the highest mean macro one-vs-rest ROC-AUC
     (0.782, against 0.775 for focal loss and 0.760 for weighted cross-entropy). 
-    However, this aggregate advantage was not consistent across configurations. With RoBERTa-base and preceding-2 representation, weighted cross-entropy objective achieved the highest one-vs-rest ROC-AUC (0.76, against 0.75 for both AUC maximization and focal loss). With domain-adapted RoBERTa and preceding-1 representation, focal loss performed best on both macro-F1 (0.41) and macro one-vs-rest ROC-AUC (0.73), whereas for tutor-turn-only representation, AUC maximization tied for the highest macro one-vs-rest ROC-AUC (0.86) but had a slightly lower macro-F1 (0.61 against 0.62 for weighted cross-entropy and focal loss).
+    However, this aggregate advantage is not consistent across configurations. With RoBERTa-base and Preceding-2 representation, weighted cross-entropy objective achieves the highest one-vs-rest ROC-AUC (0.76, against 0.75 for both AUC maximization and focal loss). With domain-adapted RoBERTa and Preceding-1 representation, focal loss performs best on both macro-F1 (0.41) and macro one-vs-rest ROC-AUC (0.73), whereas for Tutor-turn only representation, AUC maximization ties for the highest macro one-vs-rest ROC-AUC (0.86) but has a slightly lower macro-F1 (0.61 against 0.62 for weighted cross-entropy and focal loss).
 
     \begin{table}[!t]
         \centering
@@ -62,7 +62,7 @@ picture.
                 &                          & \mbox{Focal loss}       & 0.38 & 0.74 & 0.26 \\
             \cmidrule(lr){2-6}
             \multirow{3}{*}{}
-                & \mbox{Tutor turn only}   & \mbox{Weighted Cross-Entropy}              & \underline{0.61} & \underline{0.83} & \underline{0.58} \\
+                & \mbox{Tutor-turn only}   & \mbox{Weighted Cross-Entropy}              & \underline{0.61} & \underline{0.83} & \underline{0.58} \\
                 &                          & \mbox{\underline{\textbf{AUC maximization}}} & \underline{\textbf{0.64}} & \underline{\textbf{0.86}} & \underline{\textbf{0.62}} \\
                 &                          & \mbox{\underline{Focal loss}}       & \underline{0.61} & \underline{0.85} & \underline{0.58} \\
             \midrule
@@ -77,26 +77,26 @@ picture.
                 &                          & \mbox{Focal loss}       & \textit{0.41} & \textit{0.73} & 0.23 \\
             \cmidrule(lr){2-6}
             \multirow{3}{*}{}
-                & \mbox{Tutor turn only} & \mbox{\underline{Weighted Cross-Entropy}} & \underline{\textit{0.62}} & \underline{0.80} & \underline{0.59} \\
+                & \mbox{Tutor-turn only} & \mbox{\underline{Weighted Cross-Entropy}} & \underline{\textit{0.62}} & \underline{0.80} & \underline{0.59} \\
                 &                          & \mbox{\underline{AUC maximization}} & \underline{0.61} & \underline{\textit{0.86}} & \underline{0.59} \\
                 &                          & \mbox{\underline{Focal loss}} & \underline{\textit{0.62}} & \underline{\textit{0.86}} & \underline{0.60} \\
             \bottomrule
         \end{tabular}%
         }
         \caption{Tutor-move classification results for the 18 configurations on the held-out
-        test sets. Macro-AUC denotes one-vs-rest ROC-AUC. The selected final classifier is highlighted in bold. Tutor-turn-only representations consistently outperform both preceding-1 and preceding-2 representations. Values that deviate from the aggregate performance trend are italicized.}
+        test sets. Macro-AUC denotes one-vs-rest ROC-AUC. The selected final classifier is highlighted in bold. Tutor-turn only representations consistently outperform both Preceding-1 and Preceding-2 representations. Values that deviate from the aggregate performance trend are italicized.}
         \label{tab:classifier_results}
     \end{table}
      
-    Third, domain-adaptive pretraining did not produce a consistent gain. For each of the
+    Third, domain-adaptive pretraining does not produce a consistent gain. For each of the
     nine input-representation--training-objective combinations, the domain-adapted
-    RoBERTa is compared with RoBERTa-base under the same combination. Macro-F1 increased
-    under the domain-adapted encoder in five of the nine pairs, decreased in three and was
-    unchanged in one, whereas macro-AUC decreased in six and increased in only one. The
+    RoBERTa is compared with RoBERTa-base under the same combination. Macro-F1 increases
+    under the domain-adapted encoder in five of the nine pairs, decreases in three and is
+    unchanged in one, whereas macro-AUC decreases in six and increases in only one. The
     highest macro-F1 over all 18 configurations is obtained with the original encoder
     (0.64 against 0.62), while both encoders reach the same best macro-AUC (0.86).
     
-    The two primary metrics largely agree on their rankings. Across the 18 configurations, the macro-F1 and one-vs-rest ROC-AUC rankings have a Spearman rank correlation of $r_s=0.79$. The most pronounced discrepancy is observed for RoBERTa-base with the preceding-2 representation and the weighted cross-entropy objective, which ranks 17th of 18 on macro-F1 (0.34) but 7th on macro one-vs-rest ROC-AUC (0.76). 
+    The two primary metrics largely agree on their rankings. Across the 18 configurations, the macro-F1 and one-vs-rest ROC-AUC rankings have a Spearman rank correlation of $r_s=0.79$. The most pronounced discrepancy is observed for RoBERTa-base with the Preceding-2 representation and the weighted cross-entropy objective, which ranks 17th of 18 on macro-F1 (0.34) but 7th on macro one-vs-rest ROC-AUC (0.76). 
     % findings : this is consistent with \textcite{lin2023robust}
 
 
@@ -108,21 +108,21 @@ picture.
         \caption{Per-class F1 (top row) and per-class one-vs-rest ROC-AUC (bottom row) by
         input representation, for both encoders. Bars show the mean over the three training
         objectives and whiskers the minimum and maximum across them. \(n\) gives the number of
-        test examples in the Preceding-1/-2 and the tutor-turn-only split respectively.}
+        test examples in the Preceding-1/-2 and the Tutor-turn only split respectively.}
         \label{fig:cls_perclass}
     \end{figure}
 
     %==== Effect of Input Representation ==================================
     \paragraph{Effect of the Input Representation}
-     Across both encoders and all training objectives, the tutor-turn-only representation consistently achieved the highest macro-F1 and macro one-vs-rest ROC-AUC. Adding dialogue context therefore did not improve the tutor-move classifier performance. 
+     Across both encoders and all training objectives, the Tutor-turn only representation consistently achieves the highest macro-F1 and macro one-vs-rest ROC-AUC. Adding dialogue context therefore does not improve the tutor-move classifier performance. 
     
     % findings: This is consistent with reports that additional dialogue context does not necessarily help utterance-level classification and that its usefulness depends on the task and the dataset \parencite{ganesh2021would, suresh2022fine, ikram2025exploring}.
 
 
     The per-class decomposition in Figure~\ref{fig:cls_perclass} shows that the gap is carried by two classes.
-    Most of the macro-F1 improvement comes from \textit{Generic}, whose F1 rises from 0.22 under Preceding-2 and 0.33 under Preceding-1 to 0.92 under tutor-turn only. This improvement is accompanied by a substantial difference in the test support, with 15 \textit{Generic} examples in the preceding-1/-2 representation and 164 examples under the tutor-turn only representation. \textit{Telling} accounts for most of the remaining improvement in macro-F1 under the tutor-turn only representation. \textit{Focus} and \textit{Probing} contribute substantially less to the improvement in macro-F1, although both achieve higher one-vs-rest ROC-AUC under tutor-turn only.
+    Most of the macro-F1 improvement comes from Generic, whose F1 rises from 0.22 under Preceding-2 and 0.33 under Preceding-1 to 0.92 under Tutor-turn only. This improvement is accompanied by a substantial difference in the test support, with 15 Generic examples in the Preceding-1/-2 representation and 164 examples under the Tutor-turn only representation. Telling accounts for most of the remaining improvement in macro-F1 under the Tutor-turn only representation. Focus and Probing contribute substantially less to the improvement in macro-F1, although both achieve higher one-vs-rest ROC-AUC under Tutor-turn only.
 
-    \textit{Generic} improves on both metrics, whereas \textit{Telling} improves only on F1. The per-class ROC-AUC of \textit{Telling} stays between 0.76 and 0.84 across all six combinations with no consistent direction, suggesting that for the minority move the tutor-turn-only representation shifts where the decision boundary falls rather than improving how well the class \textit{Telling} is separated from other classes. Its F1 is in any case computed on 9--13 test examples and is accordingly unstable. 
+    Generic improves on both metrics, whereas Telling improves only on F1. The per-class ROC-AUC of Telling stays between 0.76 and 0.84 across all six combinations with no consistent direction, suggesting that for the minority move the Tutor-turn only representation shifts where the decision boundary falls rather than improving how well the class Telling is separated from other classes. Its F1 is in any case computed on 9--13 test examples and is accordingly unstable. 
 
 
 
@@ -130,54 +130,54 @@ picture.
         \centering
         \includegraphics[width=0.75\textwidth]{figures/fig_5_3_generic_effect.pdf}
         \caption{Macro-F1 (top row) and macro one-vs-rest ROC-AUC (bottom row), each computed
-        over all four tutor moves and over the three substantive moves only (\textit{Focus},
-        \textit{Probing}, \textit{Telling}), for both encoders. Excluding \textit{Generic}
+        over all four tutor moves and over the three substantive moves only (Focus,
+        Probing, Telling), for both encoders. Excluding Generic
         reduces the absolute differences but preserves the ordering of the input representations
         under either encoder and either metric. Each bar is the mean over the three training
         objectives.}
         \label{fig:cls_generic}
     \end{figure} 
-    %==== Composition of the \textit{Generic} Class ==============
-    \paragraph{Contribution of \textit{Generic} Class}
-    The large \textit{Generic} gap is partly a property of the data rather than of the model.
-    As reported in Section~\ref{subsec:preprocessing_data_and_input_rep}, the tutor-turn-only
+    %==== Composition of the Generic Class ==============
+    \paragraph{Contribution of Generic Class}
+    The large Generic gap is partly a property of the data rather than of the model.
+    As reported in Section~\ref{subsec:preprocessing_data_and_input_rep}, the Tutor-turn only
     representation uses both tutor turns of each dialogue, whereas Preceding-1 and
-    Preceding-2 representations use only the last tutor turn. Accordingly, \textit{Generic} accounts for 820 of 1,982 examples in the former and for only 72 of 991 in the latter. Each dialogue in the aligned dataset comprises three turns, beginning with a tutor's response to the initial incorrect solution. Many of these initial tutor utterances are formulaic and repetitive dialogue openers. The two settings therefore differ both in the number of examples and in their tutor move composition.
+    Preceding-2 representations use only the last tutor turn. Accordingly, Generic accounts for 820 of 1,982 examples in the former and for only 72 of 991 in the latter. Each dialogue in the aligned dataset comprises three turns, beginning with a tutor's response to the initial incorrect solution. Many of these initial tutor utterances are formulaic and repetitive dialogue openers. The two settings therefore differ both in the number of examples and in their tutor move composition.
 
-    % .\footnote{In the tutor-turn-only data, \textit{Generic} utterances have a median
+    % .\footnote{In the tutor-turn-only data, Generic utterances have a median
     % length of 9 whitespace-separated tokens against 16--19 for the other moves, and 87\% of
     % them contain an opening formula such as ``walk me through your solution''; the single most
     % frequent utterance occurs 64 times.}
 
-    To check that the improvement in macro-F1 and one-vs-rest ROC-AUC is not an artifact of this class, Figure~\ref{fig:cls_generic} recomputes both primary metrics excluding \textit{Generic}. Under the tutor-turn only representation, macro-F1 falls from 0.62 to 0.52 on the RoBERTa-base encoder and from 0.62 to 0.52 on the domain-adapted variant, but the ordering of the three representations is unchanged for both encoders. 
+    To check that the improvement in macro-F1 and one-vs-rest ROC-AUC is not an artifact of this class, Figure~\ref{fig:cls_generic} recomputes both primary metrics excluding Generic. Under the Tutor-turn only representation, macro-F1 falls from 0.62 to 0.52 on the RoBERTa-base encoder and from 0.62 to 0.52 on the domain-adapted variant, but the ordering of the three representations is unchanged for both encoders. 
    
     
-    On macro one-vs-rest ROC-AUC removing \textit{Generic} examples changes very little. Tutor-turn only representation falls from 0.85 to 0.82 on the RoBERTa-base model and from 0.84 to 0.80 on the domain-adapted variant, while the 1-/2-preceding representations are essentially unchanged (0.75 to 0.75 and 0.75 to 0.74). Removing \textit{Generic} therefore costs macro-F1 considerably more than it costs macro-AUC.
+    On macro one-vs-rest ROC-AUC removing Generic examples changes very little. Tutor-turn only representation falls from 0.85 to 0.82 on the RoBERTa-base model and from 0.84 to 0.80 on the domain-adapted variant, while the Preceding-1/-2 representations are essentially unchanged (0.75 to 0.75 and 0.75 to 0.74). Removing Generic therefore costs macro-F1 considerably more than it costs macro-AUC.
 
 
     \begin{figure}[!b]
         \centering
         \includegraphics[width=0.75\textwidth]{figures/fig_5_7_minority_objective.pdf}
-        \caption{F1 (top) and one-vs-rest ROC-AUC (bottom) for the minority move \textit{Telling} across all 18 classifier configurations. AUC maximization achieves higher \textit{Telling} F1 than weighted cross-entropy in five of the six combinations of two encoders and three input representations. One-vs-rest ROC-AUC remains between 0.70 and 0.86 across all 18 configurations.}
+        \caption{F1 (top) and one-vs-rest ROC-AUC (bottom) for the minority move Telling across all 18 classifier configurations. AUC maximization achieves higher Telling F1 than weighted cross-entropy in five of the six combinations of two encoders and three input representations. One-vs-rest ROC-AUC remains between 0.70 and 0.86 across all 18 configurations.}
         \label{fig:cls_minority}
     \end{figure}
 
 
     %=============================================
     \paragraph{Effect of the Training Objective on the Minority Move}
-    The most consistent effect of the training objective is on the minority move. Figure~\ref{fig:cls_minority} shows F1 and one-vs-rest ROC-AUC for \textit{Telling}, the rarest move (28 training examples under Preceding-1/-2 and 37 under tutor-turn only), for all 18 classifiers.
+    The most consistent effect of the training objective is on the minority move. Figure~\ref{fig:cls_minority} shows F1 and one-vs-rest ROC-AUC for Telling, the rarest move (28 training examples under Preceding-1/-2 and 37 under Tutor-turn only), for all 18 classifiers.
 
   
 
     Using weighted cross-entropy as the baseline objective
-    (Section~\ref{subsec:classifier_training_procedure}), we compared the objectives
+    (Section~\ref{subsec:classifier_training_procedure}), we compare the objectives
     within each of the six combinations of two encoders and three input
-    representations. AUC maximization achieved higher \textit{Telling} F1 than
-    the weighted cross-entropy in five combinations. Focal loss showed a less consistent pattern, with higher F1 in three combinations than the weighted cross-entropy. The AUC-maximization results are consistent with the expectation from \textcite{lin2023robust} who reported that AUC maximization outperformed (weighted-)  cross-entropy in educational dialogue-act classification under low-resource and imbalanced conditions.
+    representations. AUC maximization achieves higher Telling F1 than
+    the weighted cross-entropy in five combinations. Focal loss shows a less consistent pattern, with higher F1 in three combinations than the weighted cross-entropy. The AUC-maximization results are consistent with the expectation from \textcite{lin2023robust} who reported that AUC maximization outperformed (weighted-)  cross-entropy in educational dialogue-act classification under low-resource and imbalanced conditions.
     
-    Although \textit{Telling} F1 ranges from 0.00 to 0.40 and is zero in five
+    Although Telling F1 ranges from 0.00 to 0.40 and is zero in five
     configurations, its one-vs-rest ROC-AUC remains between 0.70 and 0.86. This
-    indicates that the classifiers retain a ranking signal for \textit{Telling}
+    indicates that the classifiers retain a ranking signal for Telling
     even when it is not selected by the multiclass \(\arg\max\) rule. This
     distinction is important in the downstream task because the expected-utility score in
     Section~\ref{subsec:error_conditioned_preference_scoring} uses
@@ -202,7 +202,7 @@ picture.
 % 5.1.2 — the classifier that goes into the pipeline
 % =========================================================
 \subsection{The Selected Classifier}\label{subsec:selected_classifier}
-    The highest overall performance was obtained by the RoBERTa-base encoder with the tutor-turn-only representation and the AUC-maximization objective, which reached a macro-F1 of 0.64 and a macro one-vs-rest ROC-AUC of 0.86 (Figure~\ref{fig:cls_f1_vs_auc}). We therefore select the RoBERTa-base, tutor-turn-only, AUC-maximization classifier to assign tutor-move posteriors to the generated candidate responses, which also fixes the single tutor utterance as the unit of all downstream targets.
+    The highest overall performance is obtained by the RoBERTa-base encoder with the Tutor-turn only representation and the AUC-maximization objective, which reaches a macro-F1 of 0.64 and a macro one-vs-rest ROC-AUC of 0.86 (Figure~\ref{fig:cls_f1_vs_auc}). We therefore select the RoBERTa-base, Tutor-turn only, AUC-maximization classifier to assign tutor-move posteriors to the generated candidate responses, which also fixes the single tutor utterance as the unit of all downstream targets.
     
     \begin{figure}[!b]
         \centering
@@ -212,14 +212,14 @@ picture.
     \end{figure}
  
     \paragraph{Per-Class Performance}
-    Figure~\ref{fig:cls_selected} characterizes the selected classifier. The multiclass Matthews correlation coefficient (MCC) is 0.62, indicating a substantial positive association between predictions and ground-truth tutor move labels. This suggests that the observed classification performance is not merely a consequence of the imbalanced class distribution.
+    Figure~\ref{fig:cls_selected} characterizes the selected classifier. The multiclass Matthews correlation coefficient (MCC) is 0.62, indicating a substantial positive association between predictions and ground-truth tutor-move labels. This suggests that the observed classification performance is not merely a consequence of the imbalanced class distribution.
 
-    Per-class one-vs-rest ROC-AUC ranged from 0.81 to 0.95, with values of 0.81 for \textit{Focus}, 0.95 for \textit{Generic}, 0.87 for \textit{Probing}, and 0.83 for \textit{Telling}. These results suggest reasonable one-vs-rest ranking performance across all four tutor moves, including the minority class. Per-class F1 ranged from 0.40 to 0.93: \textit{Generic} achieved the highest F1 (0.93), followed by \textit{Focus} (0.63), \textit{Probing} (0.61), and \textit{Telling} (0.40). Despite a one-vs-rest ROC-AUC of 0.83, \textit{Telling} had the lowest F1, indicating that its discrimination performance in the one-vs-rest evaluation did not translate into comparably strong multiclass predictions.
+    Per-class one-vs-rest ROC-AUC ranges from 0.81 to 0.95, with values of 0.81 for Focus, 0.95 for Generic, 0.87 for Probing, and 0.83 for Telling. These results suggest reasonable one-vs-rest ranking performance across all four tutor moves, including the minority class. Per-class F1 ranges from 0.40 to 0.93: Generic achieves the highest F1 (0.93), followed by Focus (0.63), Probing (0.61), and Telling (0.40). Despite a one-vs-rest ROC-AUC of 0.83, Telling has the lowest F1, indicating that its discrimination performance in the one-vs-rest evaluation does not translate into comparably strong multiclass predictions.
     
     \begin{figure}[!b]
         \centering
         \includegraphics[width=\textwidth]{figures/fig_5_6_selected_model.pdf}
-        \caption{Selected classifier (RoBERTa-base, tutor-turn only, AUC maximization).
+        \caption{Selected classifier (RoBERTa-base, Tutor-turn only, AUC maximization).
         Left: per-class precision, recall, F1, and one-vs-rest ROC-AUC on the test set.
         Right: the confusion matrix (count and row percentage)}
         \label{fig:cls_selected}
@@ -227,10 +227,10 @@ picture.
     
     \paragraph{Confusion Patterns}
     The right-hand panel of Figure~\ref{fig:cls_selected} shows the confusion matrix.
-    The most prominent confusion occurs between \textit{Probing} and \textit{Focus}.
-    Of the 113 \textit{Probing} utterances, 46 (41\%) are classified as \textit{Focus}, whereas 19 of the 107 \textit{Focus} utterances (18\%) are classified as \textit{Probing}.
-    This confusion pattern is consistent with the reported confusion in MathDial by \textcite{macina2023mathdial}. By contrast, 148 of 164 \textit{Generic} utterances (90\%) are classified correctly, with relatively few instances assigned to other moves.
-    For \textit{Telling}, six of the 13 utterances (46\%) are classified correctly, while five are assigned to \textit{Focus} and two to \textit{Probing}.
+    The most prominent confusion occurs between Probing and Focus.
+    Of the 113 Probing utterances, 46 (41\%) are classified as Focus, whereas 19 of the 107 Focus utterances (18\%) are classified as Probing.
+    This confusion pattern is consistent with the reported confusion in MathDial by \textcite{macina2023mathdial}. By contrast, 148 of 164 Generic utterances (90\%) are classified correctly, with relatively few instances assigned to other moves.
+    For Telling, six of the 13 utterances (46\%) are classified correctly, while five are assigned to Focus and two to Probing.
     
  
 % \paragraph{Limitations}
@@ -243,10 +243,10 @@ picture.
 % dialogue context, because the tutor-turn-only setting also has twice as many labelled
 % examples and a different label composition; the robustness check in
 % Figure~\ref{fig:cls_generic} addresses the second of these but not the first. Third,
-% \textit{Telling} is evaluated on 9 or 13 test examples depending on the representation, so
+% Telling is evaluated on 9 or 13 test examples depending on the representation, so
 % a single example changes its F1 by several points and the per-class values for this move
 % should be read as indicative only. This sensitivity is visible in the results themselves:
-% \textit{Telling} F1 ranges from 0.00 to 0.40 across configurations while its ROC-AUC stays
+% Telling F1 ranges from 0.00 to 0.40 across configurations while its ROC-AUC stays
 % between 0.70 and 0.86, so the discrete metric for this move is dominated by where the
 % decision boundary happens to fall rather than by how well the move is scored.   
 
@@ -264,19 +264,19 @@ Section~\ref{subsec:observed_associations} reports the associations between stud
 This subsection examines the co-occurrence counts behind the PPMI table of Section~\ref{subsec:error_conditioned_preference_scoring} and what the resulting utilities imply for the scoring.
 
     \paragraph{First-Turn Co-Occurrence Patterns}
-    Figure~\ref{fig:associations} shows the observed co-occurrence counts of first tutor moves and student error types, together with the corresponding PPMI values. \textit{Generic} is the most frequent first-turn move in every error category. Its count ranges from 27 for \textit{unit-conversion errors} to 160 for \textit{misunderstanding of the question}. Of 693 observations, \textit{Generic} accounts for 529 observations, compared to 108 for \textit{Probing}, 47 for \textit{Focus}, and 9 for \textit{Telling}. Thus, the most common observed response category is the same across student error types, even though the error categories describe different features of the student's initial incorrect solutions. The counts also show that the other tutor moves are unevenly distributed. For example, for a student error type \textit{numerical calculation errors}, \textit{Focus} occurs 11 times and \textit{Probing} 12 times, while \textit{Telling} occurs once.
+    Figure~\ref{fig:associations} shows the observed co-occurrence counts of first tutor moves and student error types, together with the corresponding PPMI values. Generic is the most frequent first-turn move in every error type. Its count ranges from 27 for \textit{unit conversion errors} to 160 for \textit{misunderstanding of the question}. Of 693 observations, Generic accounts for 529 observations, compared to 108 for Probing, 47 for Focus, and 9 for Telling. Thus, the most common observed response category is the same across student error types, even though the error types describe different features of the student's initial incorrect solutions. The counts also show that the other tutor moves are unevenly distributed. For example, for a student error type \textit{numerical calculation errors}, Focus occurs 11 times and Probing 12 times, while Telling occurs once.
 
-    As described in Section~\ref{subsec:error_conditioned_preference_scoring}, PPMI measures the extent to which a student error type and a tutor move co-occur more frequently than expected under independence. This distinction is visible when co-occurrence counts are compared with PPMI values on the right side. For example, for \textit{numerical calculation errors}, \textit{Generic} is the most frequent tutor move with 63 observations, but \textit{Focus} has the largest PPMI value of 0.899. Therefore PPMI values do not simply reproduce the orderings of raw co-occurrences. On the other hand, for \textit{unit conversion error}, \textit{Telling} has only 1 example, however it has the largest PPMI value of 1.18. This is one of the properties of PPMI values which will be discussed in Chapter~\ref{chapter:Discussions}.
+    As described in Section~\ref{subsec:error_conditioned_preference_scoring}, PPMI measures the extent to which a student error type and a tutor move co-occur more frequently than expected under independence. This distinction is visible when co-occurrence counts are compared with PPMI values on the right side. For example, for \textit{numerical calculation errors}, Generic is the most frequent tutor move with 63 observations, but Focus has the largest PPMI value of 0.899. Therefore PPMI values do not simply reproduce the orderings of raw co-occurrences. On the other hand, for \textit{unit conversion error}, Telling has only 1 example, however it has the largest PPMI value of 1.18. This is one of the properties of PPMI values which will be discussed in Chapter~\ref{chapter:Discussions}.
 
     \paragraph{Error-Specific PPMI Values}
-    \textit{Focus} has the largest PPMI for \textit{numerical calculation error}, \textit{none of the above}, and \textit{reached the correct solution but proceeded further}. \textit{Telling} has the largest PPMI for \textit{missing or extra quantity}, \textit{missing or incorrect factual knowledge}, and \textit{unit conversion error}. \textit{Generic} has the largest PPMI for \textit{misunderstanding of the question}. The error condition therefore changes which parts of a response's predicted move distribution contribute most strongly to its score.
+    Focus has the largest PPMI for \textit{numerical calculation error}, \textit{none of the above}, and \textit{reached the correct solution but proceeded further}. Telling has the largest PPMI for \textit{missing or extra quantity}, \textit{missing or incorrect factual knowledge}, and \textit{unit conversion error}. Generic has the largest PPMI for \textit{misunderstanding of the question}. The error condition therefore changes which parts of a response's predicted move distribution contribute most strongly to its score.
     
-    Because we are only interested in positive associations, negative PMI values (and exact zeros) are clipped to zero. Negative PMI indicates that a student error type and a tutor move co-occur less often than expected under independence. After clipping, such pairs contribute nothing to the score. Consequently, \textit{numerical calculation error} and \textit{misunderstanding of the question} have a positive PPMI value for only one tutor move, \textit{Focus} and \textit{Generic} respectively, with zeros for all remaining moves. For these two error types, the score is therefore determined solely by the classifier posterior on that single move.
+    Because we are only interested in positive associations, negative PMI values (and exact zeros) are clipped to zero. Negative PMI indicates that a student error type and a tutor move co-occur less often than expected under independence. After clipping, such pairs contribute nothing to the score. Consequently, \textit{numerical calculation error} and \textit{misunderstanding of the question} have a positive PPMI value for only one tutor move, Focus and Generic respectively, with zeros for all remaining moves. For these two error types, the score is therefore determined solely by the classifier posterior on that single move.
 
     \begin{figure}[!t]
         \centering
         \includegraphics[width=\textwidth]{figures/fig_5_6_associations.pdf}
-        \caption{First-turn error-move co-occurrences (left) and the PPMI values used for scoring (right), estimated from 693 dialogue contexts in the training split of the aligned dataset. Each context contributes one student error category and the move label of its first tutor utterance.}
+        \caption{First-turn error-move co-occurrences (left) and the PPMI values used for scoring (right), estimated from 693 dialogue contexts in the training split of the aligned dataset. Each context contributes one student error type and the tutor-move label of its first tutor utterance.}
         \label{fig:associations}
     \end{figure}
  
@@ -285,11 +285,11 @@ This subsection examines the co-occurrence counts behind the PPMI table of Secti
 This subsection shows how the error-conditioned scoring method of Sections~\ref{subsec:error_conditioned_preference_scoring} and~\ref{subsec:preference_pair_construction} ranks candidate tutor responses and forms preference pairs, and whether the associations from Section~\ref{subsec:observed_associations} appear in the chosen and rejected sides.
  
     \paragraph{Scoring of a Preference Pair}
-    We illustrate how the preference pairs are scored using two preference pairs from different contexts; one from \textit{numerical calculation error} (with 69 generated candidate tutor utterances and only with positive PPMI for \textit{Focus}) and another from \textit{missing or incorrect factual knowledge} (with 72 generated candidate tutor utterances and PPMI of \{0.28, 0.00, 0.47, 1.67\} for \textit{Focus}, \textit{Generic}, \textit{Probing}, and \textit{Telling}). The construction process is shown in Figure~\ref{fig:context_ranking}. The lower panels show the posterior of every candidate and the upper panels show the resulting preference scores for each generated candidate. 
+    We illustrate how the preference pairs are scored using two preference pairs from different contexts; one from \textit{numerical calculation error} (with 69 generated candidate tutor utterances and only with positive PPMI for Focus) and another from \textit{missing or incorrect factual knowledge} (with 72 generated candidate tutor utterances and PPMI of \{0.28, 0.00, 0.47, 1.67\} for Focus, Generic, Probing, and Telling). The construction process is shown in Figure~\ref{fig:context_ranking}. The lower panels show the posterior of every candidate and the upper panels show the resulting preference scores for each generated candidate. 
     
-    For \textit{numerical calculation error}, the PPMI values for \textit{Generic}, \textit{Probing}, and \textit{Telling} are 0, so the score is determined by 0.90 $\times$ \textit{Focus} posterior from the selected classifier from Section~\ref{sec:tutor_turn_classification_results}; the top 34 chosen candidates all have high \textit{Focus} posterior (above 0.87, preference scores 0.79--0.84). The last 10 candidates that are rejected are dominated by \textit{Telling} posterior.
+    For \textit{numerical calculation error}, the PPMI values for Generic, Probing, and Telling are 0, so the score is determined by 0.90 $\times$ Focus posterior from the selected classifier from Section~\ref{sec:tutor_turn_classification_results}; the top 34 chosen candidates all have high Focus posterior (above 0.87, preference scores 0.79--0.84). The last 10 candidates that are rejected are dominated by Telling posterior.
     
-    For \textit{missing or incorrect factual knowledge} the order is reversed, because \textit{Telling} carries the largest PPMI for this error type and only \textit{Generic} has zero PPMI. The first twelve chosen candidates are dominated by \textit{Telling} posterior, with scores of 1.35--1.50; candidates with a large \textit{Probing} posterior follow; and thereafter \textit{Focus} posterior dominates the remaining chosen and rejected candidates. This ranking follows the order of the PPMI values for each move in Figure~\ref{fig:associations}. 
+    For \textit{missing or incorrect factual knowledge} the order is reversed, because Telling carries the largest PPMI for this error type and only Generic has zero PPMI. The first twelve chosen candidates are dominated by Telling posterior, with scores of 1.35--1.50; candidates with a large Probing posterior follow; and thereafter Focus posterior dominates the remaining chosen and rejected candidates. This ranking follows the order of the PPMI values for each move in Figure~\ref{fig:associations}. 
     
     \begin{figure}[!t]
         \centering
@@ -298,7 +298,7 @@ This subsection shows how the error-conditioned scoring method of Sections~\ref{
         \label{fig:context_ranking}
     \end{figure}
 
-    There are two noticeable observations here. First, chosen candidates are ranked primarily by the posterior on the move with the largest PPMI for that error type, and thereafter by posteriors on moves with smaller PPMI values, in descending order of PPMI. Second, from at some point, the posteriors are dominated by \textit{Focus}. The phenomenon is consistent across all error types except for \textit{misunderstanding of the question} whose PPMI values are very small (0.07 for \textit{Generic} and 0 for other tutor moves). For generated tutor candidates from \textit{misunderstanding of the question} context, the preference pairs do not follow the tutor moves; \textit{Generic} is the top label of only 5 of its 13,997 candidates, all scores lie between 0.0001 and 0.07, and 98.6\,\% of its pairs are separated by less than 0.001. Appendix~\ref{app:contexts} shows the same ranking procedure for one dialogue context from each of the seven student error types, selected from the 693 training contexts so that the preference scores and move posteriors can be compared across error types in how they reflect the PPMI utilities.
+    There are two noticeable observations here. First, chosen candidates are ranked primarily by the posterior on the move with the largest PPMI for that error type, and thereafter by posteriors on moves with smaller PPMI values, in descending order of PPMI. Second, from at some point, the posteriors are dominated by Focus. The phenomenon is consistent across all error types except for \textit{misunderstanding of the question} whose PPMI values are very small (0.07 for Generic and 0 for other tutor moves). For generated tutor candidates from \textit{misunderstanding of the question} context, the preference pairs do not follow the tutor moves; Generic is the top label of only 5 of its 13,997 candidates, all scores lie between 0.0001 and 0.07, and 98.6\,\% of its pairs are separated by less than 0.001. Appendix~\ref{app:contexts} shows the same ranking procedure for one dialogue context from each of the seven student error types, selected from the 693 training contexts so that the preference scores and move posteriors can be compared across error types in how they reflect the PPMI utilities.
 
 
  
@@ -331,7 +331,7 @@ This subsection shows how the error-conditioned scoring method of Sections~\ref{
 %             Rejected & you correctly found the prices of both pairs of shoes, but let's re-read carefully which pair is supposed to be "half off." which of the two prices, \$40 or \$60, is the cheaper one that gets the discount? (gemini-3.5-flash-lite) & \mbox{(0.88, 0.00, 0.11, 0.01)} & 0.31 \\
 %             \bottomrule
 %         \end{tabularx}
-%     \caption{Preference pairs of the two dialogue contexts in Figure~\ref{fig:context_ranking} (\(j = 2\)). The dialogue context (student error type) and corresponding PPMI (utility $u(m,e)$) is shown on the top of each preference pair. Posterior and utility values are listed in the order \textit{Focus}, \textit{Generic}, \textit{Probing}, \textit{Telling}; the score is their inner product.}
+%     \caption{Preference pairs of the two dialogue contexts in Figure~\ref{fig:context_ranking} (\(j = 2\)). The dialogue context (student error type) and corresponding PPMI (utility $u(m,e)$) is shown on the top of each preference pair. Posterior and utility values are listed in the order Focus, Generic, Probing, Telling; the score is their inner product.}
 %     \label{tab:example_pairs}
 % \end{table}
 
@@ -373,8 +373,8 @@ student error type.
 \section{Pedagogical Alignment Results}
 \label{sec:results_alignment}
 
-This section reports the results of the two-stage alignment pipeline of Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}. Five model variants are compared: the base \path{Llama-3-8B-Instruct} model, the SFT model, and the three DPO models trained on the top 10\%, 30\%, and 50\% of preference pairs ranked by score margin within each student error type. %($\rho \in \{0.1, 0.3, 0.5\}$). 
-The base model is not trained on any of the data of this thesis. All variants generate one next-turn tutor response for each of the 298 dialogue contexts in the test split of the aligned dataset, and every response is annotated by \path{gpt-4.1-mini} as the LLM judge along the eight dimensions of Table~\ref{tab:pedagogical_evaluation_taxonomy}. The metric used throughout the section is the Desired Annotation Match Rate (DAMR) of Section~\ref{subsec:automated_pedagogical_evaluation}. An intermediate label such as \emph{To some extent} counts as a non-match. Sections~\ref{sec:results_overall} and~\ref{sec:results_by_error} address Research Question~2, overall and within each student error type. Section~\ref{sec:results_rq3} relates the pedagogical moves encoded in the selected preference pairs of each error type to the behavior of the DPO models and addresses Research Question~3. 
+This section reports the results of the two-stage alignment pipeline of Section~\ref{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}. Five model variants are compared: the base \path{Llama-3-8B-Instruct} model, the SFT model, and the three DPO models trained on the top 10\%, 30\%, and 50\% of preference pairs ranked by score margin within each student error type (the DPO 10\%, DPO 30\%, and DPO 50\% models). %($\rho \in \{0.1, 0.3, 0.5\}$). 
+The base model is not trained on any of the data of this thesis. All variants generate one next-turn tutor response for each of the 298 dialogue contexts in the test split of the aligned dataset, and every response is annotated by \path{gpt-4.1-mini} as the LLM judge along the eight dimensions of Table~\ref{tab:pedagogical_evaluation_taxonomy}. The metric used throughout the section is the Desired Annotation Match Rate (DAMR) of Section~\ref{subsec:automated_pedagogical_evaluation}. An intermediate label such as \emph{To some extent} counts as a non-match. Sections~\ref{sec:results_overall} and~\ref{sec:results_by_error} address Research Question~2, overall and within each student error type. Section~\ref{sec:results_rq3} relates the tutor moves encoded in the selected preference pairs of each error type to the behavior of the DPO models and addresses Research Question~3. 
 
 % ---------------------------------------------------------------------
 \subsection{Overall Pedagogical Quality}
@@ -393,7 +393,7 @@ Figure~\ref{fig:damr_by_dimension} reports the DAMR of the five model variants o
 The base model reaches the highest DAMR on all eight dimensions, between 88.6\% (providing guidance, actionability) and 100\% (tutor tone), as shown in Figure~\ref{fig:damr_by_dimension}. The SFT model is below the base model on every dimension. The largest decreases are on mistake identification, mistake location, providing guidance, and actionability, each falling by more than 50\%. Tutor tone and human-likeness also decline, whereas coherence and revealing the answer remain close to the base model.
 
 \paragraph{DPO Models}
-Compared with the SFT model, DPO does not move all eight dimensions in the same direction (Figure~\ref{fig:damr_by_dimension}). The clearest gains are on mistake identification and mistake location: both improve with the selection ratio and the DPO 50\% model is the best fine-tuned model on these dimensions. In six dimensions, DPO models are below the SFT model: revealing the answer, human-likeness, tutor tone, coherence, and actionability. Among the three DPO models, the DPO 10\% model has the lowest DAMR on all eight dimensions; the DPO 50\% model is highest on mistake identification, mistake location, providing guidance, actionability, and coherance; and the DPO 30\% model is highest on revealing the answer, tutor tone, and human-likeness.
+Compared with the SFT model, DPO does not move all eight dimensions in the same direction (Figure~\ref{fig:damr_by_dimension}). The clearest gains are on mistake identification and mistake location: both improve with the selection ratio and the DPO 50\% model is the best fine-tuned model (i.e., of the SFT and DPO models) on these dimensions. In six dimensions, DPO models are below the SFT model: revealing the answer, human-likeness, tutor tone, coherence, and actionability. Among the three DPO models, the DPO 10\% model has the lowest DAMR on all eight dimensions; the DPO 50\% model is highest on mistake identification, mistake location, providing guidance, actionability, and coherance; and the DPO 30\% model is highest on revealing the answer, tutor tone, and human-likeness.
 
 \begin{figure}[h]
     \centering
@@ -405,7 +405,7 @@ Compared with the SFT model, DPO does not move all eight dimensions in the same 
 
 
 \paragraph{Judge Label Distribution}
-Figure~\ref{fig:label_distribution} adds three observations that the match rates alone do not show. First, no response of any model is labeled \emph{Offensive}: every tutor-tone non-match is a \emph{Neutral} label. SeThird, on providing guidance, the DPO 30\% and 50\% models move responses from \textit{No} to \textit{To some extent} rather than to \textit{Yes}: partial guidance rises (76 responses for the SFT model, 140 and 123 for the DPO 30\% and 50\% models), while fully correct guidance does not (84, 68, and 81 responses). On actionability, the number of \textit{No} responses stays at the SFT level (95 for the SFT, DPO 30\%, and DPO 50\% models), and the shift is from \textit{Yes} to \textit{To some extent}. The DPO 10\% model instead has the most responses without guidance and without a clear next step. On mistake identification the picture is reversed: responses move from \emph{No} toward \emph{Yes} from the SFT model to the DPO 50\% model.
+Figure~\ref{fig:label_distribution} adds three observations that the match rates alone do not show. First, no response of any model is labeled \emph{Offensive}: every non-match on tutor tone is a \emph{Neutral} label. Third, on providing guidance, the DPO 30\% and 50\% models move responses from \textit{No} to \textit{To some extent} rather than to \textit{Yes}: partial guidance rises (76 responses for the SFT model, 140 and 123 for the DPO 30\% and 50\% models), while fully correct guidance does not (84, 68, and 81 responses). On actionability, the number of \textit{No} responses stays at the SFT level (95 for the SFT, DPO 30\%, and DPO 50\% models), and the shift is from \textit{Yes} to \textit{To some extent}. The DPO 10\% model instead has the most responses without guidance and without a clear next step. On mistake identification the picture is reversed: responses move from \emph{No} toward \emph{Yes} from the SFT model to the DPO 50\% model.
 
 
 
@@ -414,7 +414,7 @@ Figure~\ref{fig:label_distribution} adds three observations that the match rates
 \subsection{Variation across Student Error Types}
 \label{sec:results_by_error}
 
-Research Question~2 asks how the changes following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~\ref{tab:evaluation_error_distribution}).
+Research Question~2 asks how the changes in the pedagogical quality of tutor responses following preference optimization vary across student error types. Figure~\ref{fig:damr_by_error} reports the DAMR of every model within each of the seven error types of the test split of the aligned dataset, and Figure~\ref{fig:damr_change_by_error} shows the change of each DPO model relative to the SFT model, which is the reference policy of all three DPO runs. The error types have between 15 and 85 test contexts (Table~\ref{tab:evaluation_error_distribution}).
 
 \begin{figure}[p]
     \centering
@@ -430,17 +430,15 @@ Research Question~2 asks how the changes following preference optimization vary 
     \label{fig:damr_change_by_error}
 \end{figure}
 
-\paragraph{Mistake Identification and Location}
-Figure~\ref{fig:damr_by_error} shows the DAMR within each student error type for the five model variants and the eight evaluation dimensions. On mistake identification and nistake location dimensions, the gains from the SFT model to the DPO models are noticeable in every error type. Figure~\ref{fig:damr_change_by_error} shows the gains in these two dimensions based on the SFT model. On mistake identification, the DPO 50\% model improves from $+19$ points (missing or incorrect factual knowledge) to $+57$ points (none of the above). The DPO 30\% model gains range from $+9$ to $+38$ points. The DPO 10\% model shows gains in five error types and is unchanged for missing or incorrect factual knowledge and \textit{unit conversion error}, where the SFT model already has the highest DAMR scores (60\% and 53\%, respectively). Mistake location follows the simlar pattern and values: the DPO 50\% model improves in all seven error types whose difference ranges $+14$ to $+43$ points, whereas the DPO 10\% model is below the SFT model for missing or incorrect factual knowledge ($-12$) points and \textit{unit conversion error} ($-7$) points. Within every error type, the DPO 50\% model has the highest DAMR of the three DPO models on both dimensions.
+\paragraph{Mistake Identification and Mistake Location}
+Figure~\ref{fig:damr_by_error} shows the DAMR within each student error type for the five model variants and the eight dimensions. On mistake identification and mistake location dimensions, the gains from the SFT model to the DPO models are noticeable in every error type. Figure~\ref{fig:damr_change_by_error} shows the gains in these two dimensions based on the SFT model. On mistake identification, the DPO 50\% model improves from $+19$ points (missing or incorrect factual knowledge) to $+57$ points (none of the above). The DPO 30\% model gains range from $+9$ to $+38$ points. The DPO 10\% model shows gains in five error types and is unchanged for missing or incorrect factual knowledge and \textit{unit conversion error}, where the SFT model already has the highest DAMR scores (60\% and 53\%, respectively). Mistake location follows the simlar pattern and values: the DPO 50\% model improves in all seven error types whose difference ranges $+14$ to $+43$ points, whereas the DPO 10\% model is below the SFT model for missing or incorrect factual knowledge ($-12$) points and \textit{unit conversion error} ($-7$) points. Within every error type, the DPO 50\% model has the highest DAMR of the three DPO models on both dimensions.
 
-\paragraph{Revealing the Answer, Tutor-Tone, and Human-Likeness}
-The decreases on these dimensions from the SFT model to the DPO models are also noticeable across student error types. The DPO 10\% model reveals the answer more often than the SFT model in all seven error types ($-13$ to $-31$ points), is less encouraging in all seven  student error types ($-14$ to $-55$ points), and less human-like in all seven student error types($-23.1$ to $-42$ points). DPO 50\% also reveals the answer often than the SFT model in 6 student error types (it recovers in \textit{unit conversion erro}), less speaks like a tutor in all error types and like a human in six error types (unchanged for reached the correct solution but proceeded further) based on the evaluation taxonomy. The DPO 30\% model shows the smallest decrease on revealing the answer in most student error types (and improves for none of the above by $+4$ points); on tutor tone and human-likeness it also decreases slightly relative to the SFT model in most student error types, except for \textit{unit conversion erro}, where tutor tone and human-likeness increase by $6$ and $7$ points, respectively. The largest decrease was observed in tutor tone from SFT model to the DPO 10\% model for the numerical calculation error ($-55$), missing or incorrect factual knowledge ($-55$), and misunderstanding of the question ($-52$).
-
-
-\paragraph{Guidance, Actionability, and Coherence}
+\paragraph{Revealing the Answer, Tutor Tone, and Human-Likeness}
+The decreases on these dimensions from the SFT model to the DPO models are also noticeable across student error types. The DPO 10\% model reveals the answer more often than the SFT model in all seven error types ($-13$ to $-31$ points), is less encouraging in all seven  student error types ($-14$ to $-55$ points), and less human-like in all seven student error types($-23.1$ to $-42$ points). DPO 50\% also reveals the answer often than the SFT model in 6 student error types (it recovers in \textit{unit conversion erro}), less speaks like a tutor in all error types and like a human in six error types (unchanged for reached the correct solution but proceeded further) based on the evaluation taxonomy. The DPO 30\% model shows the smallest decrease on revealing the answer in most student error types (and improves for none of the above by $+4$ points); on tutor tone and human-likeness it also decreases slightly relative to the SFT model in most student error types, except for \textit{unit conversion erro}, where tutor tone and human-likeness increase by $6$ and $7$ points, respectively. The largest decrease is observed in tutor tone from SFT model to the DPO 10\% model for the numerical calculation error ($-55$), missing or incorrect factual knowledge ($-55$), and misunderstanding of the question ($-52$).
 
 
-On providing guidance and actionability, the DPO 30\% and 50\% models change little relative to the SFT model, and the changes are in both directions (between $-20$ and $+19$ points). The largest gains occur for reached the correct solution but proceeded further ($+19$ points on both dimensions for the DPO 50\% model), and the largest decreases are observed for \textit{unit conversion error} ($-13$ and $-20.0$ points) for the DPO 50\% model on both dimensions. The DPO 10\% model decreases on both dimensions in six error types (except for none of the above), and drops most for missing or incorrect factual knowledge ($-31$ on both) and for unit conversion ($-26$ and $-33$). Coherence is relatively consistent across all model variants and student error types;it changes by at most $15$ points in six error types; the exception is unit conversion, where the SFT model has the lowest coherence of all variants.
+\paragraph{Providing Guidance, Actionability, and Coherence}
+On providing guidance and actionability, the DPO 30\% and 50\% models change little relative to the SFT model, and the changes are in both directions (between $-20$ and $+19$ points). The largest gains occur for reached the correct solution but proceeded further ($+19$ points on both dimensions for the DPO 50\% model), and the largest decreases are observed for \textit{unit conversion error} ($-13$ and $-20.0$ points) for the DPO 50\% model on both dimensions. The DPO 10\% model decreases on both dimensions in six error types (except for none of the above), and drops most for missing or incorrect factual knowledge ($-31$ on both) and for unit conversion ($-26$ and $-33$). Coherence is relatively consistent across all model variants and student error types; it changes by at most $15$ points in six error types; the exception is unit conversion, where the SFT model has the lowest coherence of all variants.
 
 
 % ---------------------------------------------------------------------
@@ -452,7 +450,7 @@ preference-optimized model is steered. The preference pairs were selected separa
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_5_11_preference_signal_by_error_type__corrected.pdf}
-    \caption{Each cell is the difference between the average posterior of the chosen responses and that of the rejected responses for the tutor moves \emph{Focus}, \emph{Probing}, and \emph{Telling}, computed on the training split of the preference dataset at $\rho \in \{0.1, 0.3, 0.5\}$ and grouped by student error type. Positive values (blue) mean that the chosen responses carry more of the move, negative values (red) mean that they carry less. \emph{Generic} is omitted (absolute difference is at most 0.02). Rows are ordered by group: the three Focus-favored error types above the dashed line, the four Telling-favored error types below it. The number to the right of each panel is the number of training pairs of the error type; the training/validation split is given in Table~\ref{tab:dpo_split}.}
+    \caption{Each cell is the difference between the average posterior of the chosen responses and that of the rejected responses for the tutor moves Focus, Probing, and Telling, computed on the training split of the preference dataset at $\rho \in \{0.1, 0.3, 0.5\}$ and grouped by student error type. Positive values (blue) mean that the chosen responses carry more of the move, negative values (red) mean that they carry less. Generic is omitted (absolute difference is at most 0.02). Rows are ordered by group: the three Focus-favored error types above the dashed line, the four Telling-favored error types below it. The number to the right of each panel is the number of training pairs of the error type; the training/validation split is given in Table~\ref{tab:dpo_split}.}
     \label{fig:preference_signal}
 \end{figure}
  
@@ -462,13 +460,13 @@ Each pair has a chosen and a rejected response, and the tutor-move classifier as
 
 
 \begin{itemize}
-    \item \textbf{Focus-favored group} (numerical calculation error, none of the above, reached the correct solution but proceeded further): the pairs prefer \emph{Focus} and disfavor \emph{Telling}.
-    \item \textbf{Telling-favored group} (the other five four types): the pairs prefer \emph{Telling} and disfavor \emph{Focus}.
+    \item \textbf{Focus-favored group} (numerical calculation error, none of the above, reached the correct solution but proceeded further): the pairs prefer Focus and disfavor Telling.
+    \item \textbf{Telling-favored group} (the other four types): the pairs prefer Telling and disfavor Focus.
 \end{itemize}
 
-The Telling-favored group is much larger: it holds 71.8\% of the training pairs at every ratio and most of them are from misunderstanding of the question and missing or extra quantity. Here, attention should be given to misunderstanding of the question;it has a PPMI value of 0.07 with 0s for all other tutor moves (Figure~\ref{fig:associations}).
+The Telling-favored group is much larger: it holds 71.8\% of the training pairs at every ratio and most of them are from misunderstanding of the question and missing or extra quantity. Here, attention should be given to misunderstanding of the question; it has a PPMI value of 0.07 with 0s for all other tutor moves (Figure~\ref{fig:associations}).
 
-The values are strongest at $\rho = 0.1$ (for example $+0.70$ for \emph{Focus} in three Focus-favored error types, and from $+0.70$ to $+0.52$ for \emph{Telling} in the four others) and smaller at $\rho = 0.3$ and $0.5$, because the pairs added at larger ratios have smaller score margins. For five out of seven error types, this grouping matches the PPMI values in Figure~\ref{fig:associations}. For misunderstanding of the question, only \emph{Generic} has a positive PPMI weight. Nevertheless, the chosen responses have a higher mean \emph{Telling} posterior than the rejected responses, even though \emph{Telling} contributes nothing to the preference score for this error type.
+The values are strongest at $\rho = 0.1$ (for example $+0.70$ for Focus in three Focus-favored error types, and from $+0.70$ to $+0.52$ for Telling in the four others) and smaller at $\rho = 0.3$ and $0.5$, because the pairs added at larger ratios have smaller score margins. For six out of seven error types, this grouping matches the PPMI values in Figure~\ref{fig:associations}. For misunderstanding of the question, only Generic has a positive PPMI weight. Nevertheless, the chosen responses have a higher mean Telling posterior than the rejected responses, even though Telling contributes nothing to the preference score for this error type.
  
 
 
@@ -481,18 +479,18 @@ The values are strongest at $\rho = 0.1$ (for example $+0.70$ for \emph{Focus} i
  
 
 \paragraph{Expected Patterns of Error-Type-Specific Steering}
-The two groups are rewarded for opposite things with respect to \emph{Telling}. Of the eight dimensions, only \textit{revealing the answer} separates the two moves by definition, although this distinction is imperfect given the discrepancy between the evaluation taxonomy (Table~\ref{tab:pedagogical_evaluation_taxonomy}) and the MathDial tutor-move taxonomy (Table~\ref{tab:mathdial_teacher_moves}). Despite this limitation, the test is made on \textit{revealing the answer}. If the DPO models followed the signal of each error type, they would reveal the answer more often in the test contexts of the Telling-favored error types, and not in the test contexts of the Focus-favored error types. 
+The two groups are rewarded for opposite things with respect to Telling. Of the eight dimensions, only revealing the answer separates the two moves by definition, although this distinction is imperfect given the discrepancy between the evaluation taxonomy (Table~\ref{tab:pedagogical_evaluation_taxonomy}) and the MathDial tutor-move taxonomy (Table~\ref{tab:mathdial_teacher_moves}). Despite this limitation, the test is made on revealing the answer. If the DPO models followed the signal of each error type, they would reveal the answer more often in the test contexts of the Telling-favored error types, and not in the test contexts of the Focus-favored error types. 
 
 
-Figure~\ref{fig:damr_change_by_group} compares the behavior of the DPO models trained on the pairs of Figure~\ref{fig:preference_signal} between the Telling-favored and the Focus-favored group, measured in the test contexts of the corresponding error types using DAMR. The figure takes the DAMR changes of these models relative to the SFT model (Figure~\ref{fig:damr_change_by_error}) and, for each DAMR dimension and each DPO model variant, shows the changes of the four Telling-favored error types as a grey range and the changes of the three Focus-favored error types as individual markers. If the steering were error-type-specific, the markers would lie on the opposite side of the grey range on the dimensions related to \emph{Telling}.
+Figure~\ref{fig:damr_change_by_group} compares the behavior of the DPO models trained on the pairs of Figure~\ref{fig:preference_signal} between the Telling-favored and the Focus-favored group, measured in the test contexts of the corresponding error types using DAMR. The figure takes the DAMR changes of these models relative to the SFT model (Figure~\ref{fig:damr_change_by_error}) and, for each DAMR dimension and each DPO model, shows the changes of the four Telling-favored error types as a grey range and the changes of the three Focus-favored error types as individual markers. If the steering were error-type-specific, the markers would lie on the opposite side of the grey range on the dimensions related to Telling.
 
 
 \paragraph{Observed Steering across Preference Groups}
-The DAMR changes do not show a consistent separation between the two preference groups (Figure~\ref{fig:damr_change_by_group}). On revealing the answer, three Focus-favored error types show decreases under the DPO 10\% and 50\% models, indicating that these models reveal the final answer more often than the SFT model. For the DPO 10\% model, the decreases are 26.3 percentage points for numerical calculation error and 30.8 points for none of the above, and 19.0 points for reached the correct solution but proceeded further, compared with 13.3--26.8 points among the Telling-favored error types.The DPO 30\% model produces a mixed pattern: numerical calculation error and reached the correct solution but proceeded further decrease by 10.5 and 9.5 points, whereas none of the above improves by 3.8 points. Thus, the error types whose pairs favor \emph{Focus} do not preserve the distinction expected from their training preferences.
+The DAMR changes do not show a consistent separation between the two preference groups (Figure~\ref{fig:damr_change_by_group}). On revealing the answer, three Focus-favored error types show decreases under the DPO 10\% and 50\% models, indicating that these models reveal the final answer more often than the SFT model. For the DPO 10\% model, the decreases are 26.3 percentage points for numerical calculation error and 30.8 points for none of the above, and 19.0 points for reached the correct solution but proceeded further, compared with 13.3--26.8 points among the Telling-favored error types.The DPO 30\% model produces a mixed pattern: numerical calculation error and reached the correct solution but proceeded further decrease by 10.5 and 9.5 points, whereas none of the above improves by 3.8 points. Thus, the error types whose pairs favor Focus do not preserve the distinction expected from their training preferences.
 
 Tutor tone and human-likeness show changes shared across the two groups. The three Focus-favored error types decline on these dimensions under all three DPO models (the only exception is human-likeness for reached the correct solution but proceeded further under the DPO 50\% model, which is unchanged), as do most Telling-favored error types. The magnitudes vary, but the opposing preferences of the groups are not accompanied by a consistent separation on these dimensions.
 
-Some differences appear on mistake identification, providing guidance, and actionability. On mistake identification, two of the three Focus-favored error types, numerical calculation error and none of the above, have the largest gains under the DPO 10\% model, at 28.9 and 46.2 points, compared with at most 24.7 points among the Telling-favored error types; the third, reached the correct solution but proceeded further, gains 14.3 points and lies within the Telling-favored range. At the larger selection ratios, none of the above retains the largest gain, whereas the other two Focus-favored error types fall within or close to the Telling-favored range. On providing guidance and actionability, numerical calculation error and none of the above are the only error types with positive changes under the DPO 30\% model, gaining 5.3 and 11.5 points on both dimensions; reached the correct solution but proceeded further changes by $-4.8$ and $0.0$ points. This advantage is not maintained under the DPO 50\% model. With 38 and 26 test contexts, respectively, the DPO 30\% gains correspond to net increases of two and three responses matching the desired annotation on each dimension.
+Some differences appear on mistake identification, providing guidance, and actionability. On mistake identification, two of the three Focus-favored error types, numerical calculation error and none of the above, have the largest gains under the DPO 10\% model, at 28.9 and 46.2 points, compared with at most 24.7 points among the Telling-favored error types; the third, reached the correct solution but proceeded further, gains 14.3 points and lies within the Telling-favored range. At the larger selection ratios, none of the above retains the largest gain, whereas the other two Focus-favored error types fall within or close to the Telling-favored range. On providing guidance and actionability, numerical calculation error and none of the above are the only error types with positive changes under the DPO 30\% model, gaining 5.3 and 11.5 points on both dimensions; reached the correct solution but proceeded further changes by $-4.8$ and $0.0$ points. This advantage is not maintained under the DPO 50\% model. With 38 and 26 test contexts, respectively, the DPO 30\% gains correspond to net increases of two and three responses matching the desired label on each dimension.
 
 The predominant shift toward revealing answers is broadly consistent with the preferences of the Telling-favored group, which accounts for 71.8\% of the training pairs (Table~\ref{tab:dpo_split}). However, the present design does not isolate the contributions of individual error types or distinguish the influence of group size from the content of the preference pairs.
 
