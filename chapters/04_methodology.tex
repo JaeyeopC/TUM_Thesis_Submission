@@ -1671,7 +1671,6 @@ This section defines the next-tutor-turn generation task, describes the allocati
 
 
 
-
     \begin{figure}[p]
         \centering
         \captionsetup{skip=3pt,font=small}
@@ -1684,7 +1683,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
             \textbf{[System]}\\
             You are a strict and objective evaluator of tutor responses for student mistake/confusion remediation.
             Evaluate the tutor response independently on exactly the eight dimensions below.\\
-
+    
             \textbf{[TAXONOMY]}\\
             - \texttt{mistake\_identification}\\
             \hspace*{1em}Definition: Has the tutor identified/recognized a mistake in the student's response?\\
@@ -1720,7 +1719,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
             \hspace*{1em}Allowed labels: ['Yes', 'To some extent', 'No']\\
             \hspace*{1em}Desired label: Yes\\
        
-
+    
             \textbf{[RULES]}\\
             1. Judge every dimension independently.\\
             2. Do not propagate a failure in one dimension to another.\\
@@ -1731,7 +1730,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
             7. Use ``To some extent'' when evidence is genuinely partial or ambiguous and that label is allowed.\\
             8. Never invent new labels.\\
             9. Keep each reasoning field to one sentence.\\
-
+    
             \textbf{[Human]}\\
             \textbf{[NOW EVALUATE]}\\
             Problem: \textbf{\{problem\}}\\
@@ -1740,7 +1739,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
             Tutor response: \textbf{\{tutor\_response\}}
         \end{promptbox}
         \caption{Prompt template used for the LLM-as-a-Judge evaluation. The system message defines the eight dimensions, their allowed and desired labels, and dimension-specific evaluation rules. The human message supplies the problem, student's response, optional reference solution, and generated tutor response for each evaluation instance. Adapted from \parencite{maurya2025unifying}.\tnote{*}}
-
+    
         \begin{tablenotes}[flushleft]
             \scriptsize
             \setlength{\itemsep}{0pt}
@@ -1749,6 +1748,10 @@ This section defines the next-tutor-turn generation task, describes the allocati
         \end{tablenotes}
         \label{fig:llm_judge_evaluation_prompt}
     \end{figure}
+    
+    
+    
+    
 
     
 
