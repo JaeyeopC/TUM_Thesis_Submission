@@ -124,7 +124,7 @@ In this section, we introduce the source datasets that form the basis for constr
 
     % === StepVerify =======================    
     \paragraph{StepVerify} 
-    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of eight student error types and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated because the authors claimed that they could result from the initial mistake. To assess student error annotation reliability, a random sample comprising 10\% of the incorrect student solutions was independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
+    StepVerify \parencite{daheim2024stepwise} extends MathDial by adding teacher-authored annotations of seven student error types and corresponding descriptions to the initial incorrect student solution. Subsequent errors were not annotated because the authors claimed that they could result from the initial mistake. To assess student error annotation reliability, a random sample comprising 10\% of the incorrect student solutions was independently annotated by an additional teacher and compared with the original annotations, yielding Cohen's $\kappa=0.75$, which indicates substantial inter-rater agreement. 
     
 
     % 
@@ -1211,7 +1211,7 @@ We treat the positive association between each tutor move and a given student er
 \section{Pedagogical Alignment and Evaluation of LLM Tutors}\label{sec:pedagogical_alignment_and_evaluation_of_LLM_tutors}
 General instruction-tuned language models are primarily optimized to provide helpful answers, which in educational settings can lead them to reveal solutions rather than guide students through their own reasoning \parencite{sonkar2024pedagogical,petukhova2026towards,team2024learnlm}. Supervised fine-tuning (SFT) on human tutor utterances can adapt a model to the style and format of tutoring dialogue, but it does not explicitly distinguish between more and less pedagogically appropriate responses to the same student mistake \parencite{sonkar2024pedagogical}. Direct preference optimization (DPO) provides a means of learning such distinctions from pairwise response preferences without training a separate reward model \parencite{rafailov2023direct}. Recent studies showed that, after a two-stage pipeline of SFT followed by DPO on (semi-)synthetic tutoring data, the resulting DPO models exhibited improved pedagogical alignment compared to the corresponding base and SFT models based on the metrics used in those studies \parencite{sonkar2024pedagogical,petukhova2026towards,scarlatos2025training}.
 
-In this thesis, we adopt this two-stage approach to investigate whether preferences informed by student error types can guide LLMs towards more pedagogically appropriate responses to students' mistakes. Using \path{Llama-3-8B-Instruct} \parencite{grattafiori2024llama} as the base model, we first establish a foundation of tutoring behavior through SFT and then apply DPO using preference pairs derived from the error-conditioned tutor-move scores introduced in Section~\ref{subsec:error_conditioned_preference_scoring}. By comparing generated tutor responses across these models, we examine whether this error-conditioned preference signal further improves pedagogical quality based on eight-dimensional pedagogical rubrics proposed by \textcite{maurya2025unifying}. This section aims to answer Research Questions~2--3.
+In this thesis, we adopt this two-stage approach to investigate whether preferences informed by student error types can guide LLMs towards more pedagogically appropriate responses to students' mistakes. Using \path{Llama-3-8B-Instruct} \parencite{grattafiori2024llama} as the base model, we first establish a foundation of tutoring behavior through SFT and then apply DPO using preference pairs derived from the error-conditioned tutor-move scores introduced in Section~\ref{subsec:error_conditioned_preference_scoring}. By comparing generated tutor responses across these models, we examine whether this error-conditioned preference signal further improves pedagogical quality based on eight-dimensional pedagogical rubrics proposed by \textcite{maurya2025unifying}. 
 
 
 
@@ -1490,9 +1490,9 @@ This section defines the next-tutor-turn generation task, describes the allocati
             & \textbf{298} \\
 
             Mean normalized score difference
-            & 0.3880 & 0.3864 & 0.3944
-            & 0.2247 & 0.2244 & 0.2257
-            & 0.1582 & 0.1595 & 0.1531
+            & 0.3923 & 0.3907 & 0.3987
+            & 0.2279 & 0.2277 & 0.2290
+            & 0.1612 & 0.1625 & 0.1560
             & -- \\
 
             \bottomrule
@@ -1573,7 +1573,7 @@ This section defines the next-tutor-turn generation task, describes the allocati
     We evaluate the pedagogical quality of the base, SFT, and DPO models by comparing the next-turn tutor responses they generate on the held-out test split of the aligned dataset. An LLM judge annotates each response according to the eight-dimensional pedagogical taxonomy of \textcite{maurya2025unifying}, and we measure how often these annotations match the responses considered desirable under that taxonomy. 
    
     \paragraph{LLM-as-a-Judge-Based Evaluation}
-    Standard automatic metrics for natural language generation, such as BLEU \parencite{papineni2002bleu} and BERTScore \parencite{zhang2019bertscore}, measure $n$-gram overlap and contextual embedding similarity to reference responses, respectively. However, tutoring is open-ended: a tutor can respond to the same student error in several pedagogically appropriate ways. Consequently, similarity to a particular reference response is not in itself a direct measure of pedagogical quality \parencite{jurenka2024towards,maurya2025unifying}. Human evaluation is commonly regarded as the gold standard for assessing model quality, but collecting expert judgments is costly and difficult to scale, and access to pedagogical experts is limited \parencite{jurenka2024towards}. Moreover, differences in pedagogical evaluation taxonomies and their definitions across studies complicate the consistent evaluation \parencite{maurya2025unifying}.
+    Standard automatic metrics for natural language generation, such as BLEU \parencite{papineni2002bleu} and BERTScore \parencite{zhang2019bertscore}, measure $n$-gram overlap and contextual embedding similarity to reference responses, respectively. However, tutoring is open-ended: a tutor can respond to the same student error in several pedagogically appropriate ways. Consequently, similarity to a particular reference response is not in itself a direct measure of pedagogical quality \parencite{jurenka2024responsible, maurya2025unifying}. Human evaluation is commonly regarded as the gold standard for assessing model quality, but collecting expert judgments is costly and difficult to scale, and access to pedagogical experts is limited \parencite{jurenka2024responsible}. Moreover, differences in pedagogical evaluation taxonomies and their definitions across studies complicate the consistent evaluation \parencite{maurya2025unifying}.
 
     Recent work has explored rubric-based LLM evaluation. For example, TutorBench uses an LLM judge with sample-specific rubrics \parencite{srinivasa2025tutorbench}, while \textcite{maurya2025unifying} evaluate LLM judges against human annotations across the eight dimensions of MRBench. A different approach is adopted in MathTutorBench, which uses a learned pedagogical reward model to score open-ended tutor responses \parencite{macina2025mathtutorbench}. 
 

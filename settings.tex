@@ -47,7 +47,11 @@
 
 % Running header: current section only, centered.
 \usepackage{scrlayer-scrpage}
-\automark[section]{section}
+% \automark[section]{section} 
+
+\automark{chapter}
+\automark*{section}
+
 \ihead{}
 \chead{\headmark}
 \ohead{}
@@ -73,9 +77,12 @@
     fontupper=\small,
     before upper=\noindent
 }
+% \AtBeginBibliography{%
+%   \raggedright
+%   \setlength{\emergencystretch}{3em}%
+% }
 
-
-\usepackage{adjustbox}
+% \usepackage{adjustbox}
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{float} % [H] placement: put floats exactly here, do not migrate
@@ -104,6 +111,9 @@
 \usepackage{adjustbox} % can center content wider than the \textwidth
 \usepackage{tablefootnote} % for footnotes in tables as \tablefootnote
 \usepackage{threeparttable} % another way to add footnotes as \tablenotes with \item [x] <your footnote> after setting \tnote{x} 
+
+\usepackage{xurl}
+% \usepackage{hyperref}
 
 % https://tex.stackexchange.com/questions/42619/x-mark-to-match-checkmark
 \usepackage{amssymb}% http://ctan.org/pkg/amssymb
